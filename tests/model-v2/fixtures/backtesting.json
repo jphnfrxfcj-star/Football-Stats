@@ -1,0 +1,28 @@
+{
+  "dailyHistory": {
+    "rows": [
+      { "id": "b", "date": "2026-10-02", "status": "finished", "y": 0 },
+      { "id": "a", "date": "2026-10-01", "status": "finished", "y": 1 },
+      { "id": "c", "date": "2026-10-02", "status": "finished", "y": 1 },
+      { "id": "d", "date": "2026-10-02", "status": "postponed", "y": null },
+      { "id": "e", "date": "2026-10-02", "status": "finished", "y": null },
+      { "id": "f", "date": "2026-10-03", "status": "finished", "y": 0 }
+    ],
+    "alternativeOrder": ["f", "e", "d", "c", "b", "a"],
+    "expectedPriorLabelIds": { "a": [], "b": ["a"], "c": ["a"], "f": ["a", "b", "c"] },
+    "expectedExclusions": { "d": "postponed", "e": "missing-label" }
+  },
+  "metrics": {
+    "rows": [
+      { "p": 0.8, "y": 1 },
+      { "p": 0.4, "y": 0 }
+    ],
+    "expected": {
+      "n": 2,
+      "brier": 0.1,
+      "logLoss": 0.3669845875401002,
+      "meanProbability": 0.6,
+      "observed": 0.5
+    }
+  }
+}

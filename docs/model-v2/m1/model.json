@@ -1,0 +1,633 @@
+{
+  "modelHash": "88413f34cbb36b348728c7dca66ac063ea90f60127bc99f3cdd3a128fd5098a3",
+  "artifact": {
+    "version": 1,
+    "training": "2324",
+    "validation": "2425",
+    "sources": {
+      "E0-2223.csv": "8442792d3b614c94ea3cf381bd2736805889cc1713169035368fff19c3d02380",
+      "E0-2324.csv": "b2e057b0ed959f198b0f63d2391c01239f3608e6de5db68edab3f88e04d07ff3",
+      "E0-2425.csv": "a0fb4e281b6f0e0fce66ac4c6bca53e54686d2db6054b5eb49b90decf161c12f",
+      "E0-2526.csv": "25b1ecbf34c961fbe9a3a3b3bf906a6c7cf76121d4605ed11a1106cc4d15de7f",
+      "SP1-2223.csv": "53348112526b5165539df240be350083989bb258f30c0ff7cacbc0165ca7e4b3",
+      "SP1-2324.csv": "5323f596c7ed318e4bce95557a369d809d98501fa499ea5f41350cd45cf3c7d9",
+      "SP1-2425.csv": "caf6feffad03388a5d681c3210130b15f329b5e23195298428d0d0568e922364",
+      "SP1-2526.csv": "5c0e49a163785fcc62fc424942500421d77c8d7c51e7159d1c9c0cad7d1d775f",
+      "I1-2223.csv": "9960837f37a97ae700f876c87b85a8b7a2f5a5d05a53077830c21b9db8880c45",
+      "I1-2324.csv": "343a89db026fe4204ebeabd663cdfee8d02a45457828fc1cb63fa630ca170723",
+      "I1-2425.csv": "0973077b99e9f7cba60fa80b8c2ed0c1326fd4950a6243b3fa213f6b51c0c205",
+      "I1-2526.csv": "bafbf14aacd7e764bc1fd65ec382cfd4c0bf7038523b065a56dd46b4ac477d49",
+      "F1-2223.csv": "18ea07d922e8b6360b81189637efd5aaf44779765db856bff208d5b1acf69b2f",
+      "F1-2324.csv": "ca0a4bf51d5b1ccfd0e1558ea41de6bb829df6c96c759888a87248d296d5adb7",
+      "F1-2425.csv": "f1cf48edf42cc28b9675f1aa801f60a74214d672892fc2ee3adc5ea5a5b374fa",
+      "F1-2526.csv": "806b1dd80e002707abd0c01f124c6554522af40ed4e54315f7b034a475c23217",
+      "D1-2223.csv": "b716517b25033ce8e0243e967aa961876425a4c41e97c8aa8fa59f2aca061341",
+      "D1-2324.csv": "1de8bc12a133dbbf71bc6ffda62082642f087f61b1b7c15ae9f2d320876fb07e",
+      "D1-2425.csv": "daf239ba83b6fba815a3bd5879e7111f3723e6bb1e64fa484399a20b32c4cb2e",
+      "D1-2526.csv": "db8306fcb4aa2ace9048f0423ef54271c560d58f5381e0591f2bc7b2a1882037"
+    },
+    "calendarSources": {
+      "uefa.champions-2022.json": "fa43ac3f07dd70eb9a46ae458aadb4d60e75a43192537a6b6e56e17c9e2e9816",
+      "uefa.champions-2023.json": "e8b99c87ab08b31e7d9c0d627e6efe22918f9161cedd5e8778618f9014539b59",
+      "uefa.champions-2024.json": "21d37969569dffa9990a62b84048a884f0619a642107f3a987d8bf9e713df3e5",
+      "uefa.champions-2025.json": "a2dc1348f4094e06b06a0a904c0b9012c18b610f9b4c36d1f0bd67d2da5e962c",
+      "uefa.champions-2026.json": "a10731db9d5196e45c1375344e7aa49be930fbeda34711b85ea790af6415574d",
+      "uefa.champions_qual-2022.json": "6f1f643c63dbe4420274b0586d31422a0f3a52e13ab345b90a55137c0021d51d",
+      "uefa.champions_qual-2023.json": "53b4ffbfcfa4ad884db7e93273115b39ae4c292e927e00ae4c97b42c2f1457f3",
+      "uefa.champions_qual-2024.json": "80c4c29c3aa4ef1eb0146ca165acb79b07caeacf53ccd82c2abca0b0f6b01855",
+      "uefa.champions_qual-2025.json": "69a4b2e57f80d821bc3d87402ae3aac6be8008b0002b8322daf46be89cb8275e",
+      "uefa.champions_qual-2026.json": "2131f972c151eaed5c80ea31a99a24ba883f4c6649a8e6529dde9e721702c810",
+      "uefa.europa-2022.json": "9d4f4163cf4849b42dfce64aff94a45160b7bd27aa4636740334ba6cabb394e7",
+      "uefa.europa-2023.json": "c66ca0a2555bbb0be70946a54ea1ea1fec6b79575451a2676155480a48821db6",
+      "uefa.europa-2024.json": "6d2519e9d10ba15b43e861a6e4e546c234b041649c4343cdefb5dff4c8395793",
+      "uefa.europa-2025.json": "e4aac4831c48c026cf53e3c0a70be3c968d2ddd38fe9b0ae6809b084756de5b4",
+      "uefa.europa-2026.json": "2ea900bd5826244c198dfa686f5c68900534ffe96c0f1098f5b5dbd9eccc24db",
+      "uefa.europa_qual-2022.json": "60ef12b436686c16802e40d18bece9978d024fc09782b3231be800980beba1b8",
+      "uefa.europa_qual-2023.json": "8109bf3251b4bd8d6cf117cd7fee7741668d9a33d29367b5ff64e08ddf9584e9",
+      "uefa.europa_qual-2024.json": "6673399fb4410e8b02bc07adbcaabf438aaf3d1dcd59cbeeeda46a24e2378393",
+      "uefa.europa_qual-2025.json": "27c6478a54863e97ad1865d46d66dc45994cbd161b75329731e437d30b609cca",
+      "uefa.europa_qual-2026.json": "2ea831e56594f7465b4c3d0934d2359fb5332e7a8b6ace07b42d5ba7021917ef",
+      "uefa.europa.conf-2022.json": "72f961653cb7d96f87a18370f2a259ce40ed73e5cc94ab3935f5c243b527ce98",
+      "uefa.europa.conf-2023.json": "ce2f254b8f82855dd85294f7d7cfa30890c24623d9c827cbe9332fefb913b2d6",
+      "uefa.europa.conf-2024.json": "d0a101ee86cbb2baaa58d2acdd7d900a9c2eefa81b3e3ea614d980a25c627b36",
+      "uefa.europa.conf-2025.json": "68e33bbf4cfa44d9cf56797a7574d1098923e1a83515ceca42c83a35d62a9d30",
+      "uefa.europa.conf-2026.json": "ea53f620cd5012a37a2a842c9aa7445ff0c6412b2e08c13f66086b21f83b0b78",
+      "uefa.europa.conf_qual-2022.json": "772d4c10cc08d2d8078ee0a2cd88a055dc2326b8218c7088c7b4d3d9d20927c7",
+      "uefa.europa.conf_qual-2023.json": "cfb00a7b7f3d8acd8e3f767486fe161174a08c66f188d7e62b468168b43f8aa4",
+      "uefa.europa.conf_qual-2024.json": "d98d470496ba44e44d9bf39ac2f3148b307797cca001416628c38d38336a9ccd",
+      "uefa.europa.conf_qual-2025.json": "53432c7c6010c440beb4bf8bbcbee72ce68844c75f367593522e77d5bd6164ec",
+      "uefa.europa.conf_qual-2026.json": "b53249550b923b6d5b5fc0b0068359c26909bab1d009fe12e4f79b5e9e4c92d7",
+      "uefa.super_cup-2022.json": "0e9fc054d63293368afbabf38b808c72d0ab0a7ae32c0b35eb8573afc34909a1",
+      "uefa.super_cup-2023.json": "105e21ba3c2b93f5800f5be44619d8ffff486f4d18af48636e2ad0f5f514260b",
+      "uefa.super_cup-2024.json": "f06cdb35102711b383856eb6e28e09eb9085bbc880196a307c6a43e2231ddcd2",
+      "uefa.super_cup-2025.json": "45664a2f6731e892e898df9a5bb69be89bce7d4225b1258f990d2dde371b16c3",
+      "uefa.super_cup-2026.json": "55259b23a0e90aedade28b7cc232ceb034d2516968c6635bf031ef6a80fb6bd0",
+      "eng.fa-2022.json": "a8685cb60fc3bedd6264ee3b8a4045cc7b775458f19de170a980a729d2d1cf3d",
+      "eng.fa-2023.json": "7adc76c969fb41ffea5fd5710f0665d5077b2bb5de924e0a48e1b924c6411f39",
+      "eng.fa-2024.json": "e41fc2b92eea58c93253a3b50ea17d3c93f8355318d5bb886d1ef347853ff3be",
+      "eng.fa-2025.json": "e3e4860f296b2447d764039e234e2e8246574eb76d330b877f31f2e63a77fbd1",
+      "eng.fa-2026.json": "4a52a27c2f8edfc50f9628b97b582ff5067a4a277ca0f634eed940378fbef985",
+      "eng.league_cup-2022.json": "2aac6a406ab12a197f3295f81b879f239ae1dd02c0a28dd624f1fa6d59d5c754",
+      "eng.league_cup-2023.json": "9091e428f0fd1af65e673ee509a7aa5ba45cd2d11dd2eeb79a0d9de7d0d5cbff",
+      "eng.league_cup-2024.json": "98dc8d0c7ca6a2b0f2f5e0bd2332078de73e533ce3899181974568ccbaec6eb0",
+      "eng.league_cup-2025.json": "b684e79c1873a6337134041dbfed2eb1520b90f57d6d9037c2ec896b78f547f8",
+      "eng.league_cup-2026.json": "47ed3ffcf9e660101ca8d9b6b7d5dac89e262f928668818ebde8774377bde25e",
+      "eng.charity-2022.json": "0f03edd958b964b2be9fb834cc0e23f62be1f77b6753fa1b0317b8fcc286340d",
+      "eng.charity-2023.json": "fea7472dc4bd6ac62ca5b718aef8dc5b0c54fe60f527bdbca1259b5886568d03",
+      "eng.charity-2024.json": "affa7b22fdb4568037c8150c9f18a942064c4ba7a855713cc8638acb2a271d8f",
+      "eng.charity-2025.json": "d1b6ac464ebee5fc6f86ff5fdcb36728b8f2c71e7a97f1568be9e386f18811db",
+      "eng.charity-2026.json": "025a8ea8a424856a4a9783f27f408a3f052ad6e4cda7a418b723f11f155c41bf",
+      "esp.copa_del_rey-2022.json": "ac2397a95650fbe5f3eba680cbfe72d2c1062b18a0e9c3ad4939cb2b2bb866a6",
+      "esp.copa_del_rey-2023.json": "7d0f11c31008d189598518dce8bc250337eb071358a31383e77a3cdfd80d2002",
+      "esp.copa_del_rey-2024.json": "889c0bc28f08375a5d7e3279164917b17e2f68d60d7681bcdf3155ea3141dee7",
+      "esp.copa_del_rey-2025.json": "29c5a7d918b953f6733c5c5f7f1c4938d1ce45ba62a949147b5e9779a21e31f9",
+      "esp.copa_del_rey-2026.json": "4c7cbe92aefd5fbc27677d62175b827119d2146f608ae41cb6e9b243b0fb7f29",
+      "esp.super_cup-2022.json": "4b5b3fe7185f3a5742f29a7057312825ce3e32c60aa31f6a292da6da21d2d15c",
+      "esp.super_cup-2023.json": "ddfe4a84fd75185bfc44bb0d5d2fa86c4179f76b19454d07fdf337656f5769cf",
+      "esp.super_cup-2024.json": "e1cd68caa558b5de1618f3447ae67954006038f95299277fad13537b05e078ce",
+      "esp.super_cup-2025.json": "ce12670a3b81092627ccea8e200808bd92373f55ebe61b3b517dcc68b34e803a",
+      "esp.super_cup-2026.json": "66157f6f83131145339c7cae87dfb64b5787f751ac4b894013d80619959af7e5",
+      "ita.coppa_italia-2022.json": "78fe1e897247592655e3f90f2059d7d786a6a0bbd24023415243b9f755a07432",
+      "ita.coppa_italia-2023.json": "1d23a2c23ec11b9a0d06f97272396ae59c01a6173b76849da162674133fa5bf1",
+      "ita.coppa_italia-2024.json": "9d6abdfd77011de4341e6327ad00d7bd7048bdd6c0f1b7e55ace2afc4d91549a",
+      "ita.coppa_italia-2025.json": "254a1e151b9c8111af58db2822cd7de1b50977d10950d88fd74996ce154fb013",
+      "ita.coppa_italia-2026.json": "b28b32aedb5cd26d09870dbfbc84d2d94752e0815712c26a63fbc691af50b4cf",
+      "ita.super_cup-2022.json": "5003f949e6730426a1014593be643e33d5e1d639fdaf92aac9135f59cb6ad64b",
+      "ita.super_cup-2023.json": "a5fa9483b2e3c35e51e4a061e186867209560af8f1db6425c56068cfc1b7ae1e",
+      "ita.super_cup-2024.json": "557f288a37ad0e37f1a4072c54373c40bc96b8ca43caeea98c595cea1dea2c9d",
+      "ita.super_cup-2025.json": "ab91535347ccf83ed92a0ad57ee584a6116fe14945ce73007f7dd921bb6bda15",
+      "ita.super_cup-2026.json": "c22bdd201f52d9be26f6149143a8dfb2b1b4d8697373b9e2c719020a6bfc101b",
+      "fra.coupe_de_france-2022.json": "e28b594a2cc3a3a6a1fa55dbb5f4da6ef4dc956feb392765e037827c63aaf338",
+      "fra.coupe_de_france-2023.json": "21090d6a85c395337971ffdcf330655a22efd10bd371f5386603dbc9a676b003",
+      "fra.coupe_de_france-2024.json": "554ef67bff932010f46942befd232931e3d5139e7c7fc447b712b3b3c390c415",
+      "fra.coupe_de_france-2025.json": "2beab468530d0e78afee52e09732821c578556c002d12a2e99efe421477daecb",
+      "fra.coupe_de_france-2026.json": "c55d3f2fbb040105712ac08df955e1a9dcaf786ba0434ef80f16245221004fbb",
+      "fra.super_cup-2022.json": "ea751c1bd806df7c71908b9d208d58a43c7134b70f2e873a174bd09fae3169ea",
+      "fra.super_cup-2023.json": "5a0ceaac44a1fa0a20f8482d996f2580694ef457f9d5cde2574054a9f3c771a4",
+      "fra.super_cup-2024.json": "afe9c4d330f11563c2167c91313c017443f51a988a0ec149b50e0e39c27fce30",
+      "fra.super_cup-2025.json": "760ebae044681d4dca8d48f96639b0242bb9c7e8b57ece00f8d4600b186a12ca",
+      "fra.super_cup-2026.json": "fa5b228585af6dc318670fbdb6a85fb224adfbfe286292aff1bba881cda2490c",
+      "ger.dfb_pokal-2022.json": "92a70e217d0f59270d49a532fbbb17dcdb02021dcf76560ab49caf4a0750f482",
+      "ger.dfb_pokal-2023.json": "5add8160335e9feefa8c9f457ec0d040753c711de0ecdbc073430eb2266591f2",
+      "ger.dfb_pokal-2024.json": "4450a00440adbc8c4e1f518bdf620bea4e4a0f92f92bf7302b0d37b47d14b504",
+      "ger.dfb_pokal-2025.json": "27ede550a6b3dd8416ff88f0356c4214601c106fff02941fd82783544b243564",
+      "ger.dfb_pokal-2026.json": "c1b938f46ddcda6081938c07e95d2e31df6c5c64ca073fd9e7878327b5ddb71a",
+      "ger.super_cup-2022.json": "91ddc6c040618645120feee590c13e1160143b2b9f5404eb69c0524e07879ffa",
+      "ger.super_cup-2023.json": "258bb0017a1bffee2b4eea1b76cf12d377714c9629db2d7b33494bcd9c467a45",
+      "ger.super_cup-2024.json": "71a368721cee67573416b5ed5fb65f77d96f5d0e7a20c3cf7bbe8e9aff2cc006",
+      "ger.super_cup-2025.json": "1c3079f6f7bbe3bbddb21db83da6f611ed63a8a3f15770682f05537156cad06c",
+      "ger.super_cup-2026.json": "a092006a31b32c39916e1b9ae1275546c0702a9e046347e68a60be610308e847"
+    },
+    "markets": {
+      "btts": {
+        "selected": "elo",
+        "counts": {
+          "core": 1236,
+          "elo": 1236,
+          "form": 1236,
+          "shots": 1236,
+          "combined": 1236,
+          "load": 1183,
+          "goalRates": 1236
+        },
+        "models": {
+          "core": {
+            "kind": "logistic",
+            "intercept": 0.17256316615563527,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962854214919,
+                "sd": 0.027312916375618414
+              }
+            ],
+            "coefficients": [0.11463039785877001]
+          },
+          "elo": {
+            "kind": "logistic",
+            "intercept": 0.1726496278928213,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962854214919,
+                "sd": 0.027312916375618414
+              },
+              {
+                "key": "gap",
+                "mean": 0.7783139369077191,
+                "sd": 0.5899223058937064
+              }
+            ],
+            "coefficients": [0.11198012002803258, -0.04561733124504287]
+          },
+          "form": {
+            "kind": "logistic",
+            "intercept": 0.17415110661034147,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962854214919,
+                "sd": 0.027312916375618414
+              },
+              {
+                "key": "homeForm",
+                "mean": 0.007390322276414318,
+                "sd": 0.10938024716256674
+              },
+              {
+                "key": "awayForm",
+                "mean": 0.012123665484188868,
+                "sd": 0.10950322237526473
+              },
+              {
+                "key": "homeAttack",
+                "mean": 1.5475231687730184,
+                "sd": 0.3811262229439384
+              },
+              {
+                "key": "awayAttack",
+                "mean": 1.2372108663941916,
+                "sd": 0.3170241205642995
+              },
+              {
+                "key": "homeConceded",
+                "mean": 1.181438096368742,
+                "sd": 0.2989816115961185
+              },
+              {
+                "key": "awayConceded",
+                "mean": 1.5024615612055678,
+                "sd": 0.32006235895254936
+              }
+            ],
+            "coefficients": [
+              0.05983790019784573, -0.07536557022976134, -0.0007247399316138062,
+              0.14036012335681447, 0.00685903714976544, 0.04299706218301639, 0.1142436896745094
+            ]
+          },
+          "shots": {
+            "kind": "logistic",
+            "intercept": 0.17385409802147236,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962854214919,
+                "sd": 0.027312916375618414
+              },
+              {
+                "key": "homeOnTargetFor",
+                "mean": 4.5329288025889936,
+                "sd": 1.0817214038643153
+              },
+              {
+                "key": "homeOnTargetAgainst",
+                "mean": 4.4087378640776755,
+                "sd": 1.0290857597226994
+              },
+              {
+                "key": "awayOnTargetFor",
+                "mean": 4.569660194174752,
+                "sd": 1.0681443006408584
+              },
+              {
+                "key": "awayOnTargetAgainst",
+                "mean": 4.3938511326860805,
+                "sd": 1.0378333747576503
+              }
+            ],
+            "coefficients": [
+              0.03794257193431213, 0.04512722981854002, 0.13534727733617596, 0.05211182227705902,
+              0.10311328126540623
+            ]
+          },
+          "combined": {
+            "kind": "logistic",
+            "intercept": 0.17509951170052765,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962854214919,
+                "sd": 0.027312916375618414
+              },
+              {
+                "key": "gap",
+                "mean": 0.7783139369077191,
+                "sd": 0.5899223058937064
+              },
+              {
+                "key": "homeForm",
+                "mean": 0.007390322276414318,
+                "sd": 0.10938024716256674
+              },
+              {
+                "key": "awayForm",
+                "mean": 0.012123665484188868,
+                "sd": 0.10950322237526473
+              },
+              {
+                "key": "homeAttack",
+                "mean": 1.5475231687730184,
+                "sd": 0.3811262229439384
+              },
+              {
+                "key": "awayAttack",
+                "mean": 1.2372108663941916,
+                "sd": 0.3170241205642995
+              },
+              {
+                "key": "homeConceded",
+                "mean": 1.181438096368742,
+                "sd": 0.2989816115961185
+              },
+              {
+                "key": "awayConceded",
+                "mean": 1.5024615612055678,
+                "sd": 0.32006235895254936
+              },
+              {
+                "key": "homeOnTargetFor",
+                "mean": 4.5329288025889936,
+                "sd": 1.0817214038643153
+              },
+              {
+                "key": "homeOnTargetAgainst",
+                "mean": 4.4087378640776755,
+                "sd": 1.0290857597226994
+              },
+              {
+                "key": "awayOnTargetFor",
+                "mean": 4.569660194174752,
+                "sd": 1.0681443006408584
+              },
+              {
+                "key": "awayOnTargetAgainst",
+                "mean": 4.3938511326860805,
+                "sd": 1.0378333747576503
+              }
+            ],
+            "coefficients": [
+              0.027142257262462523, -0.05338052539084262, -0.046451310132350626,
+              -0.016474987270052307, 0.17619446566388258, -0.02344359245101139,
+              -0.009279595171568749, 0.08686863413122578, -0.03617787369129068, 0.1308735622314921,
+              0.07691891424552713, 0.04484680655047534
+            ]
+          },
+          "load": {
+            "kind": "logistic",
+            "intercept": 0.1550679980213289,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5283962016690393,
+                "sd": 0.02702129768781238
+              },
+              {
+                "key": "homeGap",
+                "mean": 162.7713440405749,
+                "sd": 80.99895130742074
+              },
+              {
+                "key": "awayGap",
+                "mean": 164.41413074105384,
+                "sd": 82.91809298528123
+              },
+              {
+                "key": "homeEurope",
+                "mean": 0.04311073541842773,
+                "sd": 0.20310637584800464
+              },
+              {
+                "key": "awayEurope",
+                "mean": 0.030431107354184278,
+                "sd": 0.17177035558961248
+              }
+            ],
+            "coefficients": [
+              0.09298040203254415, 0.041906576818251724, -0.08989695505309846, 0.08445526802716356,
+              -0.045657987922239865
+            ]
+          },
+          "goalRates": {
+            "kind": "poisson",
+            "intercepts": {
+              "E0": 0.3591962564723271,
+              "F1": 0.3901033611359741,
+              "I1": 0.3792157548148697,
+              "SP1": 0.3952922940610571,
+              "*": 0.3805372880669838
+            },
+            "homeAdvantage": -0.12457946787983487,
+            "attack": 0.2168507417446297,
+            "conceded": 0.1428882248602089,
+            "scales": [
+              {
+                "key": "attack",
+                "mean": 1.3923670175836051,
+                "sd": 0.3833460273296857
+              },
+              {
+                "key": "conceded",
+                "mean": 1.3419498287871576,
+                "sd": 0.3488251354036886
+              }
+            ]
+          }
+        }
+      },
+      "over25": {
+        "selected": "shots",
+        "counts": {
+          "core": 1236,
+          "elo": 1236,
+          "form": 1236,
+          "shots": 1236,
+          "combined": 1236,
+          "load": 1183,
+          "goalRates": 1236
+        },
+        "models": {
+          "core": {
+            "kind": "logistic",
+            "intercept": 0.1647339925846223,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5103025514219965,
+                "sd": 0.04524600595600761
+              }
+            ],
+            "coefficients": [0.2382464338690927]
+          },
+          "elo": {
+            "kind": "logistic",
+            "intercept": 0.16723854081915643,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5103025514219965,
+                "sd": 0.04524600595600761
+              },
+              {
+                "key": "gap",
+                "mean": 0.7783139369077191,
+                "sd": 0.5899223058937064
+              }
+            ],
+            "coefficients": [0.24968488206864223, 0.21427836338944817]
+          },
+          "form": {
+            "kind": "logistic",
+            "intercept": 0.16782342078756518,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5103025514219965,
+                "sd": 0.04524600595600761
+              },
+              {
+                "key": "homeForm",
+                "mean": 0.007390322276414318,
+                "sd": 0.10938024716256674
+              },
+              {
+                "key": "awayForm",
+                "mean": 0.012123665484188868,
+                "sd": 0.10950322237526473
+              },
+              {
+                "key": "homeAttack",
+                "mean": 1.5475231687730184,
+                "sd": 0.3811262229439384
+              },
+              {
+                "key": "awayAttack",
+                "mean": 1.2372108663941916,
+                "sd": 0.3170241205642995
+              },
+              {
+                "key": "homeConceded",
+                "mean": 1.181438096368742,
+                "sd": 0.2989816115961185
+              },
+              {
+                "key": "awayConceded",
+                "mean": 1.5024615612055678,
+                "sd": 0.32006235895254936
+              }
+            ],
+            "coefficients": [
+              0.11364891705002124, 0.004018362853646673, 0.018936541062901137, 0.22908098986430084,
+              0.07423057342857112, 0.1344440329822052, 0.017022398987435086
+            ]
+          },
+          "shots": {
+            "kind": "logistic",
+            "intercept": 0.166781185938218,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5103025514219965,
+                "sd": 0.04524600595600761
+              },
+              {
+                "key": "homeOnTargetFor",
+                "mean": 4.5329288025889936,
+                "sd": 1.0817214038643153
+              },
+              {
+                "key": "homeOnTargetAgainst",
+                "mean": 4.4087378640776755,
+                "sd": 1.0290857597226994
+              },
+              {
+                "key": "awayOnTargetFor",
+                "mean": 4.569660194174752,
+                "sd": 1.0681443006408584
+              },
+              {
+                "key": "awayOnTargetAgainst",
+                "mean": 4.3938511326860805,
+                "sd": 1.0378333747576503
+              }
+            ],
+            "coefficients": [
+              0.096662721855047, 0.18399263729080498, 0.12453568909831664, 0.10973192418278575,
+              0.10045368138090606
+            ]
+          },
+          "combined": {
+            "kind": "logistic",
+            "intercept": 0.17066400087717518,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5103025514219965,
+                "sd": 0.04524600595600761
+              },
+              {
+                "key": "gap",
+                "mean": 0.7783139369077191,
+                "sd": 0.5899223058937064
+              },
+              {
+                "key": "homeForm",
+                "mean": 0.007390322276414318,
+                "sd": 0.10938024716256674
+              },
+              {
+                "key": "awayForm",
+                "mean": 0.012123665484188868,
+                "sd": 0.10950322237526473
+              },
+              {
+                "key": "homeAttack",
+                "mean": 1.5475231687730184,
+                "sd": 0.3811262229439384
+              },
+              {
+                "key": "awayAttack",
+                "mean": 1.2372108663941916,
+                "sd": 0.3170241205642995
+              },
+              {
+                "key": "homeConceded",
+                "mean": 1.181438096368742,
+                "sd": 0.2989816115961185
+              },
+              {
+                "key": "awayConceded",
+                "mean": 1.5024615612055678,
+                "sd": 0.32006235895254936
+              },
+              {
+                "key": "homeOnTargetFor",
+                "mean": 4.5329288025889936,
+                "sd": 1.0817214038643153
+              },
+              {
+                "key": "homeOnTargetAgainst",
+                "mean": 4.4087378640776755,
+                "sd": 1.0290857597226994
+              },
+              {
+                "key": "awayOnTargetFor",
+                "mean": 4.569660194174752,
+                "sd": 1.0681443006408584
+              },
+              {
+                "key": "awayOnTargetAgainst",
+                "mean": 4.3938511326860805,
+                "sd": 1.0378333747576503
+              }
+            ],
+            "coefficients": [
+              0.08690158668843309, 0.18374325106328915, 0.00834543875449792, 0.039008398604385555,
+              0.18654973293716104, 0.027443831761994532, 0.08193522597755347, -0.02334198407063274,
+              0.0623848642318177, 0.11036221946971138, 0.04319073690597649, 0.11609009332070314
+            ]
+          },
+          "load": {
+            "kind": "logistic",
+            "intercept": 0.1669361016488276,
+            "scales": [
+              {
+                "key": "league",
+                "mean": 0.5102831395278199,
+                "sd": 0.045373466619345534
+              },
+              {
+                "key": "homeGap",
+                "mean": 162.7713440405749,
+                "sd": 80.99895130742074
+              },
+              {
+                "key": "awayGap",
+                "mean": 164.41413074105384,
+                "sd": 82.91809298528123
+              },
+              {
+                "key": "homeEurope",
+                "mean": 0.04311073541842773,
+                "sd": 0.20310637584800464
+              },
+              {
+                "key": "awayEurope",
+                "mean": 0.030431107354184278,
+                "sd": 0.17177035558961248
+              }
+            ],
+            "coefficients": [
+              0.22236902667908165, -0.07182779483436734, 0.0478710724234006, 0.03519872010119924,
+              0.017450921049186233
+            ]
+          },
+          "goalRates": {
+            "kind": "poisson",
+            "intercepts": {
+              "E0": 0.3591962564723271,
+              "F1": 0.3901033611359741,
+              "I1": 0.3792157548148697,
+              "SP1": 0.3952922940610571,
+              "*": 0.3805372880669838
+            },
+            "homeAdvantage": -0.12457946787983487,
+            "attack": 0.2168507417446297,
+            "conceded": 0.1428882248602089,
+            "scales": [
+              {
+                "key": "attack",
+                "mean": 1.3923670175836051,
+                "sd": 0.3833460273296857
+              },
+              {
+                "key": "conceded",
+                "mean": 1.3419498287871576,
+                "sd": 0.3488251354036886
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "logisticZero": {
+    "kind": "logistic",
+    "intercept": 0,
+    "scales": [{ "key": "x", "mean": 0, "sd": 1 }],
+    "coefficients": [0]
+  },
+  "logisticPositiveExtreme": {
+    "kind": "logistic",
+    "intercept": 1000,
+    "scales": [],
+    "coefficients": []
+  },
+  "logisticNegativeExtreme": {
+    "kind": "logistic",
+    "intercept": -1000,
+    "scales": [],
+    "coefficients": []
+  },
+  "logisticZeroVariance": {
+    "kind": "logistic",
+    "intercept": 0,
+    "scales": [{ "key": "constant", "mean": 4, "sd": 0 }],
+    "coefficients": [5]
+  },
+  "logisticMissingFeature": {
+    "kind": "logistic",
+    "intercept": 0,
+    "scales": [{ "key": "x", "mean": 0, "sd": 1 }],
+    "coefficients": [1]
+  },
+  "logisticCore": {
+    "kind": "logistic",
+    "intercept": 0,
+    "scales": [{ "key": "league", "mean": 0, "sd": 1 }],
+    "coefficients": [1]
+  },
+  "poisson": {
+    "kind": "poisson",
+    "intercepts": { "C": 0.6931471805599453, "*": 0 },
+    "homeAdvantage": 0.4054651081081644,
+    "attack": 0,
+    "conceded": 0,
+    "scales": [
+      { "key": "attack", "mean": 0, "sd": 1 },
+      { "key": "conceded", "mean": 0, "sd": 1 }
+    ]
+  },
+  "poissonRow": {
+    "division": "C",
+    "attack": 0,
+    "conceded": 0,
+    "homeAttack": 0,
+    "homeConceded": 0,
+    "awayAttack": 0,
+    "awayConceded": 0
+  },
+  "missingRow": { "x": null, "league": 1 },
+  "zeroVarianceRow": { "constant": 99 }
+}

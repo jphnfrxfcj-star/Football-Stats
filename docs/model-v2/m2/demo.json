@@ -1,0 +1,700 @@
+{
+  "synthetic": true,
+  "settings": {
+    "date": "2026-09-12",
+    "market": "btts",
+    "bookmaker": "DemoBook",
+    "asOf": "2026-09-12T12:00:00.000Z",
+    "window": 5,
+    "minimumRate": 80,
+    "minOdd": 2,
+    "maxOdd": 4,
+    "maxLegs": 6,
+    "limit": 3
+  },
+  "A": {
+    "top3": [
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": -0.03512684323236587,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": -0.07300563111115371,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-seventh:btts",
+        "fixtureId": "duel-seventh",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 1.65,
+        "breakEven": 0.6060606060606061,
+        "margin": -0.22452078262630526,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      }
+    ],
+    "offer": [
+      {
+        "id": "duel-3-of-5:btts",
+        "fixtureId": "duel-3-of-5",
+        "eligible": false,
+        "probability": null,
+        "decimal": 1.8,
+        "breakEven": 0.5555555555555556,
+        "margin": null,
+        "reason": "historical-threshold",
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:55:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": -0.07300563111115371,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-third:btts",
+        "fixtureId": "duel-third",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "stale-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": -0.03512684323236587,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-fifth:btts",
+        "fixtureId": "duel-fifth",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "future-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-sixth:btts",
+        "fixtureId": "duel-sixth",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 1.45,
+        "breakEven": 0.6896551724137931,
+        "margin": -0.30811534897949233,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-seventh:btts",
+        "fixtureId": "duel-seventh",
+        "eligible": true,
+        "probability": 0.3815398234343008,
+        "decimal": 1.65,
+        "breakEven": 0.6060606060606061,
+        "margin": -0.22452078262630526,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      }
+    ],
+    "combinations": [
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 3.19,
+        "legs": [
+          {
+            "id": "duel-4-of-5:btts",
+            "fixtureId": "duel-4-of-5",
+            "decimal": 2.2,
+            "observedAt": "2026-09-12T11:45:00.000Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 3.48,
+        "legs": [
+          {
+            "id": "duel-fourth:btts",
+            "fixtureId": "duel-fourth",
+            "decimal": 2.4,
+            "observedAt": "2026-09-12T11:45:00.001Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 2.3924999999999996,
+        "legs": [
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          },
+          {
+            "id": "duel-seventh:btts",
+            "fixtureId": "duel-seventh",
+            "decimal": 1.65,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "visited": 9,
+      "cutOff": 0,
+      "overMaxOdd": 3,
+      "conflicting": 1,
+      "found": 4,
+      "limit": 50000
+    },
+    "counts": {
+      "total": 7,
+      "eligible": 6,
+      "modelled": 6,
+      "priced": 5,
+      "ranked": 4,
+      "reasons": {
+        "historical-threshold": 1
+      },
+      "priceReasons": {
+        "stale-price": 1,
+        "future-price": 1
+      }
+    },
+    "fivePoint": {
+      "assessments": [
+        {
+          "id": "duel-4-of-5:btts",
+          "status": "insufficient-margin",
+          "probability": 38.15398234343008,
+          "implied": 45.45454545454545,
+          "margin": -7.300563111115373,
+          "comparison": "disagree"
+        },
+        {
+          "id": "duel-fourth:btts",
+          "status": "insufficient-margin",
+          "probability": 38.15398234343008,
+          "implied": 41.66666666666667,
+          "margin": -3.5126843232365914,
+          "comparison": "disagree"
+        },
+        {
+          "id": "duel-sixth:btts",
+          "status": "insufficient-margin",
+          "probability": 38.15398234343008,
+          "implied": 68.96551724137932,
+          "margin": -30.811534897949237,
+          "comparison": "disagree"
+        },
+        {
+          "id": "duel-seventh:btts",
+          "status": "insufficient-margin",
+          "probability": 38.15398234343008,
+          "implied": 60.60606060606061,
+          "margin": -22.45207826263053,
+          "comparison": "disagree"
+        }
+      ],
+      "combinations": [],
+      "search": {
+        "visited": 1,
+        "cutOff": 0,
+        "overMaxOdd": 0,
+        "conflicting": 0,
+        "found": 0,
+        "limit": 50000
+      }
+    }
+  },
+  "B": {
+    "top3": [
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.5538433112260999,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": 0.13717664455943318,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.5576616040648427,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": 0.10311614951938813,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-seventh:btts",
+        "fixtureId": "duel-seventh",
+        "eligible": true,
+        "probability": 0.5481040771378661,
+        "decimal": 1.65,
+        "breakEven": 0.6060606060606061,
+        "margin": -0.05795652892273995,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      }
+    ],
+    "offer": [
+      {
+        "id": "duel-3-of-5:btts",
+        "fixtureId": "duel-3-of-5",
+        "eligible": false,
+        "probability": null,
+        "decimal": 1.8,
+        "breakEven": 0.5555555555555556,
+        "margin": null,
+        "reason": "historical-threshold",
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:55:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.5576616040648427,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": 0.10311614951938813,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-third:btts",
+        "fixtureId": "duel-third",
+        "eligible": true,
+        "probability": 0.555753280726435,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "stale-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.5538433112260999,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": 0.13717664455943318,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-fifth:btts",
+        "fixtureId": "duel-fifth",
+        "eligible": true,
+        "probability": 0.5519317506094136,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "future-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-sixth:btts",
+        "fixtureId": "duel-sixth",
+        "eligible": true,
+        "probability": 0.5500186541089206,
+        "decimal": 1.45,
+        "breakEven": 0.6896551724137931,
+        "margin": -0.13963651830487256,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-seventh:btts",
+        "fixtureId": "duel-seventh",
+        "eligible": true,
+        "probability": 0.5481040771378661,
+        "decimal": 1.65,
+        "breakEven": 0.6060606060606061,
+        "margin": -0.05795652892273995,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      }
+    ],
+    "combinations": [
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 3.19,
+        "legs": [
+          {
+            "id": "duel-4-of-5:btts",
+            "fixtureId": "duel-4-of-5",
+            "decimal": 2.2,
+            "observedAt": "2026-09-12T11:45:00.000Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 3.48,
+        "legs": [
+          {
+            "id": "duel-fourth:btts",
+            "fixtureId": "duel-fourth",
+            "decimal": 2.4,
+            "observedAt": "2026-09-12T11:45:00.001Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 2.3924999999999996,
+        "legs": [
+          {
+            "id": "duel-seventh:btts",
+            "fixtureId": "duel-seventh",
+            "decimal": 1.65,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "visited": 9,
+      "cutOff": 0,
+      "overMaxOdd": 2,
+      "conflicting": 1,
+      "found": 4,
+      "limit": 50000
+    },
+    "counts": {
+      "total": 7,
+      "eligible": 6,
+      "modelled": 6,
+      "priced": 5,
+      "ranked": 4,
+      "reasons": {
+        "historical-threshold": 1
+      },
+      "priceReasons": {
+        "stale-price": 1,
+        "future-price": 1
+      }
+    }
+  },
+  "C": {
+    "top3": [
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.5538433112260999,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": 0.13717664455943318,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.5576616040648427,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": 0.10311614951938813,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-3-of-5:btts",
+        "fixtureId": "duel-3-of-5",
+        "eligible": true,
+        "probability": 0.5595682263889354,
+        "decimal": 1.8,
+        "breakEven": 0.5555555555555556,
+        "margin": 0.004012670833379861,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:55:00.000Z",
+        "fallback": false
+      }
+    ],
+    "offer": [
+      {
+        "id": "duel-3-of-5:btts",
+        "fixtureId": "duel-3-of-5",
+        "eligible": true,
+        "probability": 0.5595682263889354,
+        "decimal": 1.8,
+        "breakEven": 0.5555555555555556,
+        "margin": 0.004012670833379861,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:55:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-4-of-5:btts",
+        "fixtureId": "duel-4-of-5",
+        "eligible": true,
+        "probability": 0.5576616040648427,
+        "decimal": 2.2,
+        "breakEven": 0.45454545454545453,
+        "margin": 0.10311614951938813,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-third:btts",
+        "fixtureId": "duel-third",
+        "eligible": true,
+        "probability": 0.555753280726435,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "stale-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-fourth:btts",
+        "fixtureId": "duel-fourth",
+        "eligible": true,
+        "probability": 0.5538433112260999,
+        "decimal": 2.4,
+        "breakEven": 0.4166666666666667,
+        "margin": 0.13717664455943318,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:45:00.001Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-fifth:btts",
+        "fixtureId": "duel-fifth",
+        "eligible": true,
+        "probability": 0.5519317506094136,
+        "decimal": null,
+        "breakEven": null,
+        "margin": null,
+        "reason": null,
+        "priceReason": "future-price",
+        "observedAt": null,
+        "fallback": false
+      },
+      {
+        "id": "duel-sixth:btts",
+        "fixtureId": "duel-sixth",
+        "eligible": true,
+        "probability": 0.5500186541089206,
+        "decimal": 1.45,
+        "breakEven": 0.6896551724137931,
+        "margin": -0.13963651830487256,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      },
+      {
+        "id": "duel-seventh:btts",
+        "fixtureId": "duel-seventh",
+        "eligible": true,
+        "probability": 0.5481040771378661,
+        "decimal": 1.65,
+        "breakEven": 0.6060606060606061,
+        "margin": -0.05795652892273995,
+        "reason": null,
+        "priceReason": null,
+        "observedAt": "2026-09-12T11:50:00.000Z",
+        "fallback": false
+      }
+    ],
+    "combinations": [
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 2.9699999999999998,
+        "legs": [
+          {
+            "id": "duel-3-of-5:btts",
+            "fixtureId": "duel-3-of-5",
+            "decimal": 1.8,
+            "observedAt": "2026-09-12T11:55:00.000Z"
+          },
+          {
+            "id": "duel-seventh:btts",
+            "fixtureId": "duel-seventh",
+            "decimal": 1.65,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 3.19,
+        "legs": [
+          {
+            "id": "duel-4-of-5:btts",
+            "fixtureId": "duel-4-of-5",
+            "decimal": 2.2,
+            "observedAt": "2026-09-12T11:45:00.000Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      },
+      {
+        "bookmaker": "DemoBook",
+        "decimal": 2.61,
+        "legs": [
+          {
+            "id": "duel-3-of-5:btts",
+            "fixtureId": "duel-3-of-5",
+            "decimal": 1.8,
+            "observedAt": "2026-09-12T11:55:00.000Z"
+          },
+          {
+            "id": "duel-sixth:btts",
+            "fixtureId": "duel-sixth",
+            "decimal": 1.45,
+            "observedAt": "2026-09-12T11:50:00.000Z"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "visited": 13,
+      "cutOff": 0,
+      "overMaxOdd": 6,
+      "conflicting": 1,
+      "found": 7,
+      "limit": 50000
+    },
+    "counts": {
+      "total": 7,
+      "eligible": 7,
+      "modelled": 7,
+      "priced": 5,
+      "ranked": 5,
+      "reasons": {},
+      "priceReasons": {
+        "stale-price": 1,
+        "future-price": 1
+      }
+    }
+  }
+}
