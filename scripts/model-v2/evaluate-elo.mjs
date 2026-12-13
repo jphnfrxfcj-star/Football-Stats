@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
 import { compareForm } from './form-comparison.mjs';
+import { compareShots } from './shots-comparison.mjs';
 import { days, evaluateMarket, fixtures, metrics } from './evaluate.mjs';
 
 // Keep B2's league forecast as a fixed offset. The sole fitted coefficient
@@ -68,6 +69,10 @@ const server = await createServer({
 try {
   const { leagueElo } = await server.ssrLoadModule('/src/analysis/v2/elo.ts');
   const includeForm = process.argv.includes('--form');
+  const includeShots = process.argv.includes('--shots');
+  const leagueShots = includeShots
+    ? (await server.ssrLoadModule('/src/analysis/v2/shots.ts')).leagueShots
+    : null;
   const { leagueForm } = await server.ssrLoadModule('/src/analysis/v2/form.ts');
   const engine = await server.ssrLoadModule('/src/analysis/engine.ts');
   const { goalMarketProbability } = await server.ssrLoadModule('/src/analysis/combo-assessment.ts');
@@ -86,6 +91,8 @@ try {
     const eligible = evaluateMarket(rows, 'btts', { ...engine, goalMarketProbability }).filter(
       (r) => !r.reason,
     );
+    const shots = leagueShots?.(days(rows));
+    const shotsWithoutRedCards = leagueShots?.(days(rows), true);
     for (const advantage of [0, 60]) {
       const snapshots = leagueElo(rows, advantage);
       const forms = includeForm ? leagueForm(days(rows), snapshots) : null;
@@ -94,6 +101,8 @@ try {
         variants.push({
           ...sample,
           formSnapshot: forms?.get(sample.id),
+          shotSnapshot: shots?.get(sample.id),
+          shotSnapshotWithoutRedCards: shotsWithoutRedCards?.get(sample.id),
           division,
           advantage,
           gap: Math.abs(home.rating - away.rating + advantage) / 100,
@@ -148,7 +157,10 @@ try {
           weeklyInterval,
           await archiveLoad(server, process.argv[index + 1], leagueRows),
         );
-  console.log(JSON.stringify({ sources, candidates, chosen, report, form, load }, null, 2));
+  const shots = includeShots
+    ? compareShots(variants, chosen, weeklyInterval, leagueRows)
+    : undefined;
+  console.log(JSON.stringify({ sources, candidates, chosen, report, form, load, shots }, null, 2));
 } finally {
   await server.close();
 }

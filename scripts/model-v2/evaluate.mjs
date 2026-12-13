@@ -96,6 +96,10 @@ export function fixtures(text, division, season) {
       awayGoals: score(r.FTAG),
       halfHomeGoals: score(r.HTHG),
       halfAwayGoals: score(r.HTAG),
+      statistics: {
+        home: { shots: score(r.HS), shotsOnTarget: score(r.HST), redCards: score(r.HR) },
+        away: { shots: score(r.AS), shotsOnTarget: score(r.AST), redCards: score(r.AR) },
+      },
     });
   }
   if (!rows.length) throw new Error('Empty season ' + division + season);
