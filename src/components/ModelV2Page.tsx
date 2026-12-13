@@ -198,7 +198,11 @@ export default function ModelV2Page() {
           <section className="panel">
             <div className="panel-title">
               <h2>{t('Dekking per competitie')}</h2>
-              <span>{t('Gespeelde duels sinds de start van de proef')}</span>
+              <span>
+                {tr('Gespeelde duels sinds de start van de proef ({0})', [
+                  moment(report.trialStart),
+                ])}
+              </span>
             </div>
             {report.coverage.length === 0 ? (
               <p className="mv2-empty">{t('Nog geen duels geregistreerd.')}</p>

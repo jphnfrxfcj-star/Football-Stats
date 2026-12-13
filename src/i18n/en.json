@@ -681,5 +681,6 @@
   "beide ploegen scoren": "both teams to score",
   "meer dan 2,5 goals": "over 2.5 goals",
   "{0} afgehandelde duels": "{0} settled matches",
-  "Nog geen duels geregistreerd.": "No matches recorded yet."
+  "Nog geen duels geregistreerd.": "No matches recorded yet.",
+  "Gespeelde duels sinds de start van de proef ({0})": "Matches played since the trial started ({0})"
 }
