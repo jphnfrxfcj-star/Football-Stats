@@ -1,6 +1,6 @@
 # Taken per model
 
-Fase 0 is uitgewerkt. Start bij B1. De tabel is een werkverdeling, geen automatische modelwissel. Kies bij een nieuwe sessie de uitvoerder of delegeer een afgebakende taak aan een beschikbare subagent. Een modelnaam verleent geen extra rechten. De projectrollen en limiet van drie gelijktijdige subagents bij teamreviews blijven gelden.
+Fase 0 is uitgewerkt. B1 is geïmplementeerd met [contracttests](../../tests/model-v2/contracts.test.ts). De tabel is een werkverdeling, geen automatische modelwissel. Kies bij een nieuwe sessie de uitvoerder of delegeer een afgebakende taak aan een beschikbare subagent. Een modelnaam verleent geen extra rechten. De projectrollen en limiet van drie gelijktijdige subagents bij teamreviews blijven gelden.
 
 | Uitvoerder | Voorkeur in deze omgeving | Werk                                              |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -11,22 +11,22 @@ Fase 0 is uitgewerkt. Start bij B1. De tabel is een werkverdeling, geen automati
 
 Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoeren. Houd de beoordeling van het experiment apart. Gebruik Luna alleen met expliciete voorbeelden. Geen model hoeft de hele repository opnieuw uit te schrijven.
 
-| Fase | ID en opdracht                                                  | Uitvoerder | Vereist                                                      | Controle        | Status     |
-| ---- | --------------------------------------------------------------- | ---------- | ------------------------------------------------------------ | --------------- | ---------- |
-| 0    | [P0 Ontwerp en bestaande nulmeting](00-masterplan.md)           | Astra-rol  | —                                                            | Broncontrole    | Uitgewerkt |
-| 1    | [B1 Contract en validatie](03-data-model.md)                    | Sol        | P0                                                           | Astra           | Startklaar |
-| 1    | [T1 Synthetische grensgevallen voor B1 en B2](03-data-model.md) | Luna       | B1                                                           | Sol             | Gepland    |
-| 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Gepland    |
-| 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Gepland    |
-| 3    | [F1 Vorm](06-team-form.md)                                      | Sol        | E1                                                           | Astra           | Gepland    |
-| 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Gepland    |
-| 4    | [K2 Belasting](07-fatigue-and-calendar.md)                      | Sol        | K1, B2                                                       | Astra           | Gepland    |
-| 5    | [S1 Schoten](08-match-statistics.md)                            | Sol        | B2                                                           | Astra           | Gepland    |
-| 6    | [M1 Kansmodel](09-prediction-engine.md)                         | Astra      | F1, K2 en S1 of gedocumenteerde uitval van optionele blokken | Sol             | Gepland    |
-| 6    | [M2 Selectieproef](10-selection-engine.md)                      | Sol        | M1                                                           | Astra           | Gepland    |
-| 7    | [U1 Proefcomponent](11-user-interface.md)                       | Sol        | M2                                                           | Terra           | Gepland    |
-| 7    | [U2 Visuele regressie](11-user-interface.md)                    | Terra      | U1                                                           | Sol             | Gepland    |
-| 8    | [V1 Validatie en besluit](12-validation.md)                     | Astra      | M2, U2                                                       | Projecteigenaar | Gepland    |
+| Fase | ID en opdracht                                                  | Uitvoerder | Vereist                                                      | Controle        | Status       |
+| ---- | --------------------------------------------------------------- | ---------- | ------------------------------------------------------------ | --------------- | ------------ |
+| 0    | [P0 Ontwerp en bestaande nulmeting](00-masterplan.md)           | Astra-rol  | —                                                            | Broncontrole    | Uitgewerkt   |
+| 1    | [B1 Contract en validatie](03-data-model.md)                    | Sol        | P0                                                           | Astra           | Ter controle |
+| 1    | [T1 Synthetische grensgevallen voor B1 en B2](03-data-model.md) | Luna       | B1                                                           | Sol             | Gepland      |
+| 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Gepland      |
+| 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Gepland      |
+| 3    | [F1 Vorm](06-team-form.md)                                      | Sol        | E1                                                           | Astra           | Gepland      |
+| 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Gepland      |
+| 4    | [K2 Belasting](07-fatigue-and-calendar.md)                      | Sol        | K1, B2                                                       | Astra           | Gepland      |
+| 5    | [S1 Schoten](08-match-statistics.md)                            | Sol        | B2                                                           | Astra           | Gepland      |
+| 6    | [M1 Kansmodel](09-prediction-engine.md)                         | Astra      | F1, K2 en S1 of gedocumenteerde uitval van optionele blokken | Sol             | Gepland      |
+| 6    | [M2 Selectieproef](10-selection-engine.md)                      | Sol        | M1                                                           | Astra           | Gepland      |
+| 7    | [U1 Proefcomponent](11-user-interface.md)                       | Sol        | M2                                                           | Terra           | Gepland      |
+| 7    | [U2 Visuele regressie](11-user-interface.md)                    | Terra      | U1                                                           | Sol             | Gepland      |
+| 8    | [V1 Validatie en besluit](12-validation.md)                     | Astra      | M2, U2                                                       | Projecteigenaar | Gepland      |
 
 ## Kopieerbare startopdracht
 
