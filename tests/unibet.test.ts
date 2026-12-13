@@ -232,3 +232,67 @@ it('never pairs two unknown clubs just because both names are unrecognised', asy
   await unibetMatchOdds(service as never, fixture);
   expect(call.mock.calls.some(([url]) => String(url).includes('betoffer'))).toBe(false);
 });
+
+it('keeps Spanish prices when another league fails and some list or offer items are malformed', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  const { demoFixtures } = await import('../src/demo/data');
+  const { competitionLeague } = await import('../src/domain/competitions');
+  const base = demoFixtures('2026-09-14')[0];
+  const spanish = { ...event, groupId: 1000095049, homeName: 'Villarreal', awayName: 'Real Betis' };
+  const fixture = {
+    ...base,
+    league: competitionLeague('SP1'),
+    kickoff: event.start,
+    home: { ...base.home, name: 'Villarreal' },
+    away: { ...base.away, name: 'Betis' },
+  };
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const call = vi.fn<typeof fetch>(async (url) => {
+    if (String(url).includes('premier_league'))
+      return new Response('private response', { status: 503 });
+    if (String(url).includes('la_liga'))
+      return Response.json({ events: [{ event: null }, { event: spanish }] });
+    return Response.json({ events: [spanish], betOffers: [{ eventId: null }, offer] });
+  });
+  vi.stubGlobal('fetch', call);
+  const service = {
+    cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
+  };
+  try {
+    const report = await unibetOdds(service as never, [base, fixture]);
+    expect(report.quotes).toHaveLength(1);
+    expect(report.quotes[0]).toMatchObject({ home: 'Villarreal', away: 'Betis', market: 'over15' });
+    expect(report.message).toContain('Sommige wedstrijden');
+    expect(call).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledWith('Unibet request failed', {
+      division: 'E0',
+      stage: 'list',
+      reason: 'http-503',
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('private response');
+  } finally {
+    warn.mockRestore();
+  }
+});
+
+it('does not turn a malformed league list into a cached empty success', async () => {
+  const { demoFixtures } = await import('../src/demo/data');
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.stubGlobal('fetch', async () => Response.json({ events: [{ event: null }] }));
+  const service = {
+    cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
+  };
+  try {
+    await expect(unibetOdds(service as never, [demoFixtures('2026-09-14')[0]])).rejects.toThrow(
+      'Unibet leagues unavailable',
+    );
+    expect(warn).toHaveBeenCalledWith('Unibet request failed', {
+      division: 'E0',
+      stage: 'list',
+      reason: 'schema',
+    });
+  } finally {
+    warn.mockRestore();
+  }
+});

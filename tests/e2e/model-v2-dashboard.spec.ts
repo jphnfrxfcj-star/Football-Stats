@@ -1,0 +1,83 @@
+import { test, expect } from '@playwright/test';
+
+test.skip(
+  process.env.VITE_DEMO_MODE !== 'false',
+  'Start Vite with VITE_DEMO_MODE=false. All API responses are mocked.',
+);
+
+for (const [width, language] of [
+  [360, 'nl'],
+  [390, 'en'],
+  [1280, 'nl'],
+  [1280, 'en'],
+] as const) {
+  test(`dashboard phases and data quality at ${width}px in ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript((lang) => localStorage.setItem('matchday:language', lang), language);
+    let phase = 'trial';
+    await page.route('**/api/**', (route) =>
+      route.fulfill({
+        json: route.request().url().endsWith('/model-v2/report')
+          ? {
+              phase,
+              scoresHidden: phase !== 'trial',
+              trialStart: '2026-12-13T15:00:00Z',
+              lastSuccessfulRun: '2026-12-13T15:15:00Z',
+              stalled: false,
+              lastErrors: [],
+              coverage: [
+                {
+                  division: 'SP1',
+                  planned: 4,
+                  onTime: 3,
+                  missed: 1,
+                  lateInRegister: 0,
+                  settled: 2,
+                  abstained: 1,
+                  excluded: 1,
+                  upcomingRegistered: 0,
+                  unknownKickoffs: 1,
+                  coreFallbacks: 2,
+                  missingPrices: 3,
+                  oldestPriceMinutes: 8,
+                },
+              ],
+              missed: [
+                {
+                  fixture: 'A'.repeat(100) + ' – Team B',
+                  kickoff: '2026-12-14T20:00:00Z',
+                  reason: 'no-registration',
+                },
+              ],
+              markets: [{ market: 'btts', settled: 0 }],
+            }
+          : [],
+      }),
+    );
+    await page.goto('/model-v2');
+    const quality = page.getByRole('region', {
+      name: language === 'nl' ? 'Datakwaliteit per competitie' : 'Data quality per competition',
+    });
+    await expect(quality.getByRole('cell')).toHaveText(['1', '2', '3', '8']);
+    await quality.focus();
+    await expect(quality).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.mv2-markets')).toBeVisible();
+    await expect(page.locator('.mv2-export a[href$="phase=trial"]')).toHaveCount(2);
+    await expect(page.locator('.mv2-export a[href$="phase=formal"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    phase = 'formal';
+    await page.locator('.model-v2-page .refresh-button').click();
+    await expect(page.locator('.mv2-markets')).toHaveCount(0);
+    await expect(page.locator('.mv2-export a')).toHaveCount(2);
+    phase = 'closed';
+    await page.locator('.model-v2-page .refresh-button').click();
+    await expect(page.locator('.mv2-export a[href$="phase=formal"]')).toHaveCount(2);
+    await expect(page.locator('.mv2-markets')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });
+}

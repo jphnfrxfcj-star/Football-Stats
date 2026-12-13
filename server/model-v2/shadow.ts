@@ -62,7 +62,7 @@ export interface ShadowStore {
   registeredPredictions(fixtureIds: string[]): Promise<Set<string>>;
   insertPredictions(rows: PredictionRow[]): Promise<void>;
   insertPrices(rows: PriceRow[]): Promise<void>;
-  insertResults(rows: ResultRow[]): Promise<void>;
+  insertResults(rows: ResultRow[], startedAt: string): Promise<void>;
   logRun(startedAt: string, ok: boolean, report: unknown): Promise<void>;
 }
 
@@ -190,7 +190,20 @@ export async function runShadow(sources: ShadowSources, store: ShadowStore, now 
       }
     }
 
-    const outcomes = fixtures.filter(
+    // One older source day per quarter hour from 00:00 to 06:45 UTC.
+    // Reconcile only registered fixtures, without delaying registration or creating
+    // old fixtures. A fresh observation in the main window always takes precedence.
+    const slot = Math.floor((now % 86400_000) / (15 * 60_000));
+    if (slot < 28) {
+      const date = utcDay(now - (4 + slot) * 86400_000);
+      try {
+        for (const f of await sources.fixtures(date))
+          if (f.id.startsWith('free-fixture-') && !seen.has(f.id)) seen.set(f.id, f);
+      } catch (error) {
+        report.errors.push(`results ${date}: ${(error as Error).message}`);
+      }
+    }
+    const outcomes = [...seen.values()].filter(
       (f) =>
         (f.status === 'finished' && f.homeGoals !== null && f.awayGoals !== null) ||
         f.status === 'postponed' ||
@@ -204,6 +217,7 @@ export async function runShadow(sources: ShadowSources, store: ShadowStore, now 
         away_goals: f.status === 'finished' ? f.awayGoals : null,
         source: f.provenance?.fields.score ?? 'free-football',
       })),
+      startedAt,
     );
     report.results = outcomes.length;
     await store.logRun(startedAt, report.errors.length === 0, report);

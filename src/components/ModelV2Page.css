@@ -123,3 +123,28 @@
 .model-v2-page th[scope='row'] {
   color: #3f5a35;
 }
+.model-v2-page > *,
+.mv2-status div,
+.mv2-markets > * {
+  min-width: 0;
+}
+.model-v2-page .panel-title {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mv2-export a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .mv2-export {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mv2-export svg {
+    display: none;
+  }
+}

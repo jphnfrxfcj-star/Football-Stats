@@ -44,23 +44,11 @@ export function supabaseShadowStore(db: SupabaseClient): ShadowStore {
       });
       check(error, 'prices');
     },
-    async insertResults(rows) {
+    async insertResults(rows, startedAt) {
       if (!rows.length) return;
-      // Only fixtures that are in the register; others are outside the measurement.
-      const { data, error: lookup } = await db
-        .from('mv2_fixtures')
-        .select('fixture_id')
-        .in(
-          'fixture_id',
-          rows.map((r) => r.fixture_id),
-        );
-      check(lookup, 'result lookup');
-      const known = new Set((data ?? []).map((r) => r.fixture_id));
-      const insert = rows.filter((r) => known.has(r.fixture_id));
-      if (!insert.length) return;
-      const { error } = await db.from('mv2_results').upsert(insert, {
-        onConflict: 'fixture_id,status,home_goals,away_goals',
-        ignoreDuplicates: true,
+      const { error } = await db.rpc('mv2_append_results', {
+        observations: rows,
+        run_started_at: startedAt,
       });
       check(error, 'results');
     },
