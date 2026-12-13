@@ -140,3 +140,18 @@ describe('Model 2.0 control export', async () => {
     expect(checked.completed).toBe(false);
   });
 });
+
+it('leaves matches out whose registration window closed before the trial started', () => {
+  const report = buildShadowReport(
+    [
+      fixture('old', '2026-12-13T15:00:00Z', '2026-12-13T15:00:00Z'),
+      fixture('new', '2026-12-15T15:00:00Z', '2026-12-13T15:00:00Z'),
+    ],
+    [],
+    [],
+    [],
+    Date.parse('2026-12-16T00:00:00Z'),
+  );
+  expect(report.trialStart).toBe('2026-12-13T15:00:00.000Z');
+  expect(report.coverage[0]).toMatchObject({ planned: 1, missed: 1, lateInRegister: 0 });
+});

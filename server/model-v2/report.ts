@@ -74,7 +74,14 @@ export function buildShadowReport(
   };
   const coverage = new Map<string, Coverage>();
   const missedList: { fixture: string; kickoff: string; reason: string }[] = [];
+  // The trial starts when the first run filled the register. Matches whose registration
+  // window had already closed by then were never measurable and stay out of coverage.
+  const trialStart = fixtures.length
+    ? Math.min(...fixtures.map((f) => Date.parse(f.first_seen)))
+    : null;
   for (const f of fixtures) {
+    if (trialStart !== null && Date.parse(f.kickoff) - LEAD_MS + TOLERANCE_MS < trialStart)
+      continue;
     const row = coverage.get(f.division) ?? {
       division: f.division,
       planned: 0,
@@ -145,6 +152,7 @@ export function buildShadowReport(
   const lastOk = ordered.find((r) => r.ok);
   return {
     generatedAt: new Date(now).toISOString(),
+    trialStart: trialStart === null ? null : new Date(trialStart).toISOString(),
     lastRun: ordered[0]?.started_at ?? null,
     lastSuccessfulRun: lastOk?.started_at ?? null,
     lastErrors: ordered[0]?.ok === false ? (ordered[0].report?.errors ?? []) : [],
