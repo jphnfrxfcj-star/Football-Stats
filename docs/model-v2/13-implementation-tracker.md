@@ -19,7 +19,7 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 | 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Ter controle |
 | 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Ter controle |
 | 3    | [F1 Vorm](06-team-form.md)                                      | Sol        | E1                                                           | Astra           | Ter controle |
-| 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Gepland      |
+| 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Ter controle |
 | 4    | [K2 Belasting](07-fatigue-and-calendar.md)                      | Sol        | K1, B2                                                       | Astra           | Gepland      |
 | 5    | [S1 Schoten](08-match-statistics.md)                            | Sol        | B2                                                           | Astra           | Gepland      |
 | 6    | [M1 Kansmodel](09-prediction-engine.md)                         | Astra      | F1, K2 en S1 of gedocumenteerde uitval van optionele blokken | Sol             | Gepland      |
@@ -30,12 +30,12 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 
 ## Kopieerbare startopdracht
 
-> Start K1 vanaf model-v2/f1-form. Onderzoek de historische dekking van Europese en nationale bekerkalenders volgens 07-fatigue-and-calendar.md.
+> Start K2 vanaf model-v2/k1-calendar. Lees calendar-coverage.md en 07-fatigue-and-calendar.md. Controleer eerst de clubkoppelingen en de dekking per venster.
 
 Voor volgende taken vervang je ID en resultaat door de gekoppelde opdracht. T1 levert uitsluitend synthetische invoer en verwachte uitkomsten onder `tests/model-v2/fixtures/` voor de voorbeelden uit B1 en B2. Geen eigen modelregels.
 
 ## Overdracht
 
-13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. [E1](05-elo-rating.md) is historisch doorgerekend en staat ter controle. [F1](06-team-form.md) is doorgerekend en staat ter controle. K1 volgt.
+13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. [E1](05-elo-rating.md) is historisch doorgerekend en staat ter controle. [F1](06-team-form.md) is doorgerekend en staat ter controle. [K1](calendar-coverage.md) is geïnventariseerd. K2 volgt.
 
 Gebruik per taak een eigen branch vanaf de versie met de benodigde voorgangers. Noteer in de taakregel de status (bezig, geblokkeerd, ter controle of afgerond) en link naar het bewijs. Vermeld in de PR gebruikte uitvoerder, invoerversie, gewijzigde bestanden, tests, uitkomst, beperkingen en volgende taak. Laat bij gelijktijdig werk de coördinator de tabel samenvoegen. Een review kent geen automatische vervolgopdracht toe.
