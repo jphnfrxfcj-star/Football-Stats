@@ -17,7 +17,7 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 | 1    | [B1 Contract en validatie](03-data-model.md)                    | Sol        | P0                                                           | Astra           | Ter controle |
 | 1    | [T1 Synthetische grensgevallen voor B1 en B2](03-data-model.md) | Luna       | B1                                                           | Sol             | Ter controle |
 | 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Ter controle |
-| 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Gepland      |
+| 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Ter controle |
 | 3    | [F1 Vorm](06-team-form.md)                                      | Sol        | E1                                                           | Astra           | Gepland      |
 | 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Gepland      |
 | 4    | [K2 Belasting](07-fatigue-and-calendar.md)                      | Sol        | K1, B2                                                       | Astra           | Gepland      |
@@ -30,12 +30,12 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 
 ## Kopieerbare startopdracht
 
-> Controleer B2 op de branch model-v2/b2-evaluator. Zie 04-backtesting.md voor de reproductie. E1 is de volgende modeltaak.
+> Start F1 vanaf model-v2/e1-elo. Gebruik de verwachtingen van E1 vóór elke wedstrijd en vergelijk met de BTTS-proef uit 05-elo-rating.md.
 
 Voor volgende taken vervang je ID en resultaat door de gekoppelde opdracht. T1 levert uitsluitend synthetische invoer en verwachte uitkomsten onder `tests/model-v2/fixtures/` voor de voorbeelden uit B1 en B2. Geen eigen modelregels.
 
 ## Overdracht
 
-13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. E1 gebruikt de nieuwe nulmeting.
+13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. [E1](05-elo-rating.md) is historisch doorgerekend en staat ter controle. F1 volgt.
 
 Gebruik per taak een eigen branch vanaf de versie met de benodigde voorgangers. Noteer in de taakregel de status (bezig, geblokkeerd, ter controle of afgerond) en link naar het bewijs. Vermeld in de PR gebruikte uitvoerder, invoerversie, gewijzigde bestanden, tests, uitkomst, beperkingen en volgende taak. Laat bij gelijktijdig werk de coördinator de tabel samenvoegen. Een review kent geen automatische vervolgopdracht toe.

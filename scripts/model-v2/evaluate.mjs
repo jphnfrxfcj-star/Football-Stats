@@ -54,7 +54,7 @@ export function exclusion(row) {
   return row.y === null ? 'missing-label' : null;
 }
 
-function fixtures(text, division, season) {
+export function fixtures(text, division, season) {
   const records = parse(text, {
     columns: true,
     bom: true,
@@ -124,7 +124,11 @@ function summarize(rows) {
   };
 }
 
-function evaluateMarket(rows, market, { occurrence, weightedMarket, goalMarketProbability }) {
+export function evaluateMarket(
+  rows,
+  market,
+  { occurrence, weightedMarket, goalMarketProbability },
+) {
   const samples = [];
   const history = [];
   let successes = 0,
@@ -137,6 +141,8 @@ function evaluateMarket(rows, market, { occurrence, weightedMarket, goalMarketPr
       if (f.season === '2223') continue;
       const label = hit(f);
       const sample = {
+        id: f.id,
+        date: f.date,
         season: f.season,
         y: label === null ? null : Number(label),
         league: (successes + 1) / (observed + 2),
