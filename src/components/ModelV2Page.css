@@ -9,7 +9,7 @@
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #f6faf3;
+  background: #eef4f1;
   color: var(--green);
 }
 .mv2-status div {
@@ -18,14 +18,14 @@
 }
 .mv2-status strong {
   font-size: 13px;
-  color: #24352e;
+  color: #213835;
 }
 .mv2-status span {
   font-size: 12px;
-  color: #5f6f66;
+  color: #5d655f;
 }
 .mv2-status-warning {
-  background: #fff7ed;
+  background: #f5f2eb;
   border-color: #f3c58f;
   color: #a45a10;
 }
@@ -39,24 +39,24 @@
 }
 .model-v2-page th[scope='row'] {
   font-weight: 550;
-  color: #627a52;
-  font-size: 11px;
+  color: #477670;
+  font-size: 12px;
   padding: 15px 16px;
-  border-top: 1px solid #eef2e8;
+  border-top: 1px solid #e3eee9;
 }
 .mv2-candidate th,
 .mv2-candidate td {
-  background: #f6faf3;
+  background: #eef4f1;
 }
 .mv2-verdict,
 .mv2-empty {
   margin: 0;
   padding: 14px 20px 18px;
   font-size: 12px;
-  color: #4d5f55;
+  color: #3f4a45;
 }
 .mv2-verdict small {
-  color: #5f6f66;
+  color: #5d655f;
 }
 .mv2-missed {
   list-style: none;
@@ -68,13 +68,13 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 12px;
   padding: 12px 20px;
-  border-top: 1px solid #eef2e8;
+  border-top: 1px solid #e3eee9;
   font-size: 12px;
-  color: #5f6f66;
+  color: #5d655f;
 }
 .mv2-missed li span:first-child {
   overflow-wrap: anywhere;
-  color: #24352e;
+  color: #213835;
 }
 .mv2-export {
   display: flex;
@@ -82,7 +82,7 @@
   gap: 6px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #5f6f66;
+  color: #5d655f;
 }
 .mv2-export a {
   color: var(--green);
@@ -99,7 +99,7 @@
 /* Readable figures: stronger contrast and larger type than the shared tables. */
 .model-v2-page .panel-title h2 {
   margin: 0;
-  color: #596f50;
+  color: #3f4a45;
   font-size: 13px;
 }
 .model-v2-page .panel-title > span,
@@ -107,13 +107,13 @@
 .model-v2-page td,
 .model-v2-page .spotlight-note,
 .model-v2-page .eyebrow {
-  color: #5f6f66;
+  color: #5d655f;
 }
 .model-v2-page .panel-title > span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .model-v2-page thead th {
-  font-size: 11px;
+  font-size: 12px;
   white-space: normal;
 }
 .model-v2-page td,
@@ -121,7 +121,7 @@
   font-size: 12px;
 }
 .model-v2-page th[scope='row'] {
-  color: #3f5a35;
+  color: #355a55;
 }
 .model-v2-page > *,
 .mv2-status div,
