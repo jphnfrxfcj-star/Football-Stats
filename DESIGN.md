@@ -27,7 +27,9 @@ Regels:
 
 - Zand is nooit tekstkleur op wit of crème (te weinig contrast); alleen als vlak, of als tekst op `--color-ink`.
 - Petrol `#136960` is de enige kleur voor data-nadruk. Voordeel = petrol-pill met witte tekst; geen voordeel = neutrale pill.
-- Kansbalk thuis/gelijk/uit op donker petrol: zand / `#6F8A84` / `#3D5F58`.
+- Donkere vlakken (wedstrijdkop, detailkop, uitgelicht, tabbalk) krijgen altijd het verloop `--gradient-ink`: `linear-gradient(135deg, #2A6A5F 0%, #1A4A43 45%, #123732 100%)`. Nooit effen `#123732` als groot vlak.
+- Kansbalk thuis/gelijk/uit op donker: zand / `#6F8A84` / `#3D5F58`; op licht: `#136960` / `#B9C9C3` / zand.
+- Mobiel blijft licht: kopteksten en wedstrijdkop op wit; alleen de zwevende tabbalk is donker.
 - Clubkleuren alleen in clublogo’s; vlaggen alleen in de competitielijst.
 - Tekstcontrast minstens 4,5:1. Grijs voor tekst niet lichter dan `#6B726D` op wit.
 
@@ -61,11 +63,11 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 - **Segmentknop (dagen)**: grond `--color-line`, actief wit met schaduw.
 - **Competitiefilter (mobiel)**: pills; actief `--color-ink` met witte tekst en aantal.
 - **Wedstrijdrij**: tijd 15/700 · competitie 12/600 · twee ploegen met logo 22 px · kans + balk 5 px · odd in vak `--color-canvas` · voordeel · chevron. Rij met voordeel krijgt links een 3 px petrolrand.
-- **Detailpaneel**: kop `--color-ink` met eyebrow in zand, logo’s 44 px, aftrap 22/800; daaronder modelkans (tint), modelodd en Unibet (canvas), uitleg, „Laatste 10” met balken 6 px, knop „Volledige analyse”.
-- **Wedstrijdkop**: `--color-ink`, radius 18, logo’s 60 px, kansbalk thuis/gelijk/uit, tabs met zand onderlijn.
+- **Detailpaneel**: kop `--gradient-ink` met eyebrow in zand, logo’s 44 px, aftrap 22/800; daaronder modelkans (tint), modelodd en Unibet (canvas), uitleg, „Laatste 10” met balken 6 px, knop „Volledige analyse”.
+- **Wedstrijdkop**: `--gradient-ink` (desktop) of wit (mobiel), radius 18, logo’s 60 px, kansbalk thuis/gelijk/uit, tabs met zand onderlijn.
 - **Markttabel**: gesorteerd op voordeel; kolommen Markt · Modelkans · Modelodd · Unibet · Voordeel · Historie. Markten zonder prijs achter één link.
 - **Knoppen**: primair `--color-ink`/wit; accent `--color-sand`/`--color-ink` (combi toevoegen); secundair wit met `--color-line`-rand.
-- **Tabbalk mobiel**: zwevend, `--color-ink`, radius 22, actief item zand vlak met `--color-ink` tekst; doelen ≥ 44 px.
+- **Tabbalk mobiel**: zwevend, `--gradient-ink`, radius 22, actief item zand vlak met `--color-ink` tekst; doelen ≥ 44 px.
 
 ## Iconen en beeld
 
@@ -74,6 +76,6 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 
 ## Niet doen
 
-- Geen gradients, glaseffecten of extra accentkleuren.
+- Geen andere verlopen dan `--gradient-ink`, geen glaseffecten, geen extra accentkleuren.
 - Geen tekst kleiner dan 12 px behalve eyebrows (11 px, hoofdletters).
 - Geen herhaalde disclaimers: één regel per pagina.
