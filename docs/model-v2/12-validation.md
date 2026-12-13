@@ -7,3 +7,29 @@ Leg vóór de eerste prospectieve voorspelling in `docs/model-v2/decision.md` mo
 - Voorgestelde toelating: beide bovengrenzen onder nul, geen slechtere log loss op dezelfde populatie, geen lager aandeel beoordeelbare wedstrijden en geen kritieke regressie in productregels. Rapporteer ook resultaten per competitie, kansgroep en ontbrekend kenmerk. Bij onzekerheid verder onderzoeken. Secundaire markten vragen eigen bevestiging.
 - Controleer determinisme en datalekken. Draai `npm test`, `npm run build`, `npm run format:check` en bij schermwijzigingen `npm run test:e2e`. Leg gemiste controles vast.
 - Registreer besluit, bewijs, beperkingen en eigenaar. Bij terugval de proefschakelaar uitzetten en het v1-pad verifiëren. Bewaar eerdere voorspellingen. Productieactivering is een afzonderlijk besluit.
+
+## Controle van 13 december 2026
+
+Zie het [voorlopige besluit en meetplan](decision.md) en de [steekproef per markt](v1/planning.json). Er zijn nog geen prospectieve resultaten.
+
+De [reproductiecontrole](../../scripts/model-v2/validation-check.mjs) vergeleek twintig competitiearchieven en negentig kalenderbestanden met de vastgelegde hashes. Twee reconstructies leverden dezelfde kenmerken op. Hertraining leverde exact het opgeslagen model en rapport op. In een tijdelijke kopie veranderden vanaf 1 december 2024 de uitslagen van 2.885 wedstrijden en 11.536 schotvelden. De kenmerken en modeluitvoer voor 2.390 rijen per markt tot en met die dag bleven gelijk. Op die dag veranderden 14 BTTS-labels en 19 labels voor meer dan 2,5 goals. De wijzigingen werkten wel door in latere wedstrijdkenmerken. Dit controleert de daggrens voor de gekozen mutatie. Historische publicatietijden blijven onzeker.
+
+Gebruik voor herhaling de oorspronkelijke B2-map en de K1-map met inventory.json onder Node 24.22.3.
+
+```sh
+node scripts/model-v2/validation-size.mjs "$B2" > planning.json
+MODEL_V2_CALENDAR_DIR="$ARCHIVE" node scripts/model-v2/validation-check.mjs "$B2"
+npm test
+npm run build
+npm run format:check
+```
+
+## Prospectieve export
+
+Voer `node scripts/model-v2/validation-report.mjs export.json` uit met één markt per bestand. Tot de vaste sluitdatum en de controle van het wedstrijdregister geeft het programma alleen aantallen en de status `hold`. Het [rekenwerk](../../scripts/model-v2/validation.mjs) en de [grensgevallen](../../tests/model-v2/validation.test.ts) zijn offline te controleren.
+
+De export is een afgeleide van de oorspronkelijke B1-registraties. De controleur verifieert de unieke sleutels, tijdstippen, bronversies, kenmerken en uitkomsten tegen dat register. De applicatie kan de juistheid van een aangeleverde controleverklaring niet zelfstandig bewijzen.
+
+- `market` is `btts` of `over25`. `records` bevat per gebeurtenis één rij met `eventKey`, `division`, `market`, `modelHash`, `kickoffUtc`, `asOf`, `v2`, `league`, `minimum`, `y` en `missing`. Gebruik UTC met Z. Kansen zijn getallen van 0 tot 1 of null. Het label is 0 of 1.
+- `missing` is een lijst met ontbrekende kenmerken of onthoudingsredenen, leeg bij volledige invoer. Bij een gemist moment zijn `asOf` en de drie kansen null en vermeldt de lijst de oorzaak. Gebruik bij een uitgesloten duel `y: null` en `exclusionReason` met `rescheduled`, `cancelled` of `unsettled`.
+- `review` bevat `closedAt`, het gecontroleerde aantal `expectedEvents` inclusief uitval, `registerVerified` en `criticalRegression`. Alleen een onafhankelijke reconciliatie van de volledige lijst mag `registerVerified` op true zetten. Bij ontbrekend bewijs voor de productcontrole blijft de markt op `hold`.

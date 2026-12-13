@@ -1,0 +1,270 @@
+{
+  "modelHash": "88413f34cbb36b348728c7dca66ac063ea90f60127bc99f3cdd3a128fd5098a3",
+  "matchedCsvHashes": 20,
+  "design": {
+    "divisions": ["E0", "SP1", "I1", "F1"],
+    "seasons": ["2425", "2526"],
+    "primary": "btts",
+    "effect": 0.003,
+    "confidence": 0.95,
+    "powerPerComparison": 0.9,
+    "bootstrapWeeks": {
+      "draws": 2000,
+      "seed": 42
+    }
+  },
+  "markets": {
+    "btts": {
+      "selected": "elo",
+      "total": 2892,
+      "pooled": {
+        "n": 2676,
+        "weeks": 74,
+        "meanSize": 36.16216216216216,
+        "fallback": 0,
+        "m1": {
+          "brier": 0.2483037245366721,
+          "logLoss": 0.6897639665604244
+        },
+        "comparisons": {
+          "league": {
+            "reference": {
+              "brier": 0.24838533716087888,
+              "logLoss": 0.6899146235641385
+            },
+            "deltaBrier": -0.00008161262420677828,
+            "interval95": [-0.000709866414159424, 0.0005721119267953216],
+            "deltaLogLoss": -0.00015065700371408308,
+            "weeklySD": 0.002863820027125954,
+            "activeWeeks": 10,
+            "expectedMatches": 362
+          },
+          "minimum": {
+            "reference": {
+              "brier": 0.24919438735080635,
+              "logLoss": 0.6916656904722159
+            },
+            "deltaBrier": -0.0008906628141342465,
+            "interval95": [-0.004225886994065857, 0.002371969204295102],
+            "deltaLogLoss": -0.001901723911791553,
+            "weeklySD": 0.014067929281954212,
+            "activeWeeks": 232,
+            "expectedMatches": 8390
+          }
+        },
+        "required": {
+          "activeWeeks": 232,
+          "expectedMatches": 8390
+        }
+      },
+      "bySeason": {
+        "2425": {
+          "n": 1329,
+          "weeks": 37,
+          "meanSize": 35.91891891891892,
+          "fallback": 0,
+          "m1": {
+            "brier": 0.24743522770642154,
+            "logLoss": 0.6880240104958522
+          },
+          "comparisons": {
+            "league": {
+              "reference": {
+                "brier": 0.2475253980869416,
+                "logLoss": 0.6881851488764688
+              },
+              "deltaBrier": -0.00009017038052006043,
+              "interval95": [-0.0009933863745091372, 0.0008213350247243208],
+              "deltaLogLoss": -0.0001611383806165989,
+              "weeklySD": 0.0028446183219001573,
+              "activeWeeks": 10,
+              "expectedMatches": 360
+            },
+            "minimum": {
+              "reference": {
+                "brier": 0.24717579129318315,
+                "logLoss": 0.6875466364479524
+              },
+              "deltaBrier": 0.00025943641323838973,
+              "interval95": [-0.003886537427147799, 0.004488756055296531],
+              "deltaLogLoss": 0.0004773740478997146,
+              "weeklySD": 0.013247020021268516,
+              "activeWeeks": 205,
+              "expectedMatches": 7364
+            }
+          },
+          "required": {
+            "activeWeeks": 205,
+            "expectedMatches": 7364
+          }
+        },
+        "2526": {
+          "n": 1347,
+          "weeks": 37,
+          "meanSize": 36.4054054054054,
+          "fallback": 0,
+          "m1": {
+            "brier": 0.24916061561863517,
+            "logLoss": 0.6914806715417273
+          },
+          "comparisons": {
+            "league": {
+              "reference": {
+                "brier": 0.24923378484407216,
+                "logLoss": 0.6916209872314897
+              },
+              "deltaBrier": -0.00007316922543698645,
+              "interval95": [-0.0010011397351544335, 0.0008885176013278939],
+              "deltaLogLoss": -0.0001403156897623603,
+              "weeklySD": 0.002921109047090122,
+              "activeWeeks": 10,
+              "expectedMatches": 365
+            },
+            "minimum": {
+              "reference": {
+                "brier": 0.25118600885086695,
+                "logLoss": 0.695729701458292
+              },
+              "deltaBrier": -0.002025393232231776,
+              "interval95": [-0.006875471681600281, 0.002675680761010004],
+              "deltaLogLoss": -0.004249029916564728,
+              "weeklySD": 0.014893815086307516,
+              "activeWeeks": 259,
+              "expectedMatches": 9429
+            }
+          },
+          "required": {
+            "activeWeeks": 259,
+            "expectedMatches": 9429
+          }
+        }
+      }
+    },
+    "over25": {
+      "selected": "shots",
+      "total": 2892,
+      "pooled": {
+        "n": 2676,
+        "weeks": 74,
+        "meanSize": 36.16216216216216,
+        "fallback": 0,
+        "m1": {
+          "brier": 0.24625693078149832,
+          "logLoss": 0.6855991494498558
+        },
+        "comparisons": {
+          "league": {
+            "reference": {
+              "brier": 0.24859297622918278,
+              "logLoss": 0.6903305716941873
+            },
+            "deltaBrier": -0.002336045447684454,
+            "interval95": [-0.004145031417768159, -0.0005021295574161128],
+            "deltaLogLoss": -0.00473142224433154,
+            "weeklySD": 0.00797244920994032,
+            "activeWeeks": 75,
+            "expectedMatches": 2713
+          },
+          "minimum": {
+            "reference": {
+              "brier": 0.2497149476040583,
+              "logLoss": 0.692981938614538
+            },
+            "deltaBrier": -0.0034580168225599728,
+            "interval95": [-0.0066240329983996765, -0.000218134611148022],
+            "deltaLogLoss": -0.0073827891646822685,
+            "weeklySD": 0.014116136174242231,
+            "activeWeeks": 233,
+            "expectedMatches": 8426
+          }
+        },
+        "required": {
+          "activeWeeks": 233,
+          "expectedMatches": 8426
+        }
+      },
+      "bySeason": {
+        "2425": {
+          "n": 1329,
+          "weeks": 37,
+          "meanSize": 35.91891891891892,
+          "fallback": 0,
+          "m1": {
+            "brier": 0.2456905602338915,
+            "logLoss": 0.684405185277008
+          },
+          "comparisons": {
+            "league": {
+              "reference": {
+                "brier": 0.24811174470853692,
+                "logLoss": 0.6893651223130729
+              },
+              "deltaBrier": -0.002421184474645427,
+              "interval95": [-0.005747967733268955, 0.00037769308881388514],
+              "deltaLogLoss": -0.004959937036064899,
+              "weeklySD": 0.009378434451820466,
+              "activeWeeks": 103,
+              "expectedMatches": 3700
+            },
+            "minimum": {
+              "reference": {
+                "brier": 0.2461647689443361,
+                "logLoss": 0.6856551650132436
+              },
+              "deltaBrier": -0.0004742087104445958,
+              "interval95": [-0.004681617717618874, 0.003989511104668385],
+              "deltaLogLoss": -0.0012499797362356402,
+              "weeklySD": 0.013618226841075477,
+              "activeWeeks": 217,
+              "expectedMatches": 7795
+            }
+          },
+          "required": {
+            "activeWeeks": 217,
+            "expectedMatches": 7795
+          }
+        },
+        "2526": {
+          "n": 1347,
+          "weeks": 37,
+          "meanSize": 36.4054054054054,
+          "fallback": 0,
+          "m1": {
+            "brier": 0.24681573290307945,
+            "logLoss": 0.6867771586448933
+          },
+          "comparisons": {
+            "league": {
+              "reference": {
+                "brier": 0.24906777703908592,
+                "logLoss": 0.6912831197472734
+              },
+              "deltaBrier": -0.0022520441360064647,
+              "interval95": [-0.004228943364674278, -0.00018634592475630187],
+              "deltaLogLoss": -0.004505961102380107,
+              "weeklySD": 0.0064499471882894415,
+              "activeWeeks": 49,
+              "expectedMatches": 1784
+            },
+            "minimum": {
+              "reference": {
+                "brier": 0.2532176851235621,
+                "logLoss": 0.7002108043280642
+              },
+              "deltaBrier": -0.006401952220482621,
+              "interval95": [-0.010868241857214484, -0.0019326162478331516],
+              "deltaLogLoss": -0.013433645683170847,
+              "weeklySD": 0.014014547902439124,
+              "activeWeeks": 230,
+              "expectedMatches": 8374
+            }
+          },
+          "required": {
+            "activeWeeks": 230,
+            "expectedMatches": 8374
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 
 ## Onderzoek Model 2.0
 
-Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. De onderstaande werking beschrijft de huidige app.
+Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. Het [V1-meetplan](docs/model-v2/decision.md) beschrijft de voorgestelde toekomstige meting. Er is nog geen automatische registratie gestart. De onderstaande werking beschrijft de huidige app.
 
 ## Product en werkwijze
 
