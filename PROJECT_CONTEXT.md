@@ -5,6 +5,10 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
+## Onderzoek Model 2.0
+
+Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. De onderstaande werking beschrijft de huidige app.
+
 ## Product en werkwijze
 
 Matchday is een voetbalanalysewebapp: de relatie tussen historische statistieken
