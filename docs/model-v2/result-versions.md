@@ -2,12 +2,11 @@
 
 ## Uitrol van migratie 003
 
-De oude schrijver gebruikt een unieke sleutel die migratie 003 verwijdert. Voer de migratie en de deploy daarom samen uit, bij voorkeur buiten de registratievensters. Een onderbreking kan een venster kosten. Controleer vooraf de aftrappen van morgen en de beschikbaarheid van een recente back-up.
+Deze versie werkt met migraties 002 en 003. Deploy eerst de compatibele versie. Als PostgREST meldt dat de functie ontbreekt (`PGRST202`), gebruikt de server de bestaande unieke sleutel van 002 en schrijft een waarschuwing. Andere fouten blijven zichtbaar. Zolang 002 actief is, kan een uitslag die terugkeert naar een eerdere stand nog ontbreken.
 
-1. Zet `MODEL_V2_SHADOW=false` voor de geplande Netlify-functie, activeer de configuratie en controleer dat er geen nieuwe taken starten. Wacht tot de reeds gestarte achtergrondtaken klaar zijn.
-2. Voer na migratie 002 de volledige [migratie 003](../../supabase/migrations/003_model_v2_result_versions.sql) in één transactie uit. De bestaande versies blijven intact.
-3. Deploy de versie met `mv2_append_results` en controleer met de schakelaar nog uit of de applicatie en het rapport laden.
-4. Activeer de geplande functie weer. Controleer de eerstvolgende uitvoering in `mv2_runs`, de resultaten na een speeldag en de dekking op `/model-v2`. Controleer ook een eventuele gemiste registratie tijdens de onderbreking.
+1. Controleer of de compatibele versie op productie draait en alle achtergrondtaken van de vorige versie zijn afgelopen. Controleer de beschikbaarheid van een recente back-up en kies een tijdstip tussen twee uitvoeringen, buiten een registratievenster.
+2. Voer de [migratie 003](../../supabase/migrations/003_model_v2_result_versions.sql) in één transactie uit. De bestaande versies blijven intact. Controleer of de functie beschikbaar is via de API voordat de volgende taak begint.
+3. Na de migratie gebruikt dezelfde versie automatisch de nieuwe functie. Controleer de eerstvolgende uitvoering in `mv2_runs`, de resultaten na een speeldag en de dekking op `/model-v2`. Als de API nog een verouderd schema gebruikt, vernieuw dan de PostgREST-schemacache en controleer de volgende uitvoering.
 
 Bij fouten zet je de geplande functie opnieuw uit en wacht je tot de lopende achtergrondtaken klaar zijn. Je kunt de vorige webversie terugzetten met de registratie uit. Bewaar migratie 003 en de uitslaggeschiedenis. Zodra een score tweemaal in de geschiedenis voorkomt, kan de oude unieke sleutel niet meer worden hersteld zonder versies kwijt te raken. Herstart de registratie alleen met een schrijver die migratie 003 ondersteunt.
 

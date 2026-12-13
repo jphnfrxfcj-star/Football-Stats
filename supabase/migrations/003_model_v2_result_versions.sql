@@ -1,5 +1,5 @@
 -- A correction may restore an earlier score. Only adjacent observations are duplicates.
--- Apply after 002_model_v2_shadow.sql, before deploying the new shadow writer.
+-- Apply after 002_model_v2_shadow.sql, once the compatible shadow writer has been deployed.
 alter table public.mv2_results
   drop constraint mv2_results_fixture_id_status_home_goals_away_goals_key;
 
