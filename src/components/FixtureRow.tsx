@@ -44,7 +44,9 @@ export default function FixtureRow({
         <span title={t(f.home.name)}>{t(f.home.name)}</span>
         <Badge team={f.home} />
       </div>
-      <span className="fixture-vs">
+      <span
+        className={f.homeGoals !== null && f.awayGoals !== null ? 'fixture-vs score' : 'fixture-vs'}
+      >
         {t(f.homeGoals !== null && f.awayGoals !== null ? `${f.homeGoals} – ${f.awayGoals}` : 'vs')}
       </span>
       <div className="fixture-team away">
