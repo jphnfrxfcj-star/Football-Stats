@@ -19,3 +19,29 @@ Voor lokale inspectie in demomodus start je een nieuwe server en open je `/match
 ```sh
 VITE_DEMO_MODE=true VITE_MODEL_V2_PREVIEW=true npm run dev
 ```
+
+## U2 · Controle op 13 december 2026
+
+De [Playwright-proef](../../tests/e2e/model-v2.spec.ts) draait met de demogegevens en een vaste klok. De test vervangt de namen in de wedstrijdkop door lange fictieve namen en simuleert een mislukte vernieuwing van de analyse. De vergelijking blijft staan, de foutmelding verschijnt en de terugknop en browsernavigatie werken. Enter en spatie openen en sluiten de onderbouwing. De actie blijft boven de mobiele navigatie en de pagina scrolt nergens horizontaal. Ook als een titel over twee regels loopt, staan de percentages op dezelfde hoogte.
+
+| Venster    | Nederlands                        | Engels                            |
+| ---------- | --------------------------------- | --------------------------------- |
+| 360 × 800  | [Scherm](u2/model-v2-360-nl.png)  | [Screen](u2/model-v2-360-en.png)  |
+| 390 × 800  | [Scherm](u2/model-v2-390-nl.png)  | [Screen](u2/model-v2-390-en.png)  |
+| 1280 × 800 | [Scherm](u2/model-v2-1280-nl.png) | [Screen](u2/model-v2-1280-en.png) |
+
+Alle zes combinaties zijn gecontroleerd in Chromium 156 op Linux met Playwright 1.63. De mobiele afmetingen zijn gesimuleerd. De screenshots tonen de toetsenbordfocus. Andere browserengines en fysieke telefoons zijn niet getest.
+
+### Standaard uit
+
+Op `/match/demo-2026-09-12-0` is de standaardbuild bij 390 px vergeleken met een afzonderlijke build van M2 (`c7dd3b9`). In NL en EN waren de zichtbare tekst en de acht aangevraagde paden na weglaten van bundelhashes gelijk. De component en eigen CSS ontbreken in de standaardbuild. De gedeelde Engelse vertaaltabel bevat de nieuwe teksten ook als de proef uitstaat. In de ontwikkelserver voert React Strict Mode de initiële effecten tweemaal uit. De test controleert daarom twee lokale aanroepen per bron en nul aanvragen voor de proefmodule.
+
+### Herhalen
+
+Gebruik een vrije poort 5173 en een nieuwe server per opdracht. De variabele `CI=1` voorkomt hergebruik van een server met de andere instelling. De ingeschakelde test stelt zelf alle drie breedtes in. Zonder `M2_SCREENSHOTS` worden geen afbeeldingen opgeslagen.
+
+```sh
+npx playwright install chromium
+CI=1 VITE_MODEL_V2_PREVIEW=false npm run test:e2e -- tests/e2e/model-v2.spec.ts tests/e2e/analysis-refresh.spec.ts -g 'default-off|combined refresh' --workers=1
+CI=1 VITE_MODEL_V2_PREVIEW=true M2_SCREENSHOTS=/tmp/matchday-u2 npm run test:e2e -- tests/e2e/model-v2.spec.ts --project=desktop -g 'preview at' --workers=1
+```
