@@ -22,7 +22,7 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 | 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Ter controle |
 | 4    | [K2 Belasting](07-fatigue-and-calendar.md)                      | Sol        | K1, B2                                                       | Astra           | Ter controle |
 | 5    | [S1 Schoten](08-match-statistics.md)                            | Sol        | B2                                                           | Astra           | Ter controle |
-| 6    | [M1 Kansmodel](09-prediction-engine.md)                         | Astra      | F1, K2 en S1 of gedocumenteerde uitval van optionele blokken | Sol             | Gepland      |
+| 6    | [M1 Kansmodel](09-prediction-engine.md)                         | Astra      | F1, K2 en S1 of gedocumenteerde uitval van optionele blokken | Sol             | Ter controle |
 | 6    | [M2 Selectieproef](10-selection-engine.md)                      | Sol        | M1                                                           | Astra           | Gepland      |
 | 7    | [U1 Proefcomponent](11-user-interface.md)                       | Sol        | M2                                                           | Terra           | Gepland      |
 | 7    | [U2 Visuele regressie](11-user-interface.md)                    | Terra      | U1                                                           | Sol             | Gepland      |
@@ -30,12 +30,12 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 
 ## Kopieerbare startopdracht
 
-> Start M1 vanaf model-v2/s1-shots. Lees 09-prediction-engine.md en de resultaten van E1, F1, K2 en S1. Houd de training en de validatie gescheiden.
+> Start M2 vanaf model-v2/m1-probability. Lees 10-selection-engine.md en gebruik de vastgelegde M1-kandidaten. Vergelijk de drie selecties en controleer eerst of tijdige prijsobservaties beschikbaar zijn.
 
 Voor volgende taken vervang je ID en resultaat door de gekoppelde opdracht. T1 levert uitsluitend synthetische invoer en verwachte uitkomsten onder `tests/model-v2/fixtures/` voor de voorbeelden uit B1 en B2. Geen eigen modelregels.
 
 ## Overdracht
 
-13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. [E1](05-elo-rating.md) is historisch doorgerekend en staat ter controle. [F1](06-team-form.md) is doorgerekend en staat ter controle. [K1](calendar-coverage.md) is geïnventariseerd. [K2](07-fatigue-and-calendar.md) staat ter controle. Het advies is voorlopig geen correctie voor rust of Europese uitduels toe te passen. [S1](08-match-statistics.md) is doorgerekend. M1 volgt.
+13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. [E1](05-elo-rating.md) is historisch doorgerekend en staat ter controle. [F1](06-team-form.md) is doorgerekend en staat ter controle. [K1](calendar-coverage.md) is geïnventariseerd. [K2](07-fatigue-and-calendar.md) staat ter controle. Het advies is voorlopig geen correctie voor rust of Europese uitduels toe te passen. [S1](08-match-statistics.md) is doorgerekend. [M1](09-prediction-engine.md) staat ter controle. M2 vergelijkt Elo voor beide scoren en schoten op doel voor meer dan 2,5 goals met de bestaande selectie.
 
 Gebruik per taak een eigen branch vanaf de versie met de benodigde voorgangers. Noteer in de taakregel de status (bezig, geblokkeerd, ter controle of afgerond) en link naar het bewijs. Vermeld in de PR gebruikte uitvoerder, invoerversie, gewijzigde bestanden, tests, uitkomst, beperkingen en volgende taak. Laat bij gelijktijdig werk de coördinator de tabel samenvoegen. Een review kent geen automatische vervolgopdracht toe.
