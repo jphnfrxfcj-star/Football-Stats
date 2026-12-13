@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
-import { evaluateMarket, fixtures, metrics } from './evaluate.mjs';
+import { compareForm } from './form-comparison.mjs';
+import { days, evaluateMarket, fixtures, metrics } from './evaluate.mjs';
 
 // Keep B2's league forecast as a fixed offset. The sole fitted coefficient
 // measures how the size of the mismatch affects BTTS.
@@ -32,14 +33,13 @@ function fit(rows) {
 }
 
 // Resample entire Monday-Sunday weeks, retaining paired predictions.
-function weeklyInterval(rows, chosen) {
+function weeklyInterval(rows, forecast, baseline) {
   const weeks = new Map();
   for (const row of rows) {
     const week = Math.floor((Date.parse(row.date) / 86400000 + 3) / 7);
     const block = weeks.get(week) ?? { n: 0, sum: 0 };
     block.n++;
-    block.sum +=
-      (predict(row, chosen.center, chosen.slope) - row.y) ** 2 - (row.league - row.y) ** 2;
+    block.sum += (forecast(row) - row.y) ** 2 - (baseline(row) - row.y) ** 2;
     weeks.set(week, block);
   }
   const blocks = [...weeks.values()];
@@ -66,6 +66,8 @@ const server = await createServer({
 });
 try {
   const { leagueElo } = await server.ssrLoadModule('/src/analysis/v2/elo.ts');
+  const includeForm = process.argv.includes('--form');
+  const { leagueForm } = await server.ssrLoadModule('/src/analysis/v2/form.ts');
   const engine = await server.ssrLoadModule('/src/analysis/engine.ts');
   const { goalMarketProbability } = await server.ssrLoadModule('/src/analysis/combo-assessment.ts');
   const sources = {},
@@ -83,10 +85,12 @@ try {
     );
     for (const advantage of [0, 60]) {
       const snapshots = leagueElo(rows, advantage);
+      const forms = includeForm ? leagueForm(days(rows), snapshots) : null;
       for (const sample of eligible) {
         const { home, away } = snapshots.get(sample.id);
         variants.push({
           ...sample,
+          formSnapshot: forms?.get(sample.id),
           division,
           advantage,
           gap: Math.abs(home.rating - away.rating + advantage) / 100,
@@ -123,10 +127,15 @@ try {
       league,
       elo,
       delta: elo.brier - league.brier,
-      interval: weeklyInterval(rows, chosen),
+      interval: weeklyInterval(
+        rows,
+        (r) => predict(r, chosen.center, chosen.slope),
+        (r) => r.league,
+      ),
     };
   }
-  console.log(JSON.stringify({ sources, candidates, chosen, report }, null, 2));
+  const form = includeForm ? compareForm(variants, chosen, weeklyInterval) : undefined;
+  console.log(JSON.stringify({ sources, candidates, chosen, report, form }, null, 2));
 } finally {
   await server.close();
 }
