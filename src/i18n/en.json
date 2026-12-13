@@ -737,5 +737,7 @@
   "Aftrap": "Kick-off",
   "Wedstrijden ({0})": "Matches ({0})",
   "Model 2.0 (proef) toont zijn eigen kans voor deze markt. Zonder schatting valt de rij terug op het huidige model.": "Model 2.0 (trial) shows its own probability for this market. Without an estimate, the row falls back to the current model.",
-  "momentopname": "snapshot"
+  "momentopname": "snapshot",
+  "Model 2.0: {0}": "Model 2.0: {0}",
+  "Model 2.0: geen schatting": "Model 2.0: no estimate"
 }

@@ -22,6 +22,8 @@ import {
   Database,
 } from 'lucide-react';
 import { api, type AnalysisResponse } from '../api';
+import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
+import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 import { before, type Metric } from '../domain/models';
 import { marketLabels, metricAverage, type Market } from '../analysis/engine';
 import type { Probability } from '../analysis/probability';
@@ -83,6 +85,20 @@ export default function MatchPage({
       });
     return () => controller.abort();
   }, [id, retry]);
+  const model = useModelChoice();
+  const [v2, setV2] = useState<ModelV2Estimates['fixtures'][string] | null>(null);
+  const fixture = response?.data.fixture;
+  useEffect(() => {
+    let active = true;
+    setV2(null);
+    if (model === 'v2' && fixture && fixture.status === 'scheduled')
+      modelV2Estimates(fixture.sourceDate ?? fixture.kickoff.slice(0, 10)).then(
+        (value) => active && setV2(value?.fixtures[fixture.id] ?? null),
+      );
+    return () => {
+      active = false;
+    };
+  }, [model, fixture]);
   if (loading && !response) return <Loading />;
   if (!response)
     return (
@@ -266,6 +282,14 @@ export default function MatchPage({
               <div className="probability-track">
                 <i style={{ width: `${p.value ?? 0}%` }} />
               </div>
+              {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
+                <div className="probability-v2">
+                  <span className="model-switch-tag">{t('2.0')}</span>
+                  {v2?.[p.key]?.probability != null
+                    ? tr('Model 2.0: {0}', [pct(v2[p.key]!.probability! * 100)])
+                    : t('Model 2.0: geen schatting')}
+                </div>
+              )}
               <div className="confidence">
                 <span
                   className={`confidence-dot ${p.confidence === 'Gemiddeld' ? 'medium' : ''}`}
