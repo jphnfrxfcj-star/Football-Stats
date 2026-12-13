@@ -44,6 +44,30 @@ export class Repository {
       'Het ophalen of opslaan van de gegevens is niet gelukt. Probeer het opnieuw.',
     );
   }
+  /** Prime existing provider entries in one read. Misses still require a locked recheck. */
+  async preloadProviderCache(keys: string[]) {
+    const pending = [...new Set(keys)].filter(
+      (key) => this.memory.get('provider_cache:' + key) === null,
+    );
+    const missing = new Set<string>();
+    for (let i = 0; i < pending.length; i += 40) {
+      const batch = pending.slice(i, i + 40);
+      const { data, error } = await this.db
+        .from('provider_cache')
+        .select('cache_key,data,expires_at')
+        .in('cache_key', batch)
+        .gt('expires_at', new Date().toISOString());
+      this.assert(error);
+      for (const row of data ?? []) {
+        const key = 'provider_cache:' + row.cache_key;
+        if (this.memory.get(key) === null)
+          this.memory.set(key, row.data, Date.parse(row.expires_at));
+      }
+      for (const key of batch)
+        if (this.memory.get('provider_cache:' + key) === null) missing.add(key);
+    }
+    return missing;
+  }
   async cached<T>(key: string, table = 'provider_cache'): Promise<T | null> {
     const localKey = `${table}:${key}`;
     const local = this.memory.get<T>(localKey);

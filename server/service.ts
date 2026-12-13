@@ -36,6 +36,7 @@ export class FootballService {
     ttl: number,
     loader: () => Promise<T>,
     table = 'provider_cache',
+    knownMiss = false,
   ): Promise<T> {
     const flightKey = `${table}:${key}`;
     const pending = this.inFlight.get(flightKey);
@@ -44,7 +45,9 @@ export class FootballService {
       return pending as Promise<T>;
     }
     const job = (async () => {
-      const cached = await measurePhase('cache_read', () => this.repo.cached<T>(key, table));
+      const cached = knownMiss
+        ? null
+        : await measurePhase('cache_read', () => this.repo.cached<T>(key, table));
       if (cached !== null) {
         countTiming('cache_hit');
         return cached;

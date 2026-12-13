@@ -1,3 +1,4 @@
+import { measurePhase } from '../timing';
 import { BusyError } from '../errors';
 import {
   competitions,
@@ -137,9 +138,10 @@ async function cachedFeed<T>(
   stage: 'list' | 'event',
   key: string,
   load: () => Promise<T>,
+  knownMiss = false,
 ) {
   try {
-    return await service.cached(key, 300, load);
+    return await service.cached(key, 300, load, 'provider_cache', knownMiss);
   } catch (error) {
     const reason =
       error instanceof FeedError
@@ -181,10 +183,79 @@ function matchesFixture(event: Event, fixture: Fixture) {
   );
 }
 
-function eventQuotes(service: FootballService, division: Division, event: Event) {
-  return cachedFeed(service, division, 'event', `odds:unibet-be:event:v3:${event.id}`, async () =>
-    normalizeUnibet(await read(`betoffer/event/${event.id}.json`)),
+const eventKey = (event: Event) => `odds:unibet-be:event:v3:${event.id}`;
+
+// Keep the existing provider limit, without occupying a slot during database I/O.
+function eventQueue() {
+  let free = 3;
+  const waiting: Array<() => void> = [];
+  return async (event: Event) => {
+    if (free > 0) free--;
+    else await new Promise<void>((resolve) => waiting.push(resolve));
+    try {
+      return normalizeUnibet(await read(`betoffer/event/${event.id}.json`));
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else free++;
+    }
+  };
+}
+
+function eventQuotes(
+  service: FootballService,
+  division: Division,
+  event: Event,
+  fetchEvent = eventQueue(),
+  knownMiss = false,
+) {
+  return cachedFeed(
+    service,
+    division,
+    'event',
+    eventKey(event),
+    () => fetchEvent(event),
+    knownMiss,
   );
+}
+
+async function boardQuotes(
+  service: FootballService,
+  upcoming: { division: Division; event: Event }[],
+) {
+  const fetchEvent = eventQueue();
+  let misses: Set<string> | undefined;
+  if (upcoming.length > 1 && service.repo?.preloadProviderCache) {
+    const keys = upcoming.map(({ event }) => eventKey(event));
+    try {
+      misses = await measurePhase('cache_read', () => service.repo.preloadProviderCache(keys));
+    } catch {
+      // A bulk read is an optimization. Individual entries may still be available.
+      console.warn('Unibet bulk cache read failed');
+    }
+  }
+  const results: OddsQuote[][] = [];
+  let cursor = 0,
+    failed = 0;
+  async function worker() {
+    while (cursor < upcoming.length) {
+      const index = cursor++;
+      const { division, event } = upcoming[index];
+      try {
+        results[index] = await eventQuotes(
+          service,
+          division,
+          event,
+          fetchEvent,
+          misses?.has(eventKey(event)),
+        );
+      } catch {
+        failed++;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(9, upcoming.length) }, worker));
+  return { quotes: results.flat(), failed };
 }
 
 export async function unibetOdds(
@@ -216,18 +287,7 @@ export async function unibetOdds(
       .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
       .sort((a, b) => Date.parse(a.event.start) - Date.parse(b.event.start))
       .slice(0, fixtures ? fixtures.length : 24);
-    const quotes: OddsQuote[] = [];
-    let failed = 0;
-    for (let i = 0; i < upcoming.length; i += 3) {
-      const batch = await Promise.allSettled(
-        upcoming
-          .slice(i, i + 3)
-          .map(({ division, event }) => eventQuotes(service, division, event)),
-      );
-      for (const result of batch)
-        if (result.status === 'fulfilled') quotes.push(...result.value);
-        else failed++;
-    }
+    const { quotes, failed } = await boardQuotes(service, upcoming);
     if (upcoming.length && failed === upcoming.length) throw new Error('Unibet events unavailable');
     return {
       source: 'Unibet België · openbare sportsbookfeed',

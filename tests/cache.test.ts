@@ -83,3 +83,13 @@ it('does not discard valid results or mask the original error when maintenance f
     warn.mockRestore();
   }
 });
+
+it('rechecks a bulk miss after locking in case a competing worker just saved prices', async () => {
+  const { service, repo } = setup(['new']);
+  const loader = vi.fn(async () => ['old']);
+  expect(await service.cached('event', 300, loader, 'provider_cache', true)).toEqual(['new']);
+  expect(repo.lock).toHaveBeenCalledOnce();
+  expect(repo.cached).toHaveBeenCalledOnce();
+  expect(repo.unlock).toHaveBeenCalledOnce();
+  expect(loader).not.toHaveBeenCalled();
+});
