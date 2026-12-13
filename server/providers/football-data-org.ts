@@ -139,3 +139,64 @@ export async function downloadOrg(url: string, key: string): Promise<SourceDocum
     );
   return { text: await response.text(), fetchedAt: new Date().toISOString() };
 }
+
+/** Reads one normalized football-data.org season; failures resolve to an empty list. */
+export type OrgSeasonReader = (division: Division) => Promise<Fixture[]>;
+
+/**
+ * Complete unknown kickoffs with a confirmed football-data.org time ("TIMED").
+ * The second source only fills a gap: it never replaces a kickoff that is already known,
+ * never creates a fixture and never changes a score.
+ */
+export function fillKickoffs(rows: Fixture[], org: readonly Fixture[]): Fixture[] {
+  const confirmed = new Map(
+    org.filter((f) => f.status === 'scheduled' && f.kickoffKnown).map((f) => [f.id, f]),
+  );
+  return rows.map((f) => {
+    const source = confirmed.get(f.id);
+    if (f.status !== 'scheduled' || f.kickoffKnown !== false || !source) return f;
+    const conflicts = [...(f.provenance?.conflicts ?? [])];
+    if (f.sourceDate !== source.sourceDate)
+      conflicts.push(
+        'De datum is aangevuld uit Football-data.org; de eerste bron gaf een andere dag.',
+      );
+    return {
+      ...f,
+      kickoff: source.kickoff,
+      kickoffKnown: true,
+      sourceDate: source.sourceDate,
+      refs: [...new Map([...f.refs, ...source.refs].map((r) => [r.provider, r])).values()],
+      provenance: {
+        sources: [...(f.provenance?.sources ?? []), ...(source.provenance?.sources ?? [])],
+        fields: { ...(f.provenance?.fields ?? {}), kickoff: 'football-data-org' },
+        conflicts,
+      },
+    };
+  });
+}
+
+type OrgCache = <T>(key: string, ttl: number, load: () => Promise<T>) => Promise<T>;
+/** Shared, rate-limited reader for the current season; without a key it reads nothing. */
+export function orgSeasonReader(
+  year: number,
+  key: string | undefined,
+  cache: OrgCache,
+  allow: () => Promise<boolean>,
+): OrgSeasonReader | undefined {
+  if (!key) return undefined;
+  return async (division) => {
+    const doc = await cache<SourceDocument>(
+      `football-data-org:v1:${year}:${division}`,
+      900,
+      async () => {
+        if (!(await allow()))
+          throw new ServiceError(
+            'ORG_RATE_LIMIT',
+            'De alternatieve databron wordt tijdelijk begrensd.',
+          );
+        return downloadOrg(orgUrl(year, division), key);
+      },
+    );
+    return normalizeOrg(doc, year, division);
+  };
+}

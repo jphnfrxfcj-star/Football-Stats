@@ -1,3 +1,4 @@
+import { orgSeasonReader } from '../../server/providers/football-data-org';
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
 import { ResilientFootballProvider } from '../../server/providers/resilient-football';
@@ -50,9 +51,17 @@ function getService() {
     config.provider === 'free-football'
       ? new ResilientFootballProvider(
           config.season,
-          new MultiLeagueProvider(config.season, (url, ttl) =>
-            service!.cached(`free-football:source:v1:${url}`, ttl, () =>
-              measurePhase('source', () => downloadSource(url)),
+          new MultiLeagueProvider(
+            config.season,
+            (url, ttl) =>
+              service!.cached(`free-football:source:v1:${url}`, ttl, () =>
+                measurePhase('source', () => downloadSource(url)),
+              ),
+            orgSeasonReader(
+              config.season,
+              process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
+              (key, ttl, load) => service!.cached(key, ttl, load),
+              () => repository.rateLimit('provider:football-data-org', 9, 60),
             ),
           ),
           repository,

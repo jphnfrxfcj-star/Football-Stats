@@ -1,3 +1,4 @@
+import type { OrgSeasonReader } from './football-data-org';
 import { divisions, italianClubs, frenchClubs, germanClubs } from '../../src/domain/competitions';
 import { FreeFootballProvider, type SourceReader } from './free-football';
 import { spanishClubs, spanishSlug } from '../../src/domain/spanish-clubs';
@@ -15,9 +16,9 @@ export class MultiLeagueProvider implements FootballDataProvider {
   ];
   readonly cacheNamespace: string;
   private providers: FreeFootballProvider[];
-  constructor(year: number, read?: SourceReader) {
+  constructor(year: number, read?: SourceReader, org?: OrgSeasonReader) {
     this.cacheNamespace = `free-football:multi:v4:${year}`;
-    this.providers = divisions.map((d) => new FreeFootballProvider(year, read, d));
+    this.providers = divisions.map((d) => new FreeFootballProvider(year, read, d, org));
   }
   private forTeam(slug: string) {
     const groups = [spanishClubs, italianClubs, frenchClubs, germanClubs];

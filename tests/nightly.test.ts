@@ -51,6 +51,7 @@ it('reports stored completed results and records a delayed secondary source', as
   try {
     const repo = {
       cache: vi.fn(async () => {}),
+      cached: vi.fn(async () => null),
       saveFixtures: vi.fn(async (rows) =>
         rows.map((f: object) => ({ ...f, status: 'finished', homeGoals: 2, awayGoals: 1 })),
       ),
@@ -67,4 +68,22 @@ it('reports stored completed results and records a delayed secondary source', as
     warn.mockRestore();
     vi.unstubAllGlobals();
   }
+});
+
+it('reuses a stored Football-Data.co.uk copy instead of downloading again', async () => {
+  const { refreshLeague } = await import('../server/nightly-refresh');
+  const stored = { text: 'stored', fetchedAt: '2026-12-13T10:00:00Z' };
+  const fetchSpy = vi.fn<typeof fetch>(async () => new Response('{"matches":[]}'));
+  vi.stubGlobal('fetch', fetchSpy);
+  const repo = {
+    cache: vi.fn(async () => {}),
+    cached: vi.fn(async (key: string) => (key.includes('football-data.co.uk') ? stored : null)),
+    saveFixtures: vi.fn(async (rows: unknown[]) => rows),
+    log: vi.fn(async () => {}),
+  };
+  await refreshLeague(repo as never, 2026, 'E0').catch(() => undefined);
+  expect(fetchSpy.mock.calls.some(([url]) => String(url).includes('football-data.co.uk'))).toBe(
+    false,
+  );
+  vi.unstubAllGlobals();
 });

@@ -1,3 +1,4 @@
+import { fillKickoffs, type OrgSeasonReader } from './football-data-org';
 import {
   additionalClubs,
   competitions,
@@ -446,6 +447,28 @@ export function mergeFixtures(
     }
   return [...map.values()].sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 }
+
+/**
+ * Football-Data.co.uk asks automated users to download at most twice per week. Its files
+ * are refreshed on Tuesday (midweek odds, by 13:00 UK) and Friday (weekend odds, by
+ * 17:00 UK), so cache current files until the next slot after those updates.
+ */
+export const FOOTBALL_DATA_SLOTS = [
+  { day: 2, hour: 14 },
+  { day: 5, hour: 18 },
+] as const;
+export function footballDataTtl(now = Date.now()): number {
+  const candidates = FOOTBALL_DATA_SLOTS.flatMap(({ day, hour }) => {
+    const base = new Date(now);
+    base.setUTCHours(hour, 0, 0, 0);
+    base.setUTCDate(base.getUTCDate() + ((day - base.getUTCDay() + 7) % 7));
+    return [base.getTime(), base.getTime() + 7 * 86400000];
+  }).filter((t) => t > now);
+  return Math.max(60, Math.ceil((Math.min(...candidates) - now) / 1000));
+}
+export function isFootballDataUrl(url: string) {
+  return /^https:\/\/(www\.)?football-data\.co\.uk\//.test(url);
+}
 export async function downloadSource(url: string): Promise<SourceDocument> {
   try {
     const signal = AbortSignal.timeout(15000);
@@ -502,6 +525,7 @@ export class FreeFootballProvider implements FootballDataProvider {
     private year: number,
     private read: SourceReader = (url) => downloadSource(url),
     readonly division: Division = 'E0',
+    private org?: OrgSeasonReader,
   ) {}
   private doc(url: string, ttl: number) {
     const cached = this.documents.get(url);
@@ -519,7 +543,7 @@ export class FreeFootballProvider implements FootballDataProvider {
   private async results(year: number) {
     const url = this.csvUrl(year);
     return normalizeCsv(
-      await this.doc(url, year === this.year ? 21600 : 2592000),
+      await this.doc(url, year === this.year ? footballDataTtl() : 2592000),
       year,
       url,
       false,
@@ -533,11 +557,14 @@ export class FreeFootballProvider implements FootballDataProvider {
     const [schedule, results, upcoming] = await Promise.all([
       this.doc(url, 21600).then((d) => normalizeSchedule(d, this.year, url, this.division)),
       this.results(this.year),
-      this.doc(fixtureUrl, 3600).then((d) =>
+      this.doc(fixtureUrl, footballDataTtl()).then((d) =>
         normalizeCsv(d, this.year, fixtureUrl, true, this.division),
       ),
     ]);
     let rows = mergeFixtures(schedule, results, upcoming);
+    // A second schedule source only completes kickoffs that are still unknown.
+    if (this.org && rows.some((f) => f.status === 'scheduled' && f.kickoffKnown === false))
+      rows = fillKickoffs(rows, await this.org(this.division).catch(() => []));
     // A program request needs only its day; historical repair remains in full-season callers.
     if (date) rows = rows.filter((f) => f.sourceDate === date);
     // Recent final scores may reach ESPN before the periodic CSV. Never query bookmaker odds here.
