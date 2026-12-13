@@ -1,3 +1,5 @@
+import { isUpcoming } from '../src/analysis/recap';
+import { unibetOdds } from './providers/unibet';
 import { serverConfig } from './config';
 import { Repository } from './repositories/supabase';
 import { MultiLeagueProvider } from './providers/multi-league';
@@ -39,5 +41,22 @@ export async function runProgramPrewarm() {
   );
   service = new FootballService(provider, repo);
   const date = programDate();
-  return { date, ...(await service.prepareProgram(date)) };
+  const program = await service.prepareProgram(date);
+  if (program.skipped || !program.fixtures || process.env.ODDS_PREWARM_ENABLED === 'false')
+    return { date, ...program };
+  return { date, ...program, odds: await prepareDayOdds(service, date) };
+}
+
+// Reuse the program just saved and its existing five-minute event cache.
+// Never spend comparison-provider credits or fail the program on an odds outage.
+export async function prepareDayOdds(service: FootballService, date: string) {
+  try {
+    const fixtures = (await service.fixtures(date)).filter((f) => isUpcoming(f));
+    if (!fixtures.length) return { skipped: true };
+    const report = await unibetOdds(service, fixtures);
+    return { fixtures: fixtures.length, quotes: report.quotes.length };
+  } catch {
+    console.warn('Day odds preparation unavailable');
+    return { unavailable: true };
+  }
 }
