@@ -120,11 +120,26 @@ describe('historically perfect combinations', () => {
   it('does not attach prices for the wrong date, teams or kickoff', () => {
     const q = odds.quotes[0];
     for (const wrong of [
+      { ...q, kickoff: null, date: '2026-09-13' },
       { ...q, date: '2026-09-13' },
       { ...q, home: q.away, away: q.home },
       { ...q, kickoff: '2026-09-12T23:00:00Z' },
     ])
       expect(fixtureQuotes(fixtures[0], { ...odds, quotes: [wrong] })).toHaveLength(0);
+    expect(fixtureQuotes(fixtures[0], { ...odds, quotes: [{ ...q, kickoff: null }] })).toHaveLength(
+      1,
+    );
+  });
+  it('matches a timed quote on the kickoff when its UTC date differs from the local date', () => {
+    // 00:30 in Madrid on 15 December is 23:30 UTC on 14 December.
+    const late = { ...fixtures[0], sourceDate: '2026-12-15', kickoff: '2026-12-14T23:30:00.000Z' };
+    const q = { ...odds.quotes[0], date: '2026-12-14', kickoff: late.kickoff };
+    expect(fixtureQuotes(late, { ...odds, quotes: [q] })).toHaveLength(1);
+  });
+  it('never attaches a timed quote to a fixture without a known kickoff', () => {
+    const unknown = { ...fixtures[0], kickoffKnown: false, kickoff: '2026-09-12T00:00:00.000Z' };
+    const q = { ...odds.quotes[0], kickoff: unknown.kickoff };
+    expect(fixtureQuotes(unknown, { ...odds, quotes: [q] })).toHaveLength(0);
   });
 });
 

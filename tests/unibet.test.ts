@@ -199,3 +199,36 @@ it('retains the actual observation time when unchanged event odds are served fro
   expect(second.quotes[0].updatedAt).toBe(offer.outcomes[0].changedDate);
   expect(call).toHaveBeenCalledTimes(2);
 });
+
+it('never pairs two unknown clubs just because both names are unrecognised', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  const { demoFixtures } = await import('../src/demo/data');
+  const base = demoFixtures('2026-09-14')[0];
+  const fixture = {
+    ...base,
+    kickoff: event.start,
+    home: { ...base.home, name: 'Unknown Home FC' },
+    away: { ...base.away, name: 'Unknown Away FC' },
+  };
+  const stranger = { ...event, id: 77, homeName: 'Mystery City', awayName: 'Nowhere Rovers' };
+  const call = vi
+    .fn<typeof fetch>()
+    .mockImplementation(
+      async (url) =>
+        new Response(
+          JSON.stringify(
+            String(url).includes('listView')
+              ? { events: [{ event: stranger }] }
+              : { events: [stranger], betOffers: [] },
+          ),
+        ),
+    );
+  vi.stubGlobal('fetch', call);
+  const service = {
+    cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
+  };
+  await unibetOdds(service as never, [fixture]);
+  await unibetMatchOdds(service as never, fixture);
+  expect(call.mock.calls.some(([url]) => String(url).includes('betoffer'))).toBe(false);
+});

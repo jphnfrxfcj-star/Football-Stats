@@ -148,6 +148,12 @@ meer bruikbaar voor bekers of meerdere ontmoetingen met dezelfde thuis/uitcombin
 - CSV-uitslagen/statistieken krijgen voorrang bij bronconflicten. Provenance en
   conflicten blijven inspecteerbaar. Aftrappen worden correct naar UTC omgerekend.
 - Onbekende aftraptijd is geen geldige pre-matchselectie.
+- Een OpenFootball-speeldag (`round`, minstens drie duels) met één gedeelde datum en tijd
+  geldt als plaatshouder: `kickoffKnown: false` met een conflictmelding, tot een tweede
+  bron (`fixtures.csv`) de aftrap bevestigt. Een bron zonder tijd wist nooit een bekende
+  aftrap op dezelfde datum.
+- Een getimede prijs koppelt alleen aan een bekende aftrap (±60 s). De prijsdatum mag de
+  lokale brondatum of de UTC-datum van die aftrap zijn. Onbekende clubnamen koppelen nooit.
 - Modelkansen zijn eigen, ongekalibreerde schattingen. Goalmarkten gebruiken gewogen
   frequenties/Beta-prior; 1/X/2 gebruikt een Poisson-model. Geen externe predictions.
   Modelversie 1.1.0: aanvullende H2H-duels wegen maximaal 0,35 en halveren continu

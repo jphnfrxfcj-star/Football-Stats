@@ -235,3 +235,94 @@ it('skips historical downloads for empty periods and reuses the loaded season fo
     await provider.history('arsenal', previews[0].fixture.kickoff),
   );
 });
+describe('kickoff placeholders and empty times', () => {
+  const round = (time: string | undefined, date = '2026-12-19', count = 3) =>
+    Array.from({ length: count }, (_, i) => ({
+      round: 'Matchday 17',
+      date,
+      ...(time ? { time } : {}),
+      team1: ['Arsenal FC', 'Chelsea FC', 'Liverpool FC'][i],
+      team2: ['Fulham FC', 'Everton FC', 'Brentford FC'][i],
+    }));
+  it('treats one shared slot for a whole round as an unknown kickoff', () => {
+    const rows = normalizeSchedule(doc(JSON.stringify({ matches: round('15:00') })), 2026, 'open');
+    expect(rows.every((f) => f.kickoffKnown === false)).toBe(true);
+    expect(rows.every((f) => f.sourceDate === '2026-12-19')).toBe(true);
+    expect(rows[0].provenance?.conflicts[0]).toContain('plaatshoudertijd');
+  });
+  it('keeps real times when a round has different slots or too few matches', () => {
+    const mixed = round('15:00');
+    mixed[1] = { ...mixed[1], time: '17:30' };
+    const varied = normalizeSchedule(doc(JSON.stringify({ matches: mixed })), 2026, 'open');
+    expect(varied.every((f) => f.kickoffKnown === true)).toBe(true);
+    const small = normalizeSchedule(
+      doc(JSON.stringify({ matches: round('15:00', '2026-12-19', 2) })),
+      2026,
+      'open',
+    );
+    expect(small.every((f) => f.kickoffKnown === true)).toBe(true);
+    const noRound = round('15:00').map(({ round: _round, ...m }) => m);
+    expect(
+      normalizeSchedule(doc(JSON.stringify({ matches: noRound })), 2026, 'open').every(
+        (f) => f.kickoffKnown === true,
+      ),
+    ).toBe(true);
+  });
+  it('lets a second source confirm a placeholder round', () => {
+    const open = normalizeSchedule(doc(JSON.stringify({ matches: round('15:00') })), 2026, 'open');
+    const csv = normalizeCsv(
+      doc(csvHeader + 'E0,19/12/2026,17:30,Arsenal,Fulham,,,,,,,,,,,,,,,,\n'),
+      2026,
+      'csv',
+      true,
+    );
+    const arsenal = mergeFixtures(open, [], csv).find((f) => f.home.name === 'Arsenal')!;
+    expect(arsenal.kickoffKnown).toBe(true);
+    expect(arsenal.kickoff).toBe('2026-12-19T17:30:00.000Z');
+  });
+  it('does not let a row without a time erase a known kickoff on the same date', () => {
+    const open = normalizeSchedule(
+      doc(
+        JSON.stringify({
+          matches: [{ date: '2026-12-19', time: '17:30', team1: 'Arsenal FC', team2: 'Fulham FC' }],
+        }),
+      ),
+      2026,
+      'open',
+    );
+    const csv = normalizeCsv(
+      doc(csvHeader + 'E0,19/12/2026,,Arsenal,Fulham,,,,,,,,,,,,,,,,\n'),
+      2026,
+      'csv',
+      true,
+    );
+    expect(csv[0].kickoffKnown).toBe(false);
+    const [merged] = mergeFixtures(open, [], csv);
+    expect(merged.kickoffKnown).toBe(true);
+    expect(merged.kickoff).toBe('2026-12-19T17:30:00.000Z');
+    expect(merged.provenance?.fields.kickoff).toBe('openfootball');
+    expect(merged.provenance?.conflicts).toContain(
+      'Een bron zonder aftraptijd; de eerder bekende aftrap blijft behouden.',
+    );
+  });
+  it('follows a rescheduled date even when the new row has no time', () => {
+    const open = normalizeSchedule(
+      doc(
+        JSON.stringify({
+          matches: [{ date: '2026-12-19', time: '17:30', team1: 'Arsenal FC', team2: 'Fulham FC' }],
+        }),
+      ),
+      2026,
+      'open',
+    );
+    const csv = normalizeCsv(
+      doc(csvHeader + 'E0,20/12/2026,,Arsenal,Fulham,,,,,,,,,,,,,,,,\n'),
+      2026,
+      'csv',
+      true,
+    );
+    const [merged] = mergeFixtures(open, [], csv);
+    expect(merged.sourceDate).toBe('2026-12-20');
+    expect(merged.kickoffKnown).toBe(false);
+  });
+});
