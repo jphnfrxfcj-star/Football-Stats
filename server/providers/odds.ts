@@ -5,7 +5,7 @@ import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import { canonicalClubName } from '../../src/domain/club-names';
 import type { OddsSnapshot, OddsQuote } from '../../src/domain/spotlight';
-import { downloadSource, type SourceDocument } from './free-football';
+import { downloadSource, footballDataTtl, type SourceDocument } from './free-football';
 import { ServiceError } from '../errors';
 import type { FootballService } from '../service';
 export function csvOdds(doc: SourceDocument): OddsSnapshot {
@@ -139,9 +139,15 @@ export function normalizeOdds(raw: unknown, now = new Date().toISOString()): Odd
 async function comparisonOdds(service: FootballService): Promise<OddsSnapshot> {
   const key = process.env.ODDS_API_KEY?.trim();
   if (!key)
-    return service.cached('odds:football-data:v4', 3600, async () =>
-      csvOdds(await downloadSource('https://www.football-data.co.uk/fixtures.csv')),
-    );
+    return service.cached('odds:football-data:v5', 3600, async () => {
+      // Share the twice-weekly source copy with the schedule instead of downloading again.
+      const url = 'https://www.football-data.co.uk/fixtures.csv';
+      return csvOdds(
+        await service.cached(`free-football:source:v1:${url}`, footballDataTtl(), () =>
+          downloadSource(url),
+        ),
+      );
+    });
   const region = z.enum(['eu', 'uk', 'us', 'au']).parse(process.env.ODDS_REGION ?? 'eu');
   // One region and one market costs one credit per refresh. Default fits the 500-credit free tier.
   const ttl = z.coerce

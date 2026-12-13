@@ -24,6 +24,7 @@ const MatchPage = lazy(() => import('./components/MatchPage'));
 const CombinationsPage = lazy(() => import('./components/CombinationsPage'));
 const MatchPicker = lazy(() => import('./components/MatchPicker'));
 const OddsPage = lazy(() => import('./components/OddsPage'));
+const ModelV2Page = lazy(() => import('./components/ModelV2Page'));
 function Modal({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -225,7 +226,9 @@ export default function App() {
                     ? 'Combivoorstellen'
                     : route === '/odds'
                       ? 'Odds & kansen'
-                      : 'Wedstrijden',
+                      : route === '/model-v2'
+                        ? 'Model 2.0'
+                        : 'Wedstrijden',
               )}
             </strong>
           </div>
@@ -272,6 +275,8 @@ export default function App() {
                   <CombinationsPage navigate={navigate} />
                 ) : path === '/odds' ? (
                   <OddsPage navigate={navigate} />
+                ) : path === '/model-v2' ? (
+                  <ModelV2Page />
                 ) : (
                   <Dashboard navigate={navigate} />
                 )}
@@ -289,6 +294,16 @@ export default function App() {
             {t('Modelinschattingen zijn geen zekerheid.')}{' '}
             <a href="/clubs/CREDITS.md" target="_blank" rel="noreferrer">
               {t('Clublogo’s: bron en rechten')}
+            </a>
+            {' · '}
+            <a
+              href="/model-v2"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/model-v2');
+              }}
+            >
+              {t('Model 2.0 volgen')}
             </a>
           </span>
         </footer>

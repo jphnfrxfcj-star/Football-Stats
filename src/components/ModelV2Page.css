@@ -1,0 +1,125 @@
+.model-v2-page {
+  display: grid;
+  gap: 18px;
+}
+.mv2-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f6faf3;
+  color: var(--green);
+}
+.mv2-status div {
+  display: grid;
+  gap: 3px;
+}
+.mv2-status strong {
+  font-size: 13px;
+  color: #24352e;
+}
+.mv2-status span {
+  font-size: 12px;
+  color: #5f6f66;
+}
+.mv2-status-warning {
+  background: #fff7ed;
+  border-color: #f3c58f;
+  color: #a45a10;
+}
+.mv2-errors {
+  overflow-wrap: anywhere;
+}
+.mv2-markets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.model-v2-page th[scope='row'] {
+  font-weight: 550;
+  color: #627a52;
+  font-size: 11px;
+  padding: 15px 16px;
+  border-top: 1px solid #eef2e8;
+}
+.mv2-candidate th,
+.mv2-candidate td {
+  background: #f6faf3;
+}
+.mv2-verdict,
+.mv2-empty {
+  margin: 0;
+  padding: 14px 20px 18px;
+  font-size: 12px;
+  color: #4d5f55;
+}
+.mv2-verdict small {
+  color: #5f6f66;
+}
+.mv2-missed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mv2-missed li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid #eef2e8;
+  font-size: 12px;
+  color: #5f6f66;
+}
+.mv2-missed li span:first-child {
+  overflow-wrap: anywhere;
+  color: #24352e;
+}
+.mv2-export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #5f6f66;
+}
+.mv2-export a {
+  color: var(--green);
+}
+@media (max-width: 720px) {
+  .mv2-markets {
+    grid-template-columns: 1fr;
+  }
+  .mv2-missed li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+/* Readable figures: stronger contrast and larger type than the shared tables. */
+.model-v2-page .panel-title h2 {
+  margin: 0;
+  color: #596f50;
+  font-size: 13px;
+}
+.model-v2-page .panel-title > span,
+.model-v2-page thead,
+.model-v2-page td,
+.model-v2-page .spotlight-note,
+.model-v2-page .eyebrow {
+  color: #5f6f66;
+}
+.model-v2-page .panel-title > span {
+  font-size: 11px;
+}
+.model-v2-page thead th {
+  font-size: 11px;
+  white-space: normal;
+}
+.model-v2-page td,
+.model-v2-page th[scope='row'] {
+  font-size: 12px;
+}
+.model-v2-page th[scope='row'] {
+  color: #3f5a35;
+}

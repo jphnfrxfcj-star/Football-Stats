@@ -1,4 +1,5 @@
 import { cachedRead } from './lib/read-cache';
+import type { ShadowReport } from '../server/model-v2/report';
 import type { ComboResult } from './domain/combo-history';
 import { buildMarkets, type MarketsReport } from './analysis/combinations';
 import { buildOddsBoard, type OddsBoardReport } from './analysis/odds-board';
@@ -18,6 +19,7 @@ export interface AnalysisResponse {
   probabilities: Probability[];
 }
 export const api = {
+  modelV2Report: (signal?: AbortSignal): Promise<ShadowReport> => get('model-v2/report', signal),
   oddsBoard: (date: string, days: number, signal?: AbortSignal): Promise<OddsBoardReport> =>
     isDemo
       ? Promise.resolve(

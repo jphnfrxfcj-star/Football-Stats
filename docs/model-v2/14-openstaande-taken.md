@@ -2,6 +2,8 @@
 
 Stand op 13 december 2026 · Basis [PR 14](https://github.com/jphnfrxfcj-star/Football-Stats/pull/14), commit `3be6f84`
 
+> **Update 13 december 2026.** Taak 1 is afgerond (PR #16, op `main`). Taak 5: diagnose (PR #18) en fixes (PR #19) staan op `main`; aftrappen worden aangevuld uit Football-data.org. Taak 3, 4, 6 en 7 zijn gebouwd als parallelle technische proef: zie `PROJECT_CONTEXT.md`, `server/model-v2/` en `/model-v2`. De eigenaar keurde het meetplan goed; de formele meting (taak 8) start op 1 juli 2027. Football-Data.co.uk wordt hooguit twee keer per week opgehaald.
+
 **Begin met taak 1.** Het historische onderzoek, de fictieve proefweergave en het meetplan staan op `model-v2/v1-validation`. De wijzigingen staan nog buiten `main`. Beide markten blijven op `hold`. Er worden nog geen voorspellingen voor de proef automatisch opgeslagen.
 
 **Eerste mijlpaal** — laat de bestaande methode en Model 2.0 op dezelfde echte wedstrijden draaien zonder de live voorstellen te veranderen. Toon na een proefweek voor elke geplande wedstrijd waar de voorspelling, de brongegevens en de uitslag zijn opgeslagen, of waarom ze ontbreken.

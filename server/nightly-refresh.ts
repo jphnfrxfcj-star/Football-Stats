@@ -7,7 +7,13 @@ import { ResilientFootballProvider } from './providers/resilient-football';
 import { MultiLeagueProvider } from './providers/multi-league';
 import { FootballService } from './service';
 import { sourceUnavailable } from './errors';
-import { downloadSource, FreeFootballProvider, type Division } from './providers/free-football';
+import {
+  downloadSource,
+  FreeFootballProvider,
+  isFootballDataUrl,
+  type Division,
+  type SourceDocument,
+} from './providers/free-football';
 export function refreshToken(secret: string) {
   return createHmac('sha256', secret).update('matchday:nightly-refresh:v1').digest('hex');
 }
@@ -31,6 +37,11 @@ export async function refreshLeague(repo: Repository, year: number, division: Di
   const provider = new FreeFootballProvider(
     year,
     async (url, ttl) => {
+      // Respect Football-Data.co.uk's twice-weekly limit: reuse a stored copy when present.
+      if (isFootballDataUrl(url)) {
+        const stored = await repo.cached<SourceDocument>(`free-football:source:v1:${url}`);
+        if (stored) return stored;
+      }
       const doc = await downloadSource(url);
       await repo.cache(`free-football:source:v1:${url}`, doc, ttl);
       return doc;

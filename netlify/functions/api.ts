@@ -1,3 +1,6 @@
+import { buildShadowExport, buildShadowReport, loadShadowData } from '../../server/model-v2/report';
+import { MODEL_HASH } from '../../server/model-v2/features';
+import { orgSeasonReader } from '../../server/providers/football-data-org';
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
 import { ResilientFootballProvider } from '../../server/providers/resilient-football';
@@ -50,9 +53,17 @@ function getService() {
     config.provider === 'free-football'
       ? new ResilientFootballProvider(
           config.season,
-          new MultiLeagueProvider(config.season, (url, ttl) =>
-            service!.cached(`free-football:source:v1:${url}`, ttl, () =>
-              measurePhase('source', () => downloadSource(url)),
+          new MultiLeagueProvider(
+            config.season,
+            (url, ttl) =>
+              service!.cached(`free-football:source:v1:${url}`, ttl, () =>
+                measurePhase('source', () => downloadSource(url)),
+              ),
+            orgSeasonReader(
+              config.season,
+              process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
+              (key, ttl, load) => service!.cached(key, ttl, load),
+              () => repository.rateLimit('provider:football-data-org', 9, 60),
             ),
           ),
           repository,
@@ -107,6 +118,16 @@ async function route(request: Request, context: Context) {
       );
       if (allowed.some((value) => !value))
         return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+    }
+    if (path[0] === 'model-v2' && path.length === 2 && ['report', 'export'].includes(path[1])) {
+      if (demo) return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);
+      const data = await loadShadowData(svc!.repo.db);
+      if (path[1] === 'report')
+        return json(buildShadowReport(data.fixtures, data.predictions, data.results, data.runs));
+      const market = z.enum(['btts', 'over25']).parse(url.searchParams.get('market') ?? 'btts');
+      return json(
+        buildShadowExport(market, data.fixtures, data.predictions, data.results, MODEL_HASH),
+      );
     }
     if (path[0] === 'leagues' && path.length === 1)
       return json(demo ? [demoLeague] : await svc!.leagues());
