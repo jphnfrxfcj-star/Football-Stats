@@ -87,6 +87,7 @@ export function fixtures(text, division, season) {
       date,
       season,
       kickoff: date,
+      londonTime: r.Time,
       kickoffKnown: false,
       home: { id: r.HomeTeam },
       away: { id: r.AwayTeam },

@@ -1,3 +1,4 @@
+import { archiveLoad, compareLoad } from './load-comparison.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -70,6 +71,7 @@ try {
   const { leagueForm } = await server.ssrLoadModule('/src/analysis/v2/form.ts');
   const engine = await server.ssrLoadModule('/src/analysis/engine.ts');
   const { goalMarketProbability } = await server.ssrLoadModule('/src/analysis/combo-assessment.ts');
+  const leagueRows = new Map();
   const sources = {},
     variants = [];
   for (const division of ['E0', 'SP1', 'I1', 'F1', 'D1']) {
@@ -80,6 +82,7 @@ try {
       sources[file] = createHash('sha256').update(text).digest('hex');
       rows.push(...fixtures(text, division, season));
     }
+    leagueRows.set(division, rows);
     const eligible = evaluateMarket(rows, 'btts', { ...engine, goalMarketProbability }).filter(
       (r) => !r.reason,
     );
@@ -135,7 +138,17 @@ try {
     };
   }
   const form = includeForm ? compareForm(variants, chosen, weeklyInterval) : undefined;
-  console.log(JSON.stringify({ sources, candidates, chosen, report, form }, null, 2));
+  const index = process.argv.indexOf('--load');
+  const load =
+    index < 0
+      ? undefined
+      : compareLoad(
+          variants,
+          chosen,
+          weeklyInterval,
+          await archiveLoad(server, process.argv[index + 1], leagueRows),
+        );
+  console.log(JSON.stringify({ sources, candidates, chosen, report, form, load }, null, 2));
 } finally {
   await server.close();
 }

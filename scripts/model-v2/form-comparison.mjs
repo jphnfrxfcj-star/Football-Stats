@@ -1,7 +1,7 @@
 import { metrics } from './evaluate.mjs';
 
 // Learn an additive correction to the frozen Elo log odds on training rows only.
-function fitCorrection(rows, keys) {
+export function fitCorrection(rows, keys) {
   const scales = keys.map((key) => {
     const mean = rows.reduce((s, r) => s + r[key], 0) / rows.length;
     const sd = Math.sqrt(rows.reduce((s, r) => s + (r[key] - mean) ** 2, 0) / rows.length);

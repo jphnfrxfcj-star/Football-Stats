@@ -1,29 +1,10 @@
+import { competitions } from './competitions.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
 const [directory, knownAt] = process.argv.slice(2);
 if (!knownAt) throw new Error('Supply archive directory and UTC snapshot time');
-const competitions = [
-  'uefa.champions',
-  'uefa.champions_qual',
-  'uefa.europa',
-  'uefa.europa_qual',
-  'uefa.europa.conf',
-  'uefa.europa.conf_qual',
-  'uefa.super_cup',
-  'eng.fa',
-  'eng.league_cup',
-  'eng.charity',
-  'esp.copa_del_rey',
-  'esp.super_cup',
-  'ita.coppa_italia',
-  'ita.super_cup',
-  'fra.coupe_de_france',
-  'fra.super_cup',
-  'ger.dfb_pokal',
-  'ger.super_cup',
-];
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   logLevel: 'error',
