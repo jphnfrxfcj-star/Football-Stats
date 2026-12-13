@@ -8,7 +8,6 @@ import {
   ArrowRight,
   BarChart3,
   Brain,
-  ChevronRight,
   CircleHelp,
   Info,
   Layers3,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { isDemo } from './api';
 import Dashboard from './components/Dashboard';
+import ModelSwitch from './components/ModelSwitch';
 import { analysisWeights as w } from './analysis/config';
 const MatchPage = lazy(() => import('./components/MatchPage'));
 const CombinationsPage = lazy(() => import('./components/CombinationsPage'));
@@ -113,8 +113,8 @@ export default function App() {
             navigate('/');
           }}
         >
-          <span className="brand-mark">
-            <Activity size={25} />
+          <span className="brand-mark" aria-hidden="true">
+            {'M'}
           </span>
           {t('matchday')}
           <span className="brand-dot">{'.'}</span>
@@ -215,9 +215,7 @@ export default function App() {
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <div className="breadcrumb">
-            {t('Workspace ')}
-            <ChevronRight size={14} />
+          <div className="topbar-title">
             <strong>
               {t(
                 matchId || route === '/analyse'
@@ -232,6 +230,7 @@ export default function App() {
               )}
             </strong>
           </div>
+          <ModelSwitch />
           <div className="topbar-right">
             <label className="language-control">
               <span className="sr-only">{language === 'en' ? 'Language' : 'Taal'}</span>

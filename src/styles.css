@@ -4482,3 +4482,191 @@ td {
     font-size: 12px;
   }
 }
+
+/* ── Petrol B1.2 shell (DESIGN.md) ─────────────────────────────── */
+body {
+  background: var(--color-canvas);
+}
+.sidebar {
+  width: 232px;
+  padding: 28px 20px 20px;
+  border-right-color: var(--color-line);
+}
+.main-shell {
+  margin-left: 232px;
+}
+.brand {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  gap: 8px;
+  padding: 0 6px;
+}
+.brand-mark {
+  background: none;
+  width: auto;
+  height: auto;
+  color: var(--color-primary);
+  font-size: 26px;
+  font-weight: 800;
+  font-style: italic;
+}
+.brand-dot {
+  color: var(--color-primary);
+  margin-left: -6px;
+}
+.workspace-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-text-soft);
+  margin: 32px 14px 8px;
+}
+.nav-item {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2b3532;
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin: 2px 0;
+}
+.nav-item.active {
+  background: var(--color-tint);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.nav-item:hover:not(.active) {
+  background: var(--color-canvas);
+}
+.nav-count {
+  background: #fff;
+  color: var(--color-text-muted);
+}
+.league-nav {
+  font-size: 13px;
+  color: #2b3532;
+  padding: 9px 14px;
+}
+.engine-card {
+  display: none;
+}
+.topbar {
+  height: 68px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom-color: var(--color-line);
+  gap: 16px;
+}
+.topbar-title strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text);
+}
+.model-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-line);
+  margin-left: auto;
+}
+.model-switch-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  padding: 0 8px 0 6px;
+}
+.model-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b3532;
+}
+.model-switch button.active {
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgba(18, 55, 50, 0.12);
+}
+.model-switch-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-sand);
+  color: var(--color-ink);
+}
+@media (max-width: 960px) {
+  .sidebar {
+    width: 76px;
+    padding: 28px 10px;
+  }
+  .main-shell {
+    margin-left: 76px;
+  }
+  .brand-mark {
+    font-size: 28px;
+  }
+}
+@media (max-width: 720px) {
+  .main-shell {
+    margin-left: 0;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .sidebar {
+    width: 100%;
+    padding: 10px 16px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .sidebar nav {
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 22px;
+    padding: 8px;
+    background: var(--gradient-ink);
+    box-shadow: 0 8px 24px rgba(18, 55, 50, 0.22);
+  }
+  .sidebar .nav-item {
+    color: var(--color-on-ink);
+    font-weight: 700;
+    border-radius: 14px;
+    min-height: 52px;
+  }
+  .sidebar .nav-item.active {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+  .sidebar .nav-item:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .topbar {
+    height: auto;
+    min-height: 52px;
+    padding: 6px 16px;
+  }
+  .topbar-title {
+    display: none;
+  }
+  .model-switch {
+    margin-left: 0;
+  }
+  .model-switch-label {
+    display: none;
+  }
+  .model-switch button {
+    padding: 7px 10px;
+    min-height: 36px;
+  }
+}
+/* Whole-pixel line boxes keep scroll anchoring exact when messages appear above content. */
+p[role='alert'],
+p[role='status'] {
+  line-height: 20px;
+}
