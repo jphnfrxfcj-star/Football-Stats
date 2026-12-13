@@ -106,6 +106,18 @@ export function pairedReport(rows) {
 // One audited export per market. Missing appointments are explicit rows so
 // that dropping a prediction cannot improve reported coverage.
 export function evaluateCohort(records, market, plan, review, now = Date.now()) {
+  return evaluate(records, market, plan, review, now, null);
+}
+
+// Technical data can never qualify for a formal decision, even with a signed review.
+export function evaluateTrial(records, market, plan, trialStart, now = Date.now()) {
+  const start = utc(trialStart);
+  if (records.length && (!Number.isFinite(start) || start >= Date.parse('2027-07-01')))
+    throw new Error('Invalid trial start');
+  return evaluate(records, market, plan, {}, now, start);
+}
+
+function evaluate(records, market, plan, review, now, trialStart) {
   const design = plan.markets[market];
   if (!design || !['btts', 'over25'].includes(market)) throw new Error('Unsupported market');
   const rows = [],
@@ -124,8 +136,11 @@ export function evaluateCohort(records, market, plan, review, now = Date.now()) 
     const kickoff = utc(r.kickoffUtc);
     if (
       !Number.isFinite(kickoff) ||
-      kickoff < Date.parse('2027-07-01') ||
-      kickoff >= Date.parse('2034-07-01')
+      (trialStart === null
+        ? kickoff < Date.parse('2027-07-01') || kickoff >= Date.parse('2034-07-01')
+        : kickoff - day + 15 * 60_000 < trialStart ||
+          kickoff >= Date.parse('2027-07-01') ||
+          kickoff > now)
     )
       throw new Error('Kickoff outside cohort');
     if (r.exclusionReason != null) {
@@ -150,6 +165,7 @@ export function evaluateCohort(records, market, plan, review, now = Date.now()) 
   const overall = pairedReport(rows);
   const { activeWeeks: requiredWeeks, expectedMatches: requiredN } = design.pooled.required;
   const completed =
+    trialStart === null &&
     utc(review.closedAt) >= Date.parse('2034-07-08') &&
     utc(review.closedAt) <= now &&
     review.registerVerified === true &&

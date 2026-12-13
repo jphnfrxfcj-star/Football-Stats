@@ -16,7 +16,7 @@ function memoryStore() {
   const register = new Map<string, RegisterRow>();
   const predictions = new Map<string, PredictionRow>();
   const prices = new Map<string, PriceRow>();
-  const results = new Map<string, ResultRow>();
+  const results: ResultRow[] = [];
   const runs: { ok: boolean; report: unknown }[] = [];
   const store: ShadowStore = {
     async upsertRegister(rows) {
@@ -40,9 +40,19 @@ function memoryStore() {
       }
     },
     async insertResults(rows) {
-      for (const r of rows)
-        if (register.has(r.fixture_id))
-          results.set(`${r.fixture_id}:${r.status}:${r.home_goals}:${r.away_goals}`, r);
+      for (const r of rows) {
+        const last = results
+          .slice()
+          .reverse()
+          .find((old) => old.fixture_id === r.fixture_id);
+        if (
+          register.has(r.fixture_id) &&
+          (last?.status !== r.status ||
+            last.home_goals !== r.home_goals ||
+            last.away_goals !== r.away_goals)
+        )
+          results.push(r);
+      }
     },
     async logRun(_startedAt, ok, report) {
       runs.push({ ok, report });
@@ -144,7 +154,46 @@ describe('Model 2.0 parallel registration', () => {
       m.store,
       kickoff + 6 * 3600_000,
     );
-    expect(m.results.size).toBe(2);
+    expect(m.results).toHaveLength(2);
     expect(m.predictions.size).toBe(0);
+  });
+
+  it('rechecks older results, including a reversion, without backfilling the register', async () => {
+    const m = memoryStore();
+    const played = asFixture(target);
+    const date = Date.parse(target.date);
+    const slot = (days: number) => date + days * 86400_000 + (days - 4) * 15 * 60_000;
+    await runShadow(sources(played), m.store, kickoff + 3 * 3600_000);
+    const corrected = { ...played, homeGoals: played.homeGoals! + 1 };
+    await runShadow(sources(corrected), m.store, slot(8));
+    await runShadow(sources(corrected), m.store, slot(9));
+    await runShadow(sources(played), m.store, slot(31));
+    await runShadow(sources({ ...played, id: 'free-fixture-unknown' }), m.store, slot(31));
+    expect(m.results.map((r) => r.home_goals)).toEqual([
+      played.homeGoals,
+      corrected.homeGoals,
+      played.homeGoals,
+    ]);
+    expect(m.register.size).toBe(1);
+    expect(m.predictions.size).toBe(0);
+  });
+
+  it('keeps new results when an old source day is unavailable', async () => {
+    const m = memoryStore();
+    const feed = sources(asFixture(target));
+    const now = Date.parse(target.date) + 86400_000;
+    const run = await runShadow(
+      {
+        ...feed,
+        async fixtures(date) {
+          if (Date.parse(date) === now - 4 * 86400_000) throw new Error('archive offline');
+          return feed.fixtures(date);
+        },
+      },
+      m.store,
+      now,
+    );
+    expect(run.errors[0]).toContain('archive offline');
+    expect(m.results).toHaveLength(1);
   });
 });

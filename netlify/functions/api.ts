@@ -1,4 +1,9 @@
-import { buildShadowExport, buildShadowReport, loadShadowData } from '../../server/model-v2/report';
+import {
+  CLOSE,
+  buildShadowExport,
+  buildShadowReport,
+  loadShadowData,
+} from '../../server/model-v2/report';
 import { MODEL_HASH } from '../../server/model-v2/features';
 import { orgSeasonReader } from '../../server/providers/football-data-org';
 import { measurePhase, withServerTiming } from '../../server/timing';
@@ -121,12 +126,33 @@ async function route(request: Request, context: Context) {
     }
     if (path[0] === 'model-v2' && path.length === 2 && ['report', 'export'].includes(path[1])) {
       if (demo) return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);
+      const now = Date.now();
+      const phase = z.enum(['trial', 'formal']).parse(url.searchParams.get('phase') ?? 'trial');
+      if (path[1] === 'export' && phase === 'formal' && now < CLOSE)
+        return json({ error: 'De formele meting is nog niet afgesloten.' }, 403);
       const data = await loadShadowData(svc!.repo.db);
       if (path[1] === 'report')
-        return json(buildShadowReport(data.fixtures, data.predictions, data.results, data.runs));
+        return json(
+          buildShadowReport(
+            data.fixtures,
+            data.predictions,
+            data.results,
+            data.runs,
+            now,
+            data.prices,
+          ),
+        );
       const market = z.enum(['btts', 'over25']).parse(url.searchParams.get('market') ?? 'btts');
       return json(
-        buildShadowExport(market, data.fixtures, data.predictions, data.results, MODEL_HASH),
+        buildShadowExport(
+          market,
+          data.fixtures,
+          data.predictions,
+          data.results,
+          MODEL_HASH,
+          now,
+          phase,
+        ),
       );
     }
     if (path[0] === 'leagues' && path.length === 1)

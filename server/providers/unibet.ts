@@ -1,4 +1,10 @@
-import { competitions, fixtureDivision } from '../../src/domain/competitions';
+import { BusyError } from '../errors';
+import {
+  competitions,
+  divisions,
+  fixtureDivision,
+  type Division,
+} from '../../src/domain/competitions';
 import { z } from 'zod';
 import { canonicalClubName } from '../../src/domain/club-names';
 import type { OddsQuote, OddsSnapshot } from '../../src/domain/spotlight';
@@ -29,12 +35,29 @@ const offerSchema = z.object({
     }),
   ),
 });
+// A broken item cannot invalidate unrelated events or markets. A completely
+// invalid non-empty collection must still fail instead of caching an empty feed.
+function validRows<T>(rows: unknown[], schema: z.ZodType<T>, collection: string): T[] {
+  const valid = rows.flatMap((row) => {
+    const parsed = schema.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
+  if (rows.length && !valid.length) throw new FeedError('schema');
+  if (valid.length < rows.length)
+    console.warn('Unibet skipped malformed items', {
+      collection,
+      skipped: rows.length - valid.length,
+    });
+  return valid;
+}
+
 export function normalizeUnibet(raw: unknown, now = Date.now()): OddsQuote[] {
   const body = z
-    .object({ events: z.array(eventSchema), betOffers: z.array(offerSchema) })
+    .object({ events: z.array(z.unknown()), betOffers: z.array(z.unknown()) })
     .parse(raw);
   const quotes: OddsQuote[] = [];
-  for (const event of body.events) {
+  const offers = validRows(body.betOffers, offerSchema, 'offers');
+  for (const event of validRows(body.events, eventSchema, 'events')) {
     if (
       event.sport !== 'FOOTBALL' ||
       !Object.values(competitions).some((c) => c.group === event.groupId) ||
@@ -45,7 +68,7 @@ export function normalizeUnibet(raw: unknown, now = Date.now()): OddsQuote[] {
     const home = canonicalClubName(event.homeName),
       away = canonicalClubName(event.awayName);
     if (!home || !away) continue;
-    for (const offer of body.betOffers.filter((o) => o.eventId === event.id))
+    for (const offer of offers.filter((o) => o.eventId === event.id))
       for (const o of offer.outcomes) {
         if (o.status !== 'OPEN' || !Number.isFinite(o.odds) || o.odds! <= 1000) continue;
         let market: string | undefined;
@@ -84,61 +107,114 @@ export function normalizeUnibet(raw: unknown, now = Date.now()): OddsQuote[] {
   }
   return quotes;
 }
-async function read(path: string) {
-  const r = await fetch(`${root}${path}?lang=en_GB&market=BE`, {
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!r.ok) throw new Error('Unibet feed unavailable');
-  const text = await r.text();
-  if (text.length > 5000000) throw new Error('Unibet response too large');
-  return JSON.parse(text) as unknown;
+class FeedError extends Error {
+  constructor(readonly reason: string) {
+    super('Unibet feed unavailable');
+  }
 }
+async function read(path: string) {
+  try {
+    const r = await fetch(`${root}${path}?lang=en_GB&market=BE`, {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) throw new FeedError(`http-${r.status}`);
+    const text = await r.text();
+    if (text.length > 5000000) throw new FeedError('size');
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    if (error instanceof FeedError) throw error;
+    if (error instanceof SyntaxError) throw new FeedError('json');
+    throw new FeedError(
+      error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network',
+    );
+  }
+}
+
+// Log only reviewed codes. Never forward provider payloads, URLs or cache errors.
+async function cachedFeed<T>(
+  service: FootballService,
+  division: Division,
+  stage: 'list' | 'event',
+  key: string,
+  load: () => Promise<T>,
+) {
+  try {
+    return await service.cached(key, 300, load);
+  } catch (error) {
+    const reason =
+      error instanceof FeedError
+        ? error.reason
+        : error instanceof z.ZodError
+          ? 'schema'
+          : error instanceof BusyError
+            ? 'busy'
+            : 'cache-or-internal';
+    console.warn('Unibet request failed', { division, stage, reason });
+    throw new Error('Unibet feed unavailable');
+  }
+}
+
+function leagueEvents(service: FootballService, division: Division) {
+  const { unibet: path, group } = competitions[division];
+  return cachedFeed(service, division, 'list', `odds:unibet-be:list:v1:${path}`, async () => {
+    const { events } = z
+      .object({ events: z.array(z.unknown()) })
+      .parse(await read(`listView/${path}/all/matches.json`));
+    return validRows(events, z.object({ event: eventSchema }), 'list');
+  }).then((rows) =>
+    rows.map((row) => row.event).filter((e) => e.groupId === group && e.sport === 'FOOTBALL'),
+  );
+}
+
+type Event = z.infer<typeof eventSchema>;
+function matchesFixture(event: Event, fixture: Fixture) {
+  const home = canonicalClubName(event.homeName),
+    away = canonicalClubName(event.awayName);
+  return (
+    fixture.kickoffKnown !== false &&
+    competitions[fixtureDivision(fixture)].group === event.groupId &&
+    home !== null &&
+    away !== null &&
+    home === canonicalClubName(fixture.home.name) &&
+    away === canonicalClubName(fixture.away.name) &&
+    Math.abs(Date.parse(event.start) - Date.parse(fixture.kickoff)) <= 60000
+  );
+}
+
+function eventQuotes(service: FootballService, division: Division, event: Event) {
+  return cachedFeed(service, division, 'event', `odds:unibet-be:event:v3:${event.id}`, async () =>
+    normalizeUnibet(await read(`betoffer/event/${event.id}.json`)),
+  );
+}
+
 export async function unibetOdds(
   service: FootballService,
   fixtures?: Fixture[],
 ): Promise<OddsSnapshot> {
   const load = async (): Promise<OddsSnapshot> => {
     const now = Date.now();
+    const requested = fixtures ? [...new Set(fixtures.map(fixtureDivision))] : divisions;
     const lists = await Promise.allSettled(
-      Object.values(competitions).map(({ unibet: path }) =>
-        service
-          .cached(
-            `odds:unibet-be:list:v1:${path}`,
-            300,
-            async () =>
-              z
-                .object({ events: z.array(z.object({ event: eventSchema })) })
-                .parse(await read(`listView/${path}/all/matches.json`)).events,
-          )
-          .then((events) => ({ events })),
-      ),
+      requested.map(async (division) => {
+        const events = await leagueEvents(service, division);
+        const upcoming = events.filter(
+          (e) => e.state === 'NOT_STARTED' && Date.parse(e.start) > now,
+        );
+        const selected = upcoming.filter((e) =>
+          fixtures
+            ? fixtures.some((f) => matchesFixture(e, f))
+            : Date.parse(e.start) < now + 8 * 86400000,
+        );
+        if (fixtures && !selected.length)
+          console.info('Unibet no matching event', { division, upcoming: upcoming.length });
+        return selected.map((event) => ({ event, division }));
+      }),
     );
-    const events = lists.flatMap((result) =>
-      result.status === 'fulfilled' ? result.value.events : [],
-    );
-    if (lists.every((r) => r.status === 'rejected')) throw new Error('Unibet leagues unavailable');
-    const list = { events };
-    const upcoming = list.events
-      .map((e) => e.event)
-      .filter(
-        (e) =>
-          e.state === 'NOT_STARTED' &&
-          Date.parse(e.start) > now &&
-          (fixtures !== undefined || Date.parse(e.start) < now + 8 * 86400000),
-      )
-      .filter(
-        (e) =>
-          !fixtures ||
-          fixtures.some(
-            (f) =>
-              canonicalClubName(e.homeName) !== null &&
-              canonicalClubName(e.awayName) !== null &&
-              canonicalClubName(e.homeName) === canonicalClubName(f.home.name) &&
-              canonicalClubName(e.awayName) === canonicalClubName(f.away.name) &&
-              Math.abs(Date.parse(e.start) - Date.parse(f.kickoff)) <= 60000,
-          ),
-      )
-      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    const failedLists = lists.filter((r) => r.status === 'rejected').length;
+    if (failedLists && failedLists === lists.length) throw new Error('Unibet leagues unavailable');
+    const upcoming = lists
+      .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+      .sort((a, b) => Date.parse(a.event.start) - Date.parse(b.event.start))
       .slice(0, fixtures ? fixtures.length : 24);
     const quotes: OddsQuote[] = [];
     let failed = 0;
@@ -146,11 +222,7 @@ export async function unibetOdds(
       const batch = await Promise.allSettled(
         upcoming
           .slice(i, i + 3)
-          .map((e) =>
-            service.cached(`odds:unibet-be:event:v3:${e.id}`, 300, async () =>
-              normalizeUnibet(await read(`betoffer/event/${e.id}.json`)),
-            ),
-          ),
+          .map(({ division, event }) => eventQuotes(service, division, event)),
       );
       for (const result of batch)
         if (result.status === 'fulfilled') quotes.push(...result.value);
@@ -162,7 +234,7 @@ export async function unibetOdds(
       kind: 'feed',
       fetchedAt: new Date().toISOString(),
       quotes,
-      message: `Unibet België: beschikbare pre-matchprijzen voor de komende acht dagen, maximaal elke vijf minuten opgehaald. Quoteringstijdstip is de laatste prijswijziging. Geen automatische betbuilderprijs.${failed ? ' Sommige wedstrijden konden niet worden opgehaald.' : ''}`,
+      message: `Unibet België: beschikbare pre-matchprijzen voor de komende acht dagen, maximaal elke vijf minuten opgehaald. Quoteringstijdstip is de laatste prijswijziging. Geen automatische betbuilderprijs.${failed || failedLists ? ' Sommige wedstrijden konden niet worden opgehaald.' : ''}`,
     };
   };
   return fixtures ? load() : service.cached('odds:unibet-be:v4', 300, load);
@@ -173,32 +245,13 @@ export async function unibetMatchOdds(
   service: FootballService,
   fixture: Fixture,
 ): Promise<OddsSnapshot> {
-  const path = competitions[fixtureDivision(fixture)].unibet;
-  const events = await service.cached(
-    `odds:unibet-be:list:v1:${path}`,
-    300,
-    async () =>
-      z
-        .object({ events: z.array(z.object({ event: eventSchema })) })
-        .parse(await read(`listView/${path}/all/matches.json`)).events,
+  const division = fixtureDivision(fixture);
+  const events = await leagueEvents(service, division);
+  const event = events.find(
+    (e) =>
+      e.state === 'NOT_STARTED' && Date.parse(e.start) > Date.now() && matchesFixture(e, fixture),
   );
-  const event = events
-    .map((e) => e.event)
-    .find(
-      (e) =>
-        e.state === 'NOT_STARTED' &&
-        Date.parse(e.start) > Date.now() &&
-        canonicalClubName(e.homeName) !== null &&
-        canonicalClubName(e.awayName) !== null &&
-        canonicalClubName(e.homeName) === canonicalClubName(fixture.home.name) &&
-        canonicalClubName(e.awayName) === canonicalClubName(fixture.away.name) &&
-        Math.abs(Date.parse(e.start) - Date.parse(fixture.kickoff)) <= 60000,
-    );
-  const quotes = event
-    ? await service.cached(`odds:unibet-be:event:v3:${event.id}`, 300, async () =>
-        normalizeUnibet(await read(`betoffer/event/${event.id}.json`)),
-      )
-    : [];
+  const quotes = event ? await eventQuotes(service, division, event) : [];
   return {
     source: 'Unibet België · openbare sportsbookfeed',
     kind: 'feed',

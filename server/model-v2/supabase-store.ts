@@ -44,8 +44,19 @@ export function supabaseShadowStore(db: SupabaseClient): ShadowStore {
       });
       check(error, 'prices');
     },
-    async insertResults(rows) {
+    async insertResults(rows, startedAt) {
       if (!rows.length) return;
+      const { error } = await db.rpc('mv2_append_results', {
+        observations: rows,
+        run_started_at: startedAt,
+      });
+      // A project on migration 002 has no RPC yet. Never retry a failed RPC
+      // via another writer when the function exists (including permission errors).
+      if (error?.code !== 'PGRST202') {
+        check(error, 'results');
+        return;
+      }
+      console.warn('Model 2.0: mv2_append_results unavailable, using migration 002');
       // Only fixtures that are in the register; others are outside the measurement.
       const { data, error: lookup } = await db
         .from('mv2_fixtures')
@@ -58,11 +69,11 @@ export function supabaseShadowStore(db: SupabaseClient): ShadowStore {
       const known = new Set((data ?? []).map((r) => r.fixture_id));
       const insert = rows.filter((r) => known.has(r.fixture_id));
       if (!insert.length) return;
-      const { error } = await db.from('mv2_results').upsert(insert, {
+      const { error: legacyError } = await db.from('mv2_results').upsert(insert, {
         onConflict: 'fixture_id,status,home_goals,away_goals',
         ignoreDuplicates: true,
       });
-      check(error, 'results');
+      check(legacyError, 'results');
     },
     async logRun(startedAt, ok, report) {
       const { error } = await db.from('mv2_runs').insert({ started_at: startedAt, ok, report });

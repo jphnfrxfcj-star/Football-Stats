@@ -70,7 +70,11 @@ export default function ModelV2Page() {
     <div className="model-v2-page">
       <div className="page-heading odds-page-heading">
         <div>
-          <div className="eyebrow">{t('PARALLELLE PROEF')}</div>
+          <div className="eyebrow">
+            {report?.phase === 'formal' || report?.phase === 'closed'
+              ? t('FORMELE METING')
+              : t('PARALLELLE PROEF')}
+          </div>
           <h1>{t('Model 2.0 volgen')}</h1>
           <p>
             {t(
@@ -86,11 +90,6 @@ export default function ModelV2Page() {
           />
         )}
       </div>
-      <p className="spotlight-note">
-        {t(
-          'Technische proefperiode: de cijfers zijn een eerste indruk, geen formele meting. Die start volgens het meetplan op 1 juli 2027.',
-        )}
-      </p>
       {isDemo ? (
         <div className="empty-state">
           <h3>{t('Alleen beschikbaar met echte gegevens')}</h3>
@@ -102,6 +101,19 @@ export default function ModelV2Page() {
         <Loading />
       ) : (
         <>
+          <p className="spotlight-note">
+            {report.phase === 'formal'
+              ? t(
+                  'De formele meting loopt. De scores en de formele export blijven afgeschermd tot 8 juli 2034 om 00.00 UTC.',
+                )
+              : report.phase === 'closed'
+                ? t(
+                    'De formele meting is afgesloten. De resultaten vereisen nog een onafhankelijke controle.',
+                  )
+                : t(
+                    'De cijfers komen uit de technische proef. De formele meting start op 1 juli 2027.',
+                  )}
+          </p>
           <section
             className={report.stalled ? 'mv2-status mv2-status-warning' : 'mv2-status'}
             role={report.stalled ? 'alert' : 'status'}
@@ -133,75 +145,79 @@ export default function ModelV2Page() {
             </div>
           </section>
 
-          <div className="mv2-markets">
-            {report.markets.map((market) => (
-              <section className="panel" key={market.market}>
-                <div className="panel-title">
-                  <h2>{t(marketNames[market.market])}</h2>
-                  <span>
-                    {market.settled
-                      ? tr('{0} afgehandelde duels · {1} raak', [
-                          String(market.settled),
-                          percent(market.hitRate),
-                        ])
-                      : tr('{0} afgehandelde duels', ['0'])}
-                  </span>
-                </div>
-                {market.settled === 0 ? (
-                  <p className="mv2-empty">
-                    {t('Nog geen afgehandelde duels met drie geregistreerde kansen.')}
-                  </p>
-                ) : (
-                  <>
-                    <div
-                      className="table-scroll"
-                      tabIndex={0}
-                      role="region"
-                      aria-label={t(marketNames[market.market])}
-                    >
-                      <table>
-                        <thead>
-                          <tr>
-                            <th scope="col">{t('Methode')}</th>
-                            <th scope="col">{t('Brier-score')}</th>
-                            <th scope="col">{t('Log loss')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(Object.keys(modelNames) as (keyof typeof modelNames)[]).map((key) => (
-                            <tr key={key} className={key === 'm1' ? 'mv2-candidate' : undefined}>
-                              <th scope="row">{t(modelNames[key])}</th>
-                              <td>{number(market.models[key].brier)}</td>
-                              <td>{number(market.models[key].logLoss)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <p className="mv2-verdict">
-                      {tr('Model 2.0 tegenover het huidige model: {0} Brier', [
-                        number(market.m1VsExisting),
-                      ])}
-                      <br />
-                      <small>
-                        {t(
-                          'Lager is beter. Een negatief verschil is gunstig voor Model 2.0. Bij weinig duels zegt dit nog niets.',
-                        )}
-                      </small>
+          {!report.scoresHidden && report.phase === 'trial' && (
+            <div className="mv2-markets">
+              {report.markets.map((market) => (
+                <section className="panel" key={market.market}>
+                  <div className="panel-title">
+                    <h2>{t(marketNames[market.market])}</h2>
+                    <span>
+                      {market.settled
+                        ? tr('{0} afgehandelde duels · {1} raak', [
+                            String(market.settled),
+                            percent(market.hitRate),
+                          ])
+                        : tr('{0} afgehandelde duels', ['0'])}
+                    </span>
+                  </div>
+                  {market.settled === 0 ? (
+                    <p className="mv2-empty">
+                      {t('Nog geen afgehandelde duels met drie geregistreerde kansen.')}
                     </p>
-                  </>
-                )}
-              </section>
-            ))}
-          </div>
+                  ) : (
+                    <>
+                      <div
+                        className="table-scroll"
+                        tabIndex={0}
+                        role="region"
+                        aria-label={t(marketNames[market.market])}
+                      >
+                        <table>
+                          <thead>
+                            <tr>
+                              <th scope="col">{t('Methode')}</th>
+                              <th scope="col">{t('Brier-score')}</th>
+                              <th scope="col">{t('Log loss')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(Object.keys(modelNames) as (keyof typeof modelNames)[]).map((key) => (
+                              <tr key={key} className={key === 'm1' ? 'mv2-candidate' : undefined}>
+                                <th scope="row">{t(modelNames[key])}</th>
+                                <td>{number(market.models[key].brier)}</td>
+                                <td>{number(market.models[key].logLoss)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="mv2-verdict">
+                        {tr('Model 2.0 tegenover het huidige model: {0} Brier', [
+                          number(market.m1VsExisting),
+                        ])}
+                        <br />
+                        <small>
+                          {t(
+                            'Lager is beter. Een negatief verschil is gunstig voor Model 2.0. Bij weinig duels zegt dit nog niets.',
+                          )}
+                        </small>
+                      </p>
+                    </>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
 
           <section className="panel">
             <div className="panel-title">
               <h2>{t('Dekking per competitie')}</h2>
               <span>
-                {tr('Gespeelde duels sinds de start van de proef ({0})', [
-                  moment(report.trialStart),
-                ])}
+                {report.phase === 'trial'
+                  ? tr('Gespeelde duels sinds de start van de proef ({0})', [
+                      moment(report.trialStart),
+                    ])
+                  : t('Formele meetperiode vanaf 1 juli 2027')}
               </span>
             </div>
             {report.coverage.length === 0 ? (
@@ -222,6 +238,7 @@ export default function ModelV2Page() {
                       <th scope="col">{t('Gemist')}</th>
                       <th scope="col">{t('Uitslag bekend')}</th>
                       <th scope="col">{t('Onthouden')}</th>
+                      <th scope="col">{t('Uitgesloten')}</th>
                       <th scope="col">{t('Komend, al geregistreerd')}</th>
                     </tr>
                   </thead>
@@ -238,6 +255,7 @@ export default function ModelV2Page() {
                         </td>
                         <td>{row.settled}</td>
                         <td>{row.abstained}</td>
+                        <td>{row.excluded}</td>
                         <td>{row.upcomingRegistered}</td>
                       </tr>
                     ))}
@@ -246,6 +264,49 @@ export default function ModelV2Page() {
               </div>
             )}
           </section>
+
+          {report.coverage.length > 0 && (
+            <section className="panel">
+              <div className="panel-title">
+                <h2>{t('Datakwaliteit per competitie')}</h2>
+                <span>{t('Prijsleeftijd op het moment van registratie')}</span>
+              </div>
+              <div
+                className="table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label={t('Datakwaliteit per competitie')}
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('Competitie')}</th>
+                      <th scope="col">{t('Aftrap onbekend')}</th>
+                      <th scope="col">{t('Kernvariant gebruikt')}</th>
+                      <th scope="col">{t('Prijs ontbreekt')}</th>
+                      <th scope="col">{t('Oudste prijs (min)')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.coverage.map((row) => (
+                      <tr key={row.division}>
+                        <th scope="row">{competitionNames[row.division] ?? row.division}</th>
+                        <td>{row.unknownKickoffs}</td>
+                        <td>{row.coreFallbacks}</td>
+                        <td>{row.missingPrices}</td>
+                        <td>{number(row.oldestPriceMinutes, 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mv2-empty">
+                {t(
+                  'We tellen onbekende aftrappen per duel. Gebruik van de kernvariant en ontbrekende prijzen tellen we per markt per duel.',
+                )}
+              </p>
+            </section>
+          )}
 
           {report.missed.length > 0 && (
             <section className="panel">
@@ -271,17 +332,31 @@ export default function ModelV2Page() {
             </section>
           )}
 
-          <p className="mv2-export">
-            <Download size={14} aria-hidden="true" />
-            {t('Controle-export:')}{' '}
-            <a href="/api/model-v2/export?market=btts" download="model-v2-btts.json">
-              {t('beide ploegen scoren')} (JSON)
-            </a>
-            {' · '}
-            <a href="/api/model-v2/export?market=over25" download="model-v2-over25.json">
-              {t('meer dan 2,5 goals')} (JSON)
-            </a>
-          </p>
+          {(['trial', 'formal'] as const).map((phase) =>
+            phase === 'formal' && report.phase !== 'closed' ? null : (
+              <div className="mv2-export" key={phase}>
+                <Download size={14} aria-hidden="true" />
+                <strong>
+                  {phase === 'trial'
+                    ? t('Controle-export technische proef')
+                    : t('Controle-export formele meting')}
+                </strong>
+                {Object.entries(marketNames).map(([market, name]) => (
+                  <a
+                    key={market}
+                    href={`/api/model-v2/export?market=${market}&phase=${phase}`}
+                    download={`model-v2-${phase}-${market}.json`}
+                    aria-label={tr('{0} (JSON) · {1}', [
+                      t(name),
+                      phase === 'trial' ? t('Technische proef') : t('Formele meting'),
+                    ])}
+                  >
+                    {t(name)} (JSON)
+                  </a>
+                ))}
+              </div>
+            ),
+          )}
         </>
       )}
     </div>
