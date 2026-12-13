@@ -7,7 +7,9 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 
 ## Onderzoek Model 2.0
 
-Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. Het [V1-meetplan](docs/model-v2/decision.md) beschrijft de voorgestelde toekomstige meting. Er is nog geen automatische registratie gestart. De onderstaande werking beschrijft de huidige app.
+Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. Het [V1-meetplan](docs/model-v2/decision.md) beschrijft de toekomstige formele meting (vanaf 1 juli 2027).
+
+Sinds 13 december 2026 draait Model 2.0 **parallel** mee (technische proef, taak 3–7): `netlify/functions/model-v2-shadow.ts` start elke 15 minuten `server/model-v2/run.ts`. Die houdt een wedstrijdregister bij (`mv2_fixtures` met revisies), registreert per duel en markt (`btts`, `over25`) één keer 24 uur ±15 minuten voor de toen bekende aftrap het competitiegemiddelde, het huidige model (minimum van gewogen en Poisson) en M1, bewaart de Unibet-prijzen met waarnemingstijdstip en voegt uitslagen als versies toe. Registraties zijn onveranderlijk; een gemist venster wordt nooit achteraf ingevuld. De berekening (`server/model-v2/features.ts`) weigert een ander model dan hash `88413f34…98a3` en reproduceert de onderzoekspijplijn exact (`tests/model-v2/shadow-parity.test.ts`). `/model-v2` toont de prestaties en dekking; `/api/model-v2/export?market=` levert de controle-export voor `validation-report.mjs`. Model 2.0 verandert geen live kansen, odds of combi’s. Vereist migratie `supabase/migrations/002_model_v2_shadow.sql`; uitschakelen met `MODEL_V2_SHADOW=false`. De onderstaande werking beschrijft de huidige app.
 
 ## Product en werkwijze
 
@@ -119,11 +121,15 @@ De gratis multiprovider ondersteunt vijf competities, centraal gedefinieerd in
 
 - **OpenFootball**: seizoensprogramma’s en beschikbare uitslagen.
 - **Football-Data.co.uk**: CSV met eindstanden, ruststanden, historie,
-  wedstrijdstatistieken en periodieke bookmakerprijzen.
+  wedstrijdstatistieken en periodieke bookmakerprijzen. Fair use: hooguit twee
+  automatische downloads per week. Huidige bestanden en `fixtures.csv` worden daarom
+  gecachet tot dinsdag 14.00 of vrijdag 18.00 UTC (`footballDataTtl`); de nachtelijke
+  update hergebruikt een bewaarde kopie. Recente uitslagen komen tussendoor van ESPN.
 - **Football-data.org**: onafhankelijke terugval voor programma en uitslagen van
   onze vijf competities. Servervariabele `FOOTBALL_DATA_ORG_KEY`; nooit `VITE_`.
   Huidig seizoen 15 minuten gecachet, vorig seizoen één dag; gedeeld maximum
   negen aanvragen per minuut. Geen bookmakerodds of verzonnen wedstrijdstatistieken.
+  Vult ook onbekende aftrappen aan (alleen bevestigde tijden, `fillKickoffs`).
 - **ESPN**: aanvullende uitslagen en spelerstatistieken. Primaire host
   `site.web.api.espn.com`; `site.api.espn.com` is fallback en kan vanaf Netlify 403 geven.
 - **Unibet België / openbare Kambi-feed**: beschikbare pre-matchodds, gekoppeld aan
