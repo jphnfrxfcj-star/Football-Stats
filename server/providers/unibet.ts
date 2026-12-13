@@ -131,6 +131,8 @@ export async function unibetOdds(
           !fixtures ||
           fixtures.some(
             (f) =>
+              canonicalClubName(e.homeName) !== null &&
+              canonicalClubName(e.awayName) !== null &&
               canonicalClubName(e.homeName) === canonicalClubName(f.home.name) &&
               canonicalClubName(e.awayName) === canonicalClubName(f.away.name) &&
               Math.abs(Date.parse(e.start) - Date.parse(f.kickoff)) <= 60000,
@@ -186,6 +188,8 @@ export async function unibetMatchOdds(
       (e) =>
         e.state === 'NOT_STARTED' &&
         Date.parse(e.start) > Date.now() &&
+        canonicalClubName(e.homeName) !== null &&
+        canonicalClubName(e.awayName) !== null &&
         canonicalClubName(e.homeName) === canonicalClubName(fixture.home.name) &&
         canonicalClubName(e.awayName) === canonicalClubName(fixture.away.name) &&
         Math.abs(Date.parse(e.start) - Date.parse(fixture.kickoff)) <= 60000,

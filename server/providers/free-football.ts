@@ -173,10 +173,13 @@ function baseFixture(
     provenance: { sources: [stamp], fields: { kickoff: stamp.name }, conflicts: [] },
   };
 }
+/** A round needs at least this many matches before one shared slot counts as a placeholder. */
+export const PLACEHOLDER_MIN_ROUND_SIZE = 3;
 const resultPair = z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]);
 const scheduleSchema = z.object({
   matches: z.array(
     z.object({
+      round: z.string().optional(),
       date: isoDay,
       time: z.string().optional(),
       team1: z.string(),
@@ -205,13 +208,29 @@ export function normalizeSchedule(
       'Het OpenFootball-bestand heeft een onbekend formaat.',
     );
   }
+  // OpenFootball often publishes one shared date and time for a whole round before the
+  // league confirms the real kickoffs. Such a round-wide slot is a placeholder, not a kickoff.
+  const slots = new Map<string, Set<string>>();
+  const sizes = new Map<string, number>();
+  for (const m of raw.matches) {
+    if (!m.round) continue;
+    slots.set(m.round, (slots.get(m.round) ?? new Set()).add(`${m.date} ${m.time?.trim() ?? ''}`));
+    sizes.set(m.round, (sizes.get(m.round) ?? 0) + 1);
+  }
+  const placeholder = (m: (typeof raw.matches)[number]) =>
+    !!m.round &&
+    !!m.time?.trim() &&
+    !m.score?.ft &&
+    slots.get(m.round)!.size === 1 &&
+    sizes.get(m.round)! >= PLACEHOLDER_MIN_ROUND_SIZE;
   return raw.matches.map((m) => {
+    const isPlaceholder = placeholder(m);
     const f = baseFixture(
       year,
       m.team1,
       m.team2,
       m.date,
-      m.time,
+      isPlaceholder ? undefined : m.time,
       {
         name: 'openfootball',
         url,
@@ -228,6 +247,10 @@ export function normalizeSchedule(
       [f.halfHomeGoals, f.halfAwayGoals] = m.score.ht;
       f.provenance!.fields.halfTime = 'openfootball';
     }
+    if (isPlaceholder)
+      f.provenance!.conflicts.push(
+        'OpenFootball geeft één plaatshoudertijd voor de hele speeldag; de aftrap is onbekend tot een tweede bron die bevestigt.',
+      );
     return f;
   });
 }
@@ -371,7 +394,25 @@ export function mergeFixtures(
           'Bronnen verschillen over de ruststand; Football-Data.co.uk krijgt voorrang.',
         );
       // A fixture also present in the upcoming feed must not erase an already known result.
-      const preferred = old.status === 'finished' && item.status !== 'finished' ? old : item;
+      let preferred = old.status === 'finished' && item.status !== 'finished' ? old : item;
+      // A row without a time for the same date must not erase a kickoff that is already known.
+      if (
+        preferred === item &&
+        item.kickoffKnown === false &&
+        old.kickoffKnown !== false &&
+        old.sourceDate === item.sourceDate
+      ) {
+        preferred = {
+          ...item,
+          kickoff: old.kickoff,
+          kickoffKnown: old.kickoffKnown,
+          provenance: item.provenance && {
+            ...item.provenance,
+            fields: { ...item.provenance.fields, kickoff: old.provenance?.fields.kickoff },
+          },
+        };
+        conflicts.push('Een bron zonder aftraptijd; de eerder bekende aftrap blijft behouden.');
+      }
       const score = item.status === 'finished' ? item : old;
       const halftime = item.halfHomeGoals !== null && item.halfAwayGoals !== null ? item : old;
       const statistics = item.statistics ? item : old;

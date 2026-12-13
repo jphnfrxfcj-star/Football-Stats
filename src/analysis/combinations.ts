@@ -53,10 +53,15 @@ export function fixtureQuotes(f: Fixture, odds: OddsSnapshot): OddsQuote[] {
     (q) =>
       q.home === home &&
       q.away === away &&
-      q.date === (f.sourceDate ?? f.kickoff.slice(0, 10)) &&
       Number.isFinite(q.decimal) &&
       q.decimal > 1 &&
-      (q.kickoff === null || Math.abs(Date.parse(q.kickoff) - Date.parse(f.kickoff)) <= 60000),
+      // A quote date may be the local source date or, for a late kickoff, the UTC date of
+      // that same kickoff. A timed quote must also match the known kickoff itself.
+      (q.kickoff === null
+        ? q.date === (f.sourceDate ?? f.kickoff.slice(0, 10))
+        : f.kickoffKnown !== false &&
+          [f.sourceDate ?? f.kickoff.slice(0, 10), f.kickoff.slice(0, 10)].includes(q.date) &&
+          Math.abs(Date.parse(q.kickoff) - Date.parse(f.kickoff)) <= 60000),
   );
 }
 export function buildMarkets(
