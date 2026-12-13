@@ -16,7 +16,7 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 | 0    | [P0 Ontwerp en bestaande nulmeting](00-masterplan.md)           | Astra-rol  | —                                                            | Broncontrole    | Uitgewerkt   |
 | 1    | [B1 Contract en validatie](03-data-model.md)                    | Sol        | P0                                                           | Astra           | Ter controle |
 | 1    | [T1 Synthetische grensgevallen voor B1 en B2](03-data-model.md) | Luna       | B1                                                           | Sol             | Ter controle |
-| 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Gepland      |
+| 1    | [B2 Reproductie en evaluator](04-backtesting.md)                | Astra      | B1, T1                                                       | Sol             | Ter controle |
 | 2    | [E1 Elo](05-elo-rating.md)                                      | Sol        | B2                                                           | Astra           | Gepland      |
 | 3    | [F1 Vorm](06-team-form.md)                                      | Sol        | E1                                                           | Astra           | Gepland      |
 | 4    | [K1 Kalenderdekking en adapter](07-fatigue-and-calendar.md)     | Sol        | B1                                                           | Astra           | Gepland      |
@@ -30,12 +30,12 @@ Bij beperkte beschikbaarheid kan Sol meerdere technische taken na elkaar uitvoer
 
 ## Kopieerbare startopdracht
 
-> Start bij B2 op de versie met B1 en T1. Lees AGENTS.md, PROJECT_CONTEXT.md en 04-backtesting.md. Controleer eerst de openstaande reviews. Reproduceer de audit in een geïsoleerde checkout en documenteer afwijkende bronhashes. Gebruik de synthetische voorbeelden voor de evaluator.
+> Controleer B2 op de branch model-v2/b2-evaluator. Zie 04-backtesting.md voor de reproductie. E1 is de volgende modeltaak.
 
 Voor volgende taken vervang je ID en resultaat door de gekoppelde opdracht. T1 levert uitsluitend synthetische invoer en verwachte uitkomsten onder `tests/model-v2/fixtures/` voor de voorbeelden uit B1 en B2. Geen eigen modelregels.
 
 ## Overdracht
 
-13 december 2026 — B1 en T1 staan ter controle. T1 bevat [historische revisies](../../tests/model-v2/fixtures/history.ts) en [daggrenzen en referentiescores](../../tests/model-v2/fixtures/backtesting.json). De dagvoorbeelden gebruiken alleen datums. De controle van de uitkomsten met de evaluator hoort bij B2.
+13 december 2026 — [B2-resultaten](04-backtesting.md) en [evaluator](../../scripts/model-v2/evaluate.mjs) staan ter controle. De B1- en T1-voorbeelden zijn doorlopen. Sol controleert T1 en B2. E1 gebruikt de nieuwe nulmeting.
 
 Gebruik per taak een eigen branch vanaf de versie met de benodigde voorgangers. Noteer in de taakregel de status (bezig, geblokkeerd, ter controle of afgerond) en link naar het bewijs. Vermeld in de PR gebruikte uitvoerder, invoerversie, gewijzigde bestanden, tests, uitkomst, beperkingen en volgende taak. Laat bij gelijktijdig werk de coördinator de tabel samenvoegen. Een review kent geen automatische vervolgopdracht toe.
