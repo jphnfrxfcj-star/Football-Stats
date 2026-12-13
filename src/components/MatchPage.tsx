@@ -5,7 +5,7 @@ import { MatchRecap } from './Recap';
 import { isUpcoming } from '../analysis/recap';
 import OddsComparison from './OddsComparison';
 import PlayerStats from './PlayerStats';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Trophy,
@@ -38,6 +38,9 @@ import {
   dateLabel,
   ratio,
 } from './ui';
+const ModelV2Preview =
+  import.meta.env.VITE_MODEL_V2_PREVIEW === 'true' ? lazy(() => import('./ModelV2Preview')) : null;
+
 export default function MatchPage({
   id,
   navigate,
@@ -303,6 +306,11 @@ export default function MatchPage({
           )}
         </div>
       </section>
+      {ModelV2Preview && (
+        <Suspense fallback={null}>
+          <ModelV2Preview />
+        </Suspense>
+      )}
       <section className="trends-section">
         <SectionTitle
           title={t('Wat valt op?')}

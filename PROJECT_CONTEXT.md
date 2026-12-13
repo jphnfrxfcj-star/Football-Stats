@@ -1,13 +1,13 @@
 # Matchday — projectcontext en AI-overdracht
 
-Laatst inhoudelijk bijgewerkt: 11 oktober 2026. Dit document beschrijft de
+Laatst inhoudelijk bijgewerkt: 13 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
 ## Onderzoek Model 2.0
 
-Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De onderstaande werking beschrijft de huidige app.
+Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. De onderstaande werking beschrijft de huidige app.
 
 ## Product en werkwijze
 
@@ -365,6 +365,7 @@ Netlify-context en scope, en redeploy na wijzigingen.
 | --------------------------------------------------- | ---------------------------------------------------------- |
 | `PROGRAM_PREWARM_ENABLED`                           | Functions; `false` schakelt geplande dagvoorbereiding uit. |
 | `SERVER_TIMING_ENABLED`                             | Functions; `false` schakelt `Server-Timing` uit.           |
+| `VITE_MODEL_V2_PREVIEW`                             | Alleen `true` bij de build toont de fictieve vergelijking. |
 | `VITE_DEMO_MODE`                                    | Build/frontend; `false` voor echte data.                   |
 | `DEMO_MODE`                                         | Functions; `false` voor echte data.                        |
 | `FOOTBALL_PROVIDER`                                 | Standaard `free-football`; optioneel `api-football`.       |
