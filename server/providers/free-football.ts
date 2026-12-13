@@ -540,6 +540,15 @@ export class FreeFootballProvider implements FootballDataProvider {
   private csvUrl(year: number) {
     return `https://www.football-data.co.uk/mmz4281/${String(year).slice(-2)}${String(year + 1).slice(-2)}/${this.division}.csv`;
   }
+  /** Completed earlier seasons plus the merged current season, for Model 2.0 features. */
+  async modelHistory(fromYear: number): Promise<Fixture[]> {
+    const past = await Promise.all(
+      Array.from({ length: Math.max(0, this.year - fromYear) }, (_, i) =>
+        this.results(fromYear + i),
+      ),
+    );
+    return [...past.flat(), ...(await this.seasonFixtures())];
+  }
   private async results(year: number) {
     const url = this.csvUrl(year);
     return normalizeCsv(
