@@ -177,6 +177,7 @@ niet opnieuw alleen de algemene feed: die selecteert maximaal 24 wedstrijden voo
 de komende acht dagen, waardoor een gekozen speeldag buiten de selectie kan vallen.
 Matchanalyse vraagt specifiek de geopende wedstrijd op. Lijst- en eventcaches
 worden gedeeld tussen deze aanvragen.
+Elke geslaagde Unibet-lezing (competitielijst of wedstrijd) bewaart ook een kopie van maximaal 6 uur (`…:last-good`, `LAST_GOOD_SECONDS`). Weigert de feed (bv. HTTP 410 sinds 13 december) of houdt een andere instantie de lock vast, dan gebruikt de server die kopie. Quotes behouden hun oorspronkelijke waarnemingstijd; de bronmelding vermeldt dan dat een deel eerder is opgehaald. In de app gelden prijzen met een waarneming ouder dan 15 minuten als momentopname: klokje op Odds, ‘· momentopname’ in het programma en ‘Eerder opgehaald … · controleer de prijs’ in de matchanalyse. Gestarte wedstrijden vallen er zoals altijd uit.
 Voor 1/X/2 in het programma gebruikt de server de volledige reeks open prijzen uit de gekoppelde Unibet-competitielijst (vijf minuten geldig). De waarnemingstijd wordt bij het ophalen vastgelegd. Bij ontbrekende of onvolledige reeksen wordt de wedstrijd apart opgevraagd. Spotlight, Odds, combi’s en analyses blijven de volledige markten ophalen.
 
 De combizoeker vraagt odds gericht op voor alle nog komende wedstrijden uit de
