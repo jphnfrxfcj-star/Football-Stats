@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Info, X } from 'lucide-react';
 import { t } from '../i18n';
+import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 
 /**
  * Explanatory copy behind an ⓘ button. Opens as a bottom sheet on phones and a
@@ -25,6 +26,7 @@ export default function InfoSheet({
     setOpen(false);
     trigger.current?.focus();
   };
+  const swipe = useSwipeDismiss<HTMLDivElement>(close, open);
   useEffect(() => {
     if (!open) return;
     const listener = (event: KeyboardEvent) => {
@@ -53,6 +55,7 @@ export default function InfoSheet({
         createPortal(
           <div className="modal-overlay info-sheet-overlay" onClick={close}>
             <div
+              ref={swipe}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}

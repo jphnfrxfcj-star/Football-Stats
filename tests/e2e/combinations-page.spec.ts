@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { swipeDown } from './helpers/swipe';
 import { demoFixtures } from '../../src/demo/data';
 test('separate combinations page loads only on request and shows compact expandable proposals', async ({
   page,
@@ -71,7 +72,14 @@ test('separate combinations page loads only on request and shows compact expanda
   await expect(sheet.locator('.finder-leg-history').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `/tmp/combo-evidence-${test.info().project.name}.png` });
-  await sheet.getByRole('button', { name: 'Sluiten' }).click();
+  if (test.info().project.name === 'mobile') {
+    // A short pull snaps back; a long pull closes the sheet.
+    await swipeDown(sheet.locator('h2'), 25);
+    await page.waitForTimeout(300);
+    await expect(sheet).toBeVisible();
+    await swipeDown(sheet.locator('h2'), 200);
+    await expect(sheet).toHaveCount(0);
+  } else await sheet.getByRole('button', { name: 'Sluiten' }).click();
   await page.screenshot({
     path: `/tmp/combinations-page-${test.info().project.name}.png`,
     fullPage: true,

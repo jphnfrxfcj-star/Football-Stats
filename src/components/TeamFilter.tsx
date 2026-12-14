@@ -1,3 +1,4 @@
+import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, ShieldCheck, X } from 'lucide-react';
 import type { Fixture, League, Team } from '../domain/models';
@@ -49,6 +50,8 @@ export default function TeamFilter({
     setOpen(false);
     trigger.current?.focus();
   };
+  const swipe = useSwipeDismiss<HTMLDivElement>(close, open && available);
+
   const choose = (team: string) => {
     onChange(team);
     close();
@@ -86,6 +89,7 @@ export default function TeamFilter({
       )}
       {open && available && (
         <div
+          ref={swipe}
           className="team-filter-panel"
           id={`${id}-panel`}
           role="region"
