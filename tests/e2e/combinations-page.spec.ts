@@ -64,10 +64,14 @@ test('separate combinations page loads only on request and shows compact expanda
   );
   const first = page.locator('.combo-card').first();
   await expect(first.locator('.compact-combo-legs')).toBeVisible();
-  await expect(first.locator('.combo-evidence')).not.toHaveAttribute('open', '');
-  await first.getByText('Historie en onderbouwing', { exact: true }).click();
-  await expect(first.locator('.combo-evidence > ol')).toBeVisible();
+  await expect(first.locator('.combo-evidence-list')).toHaveCount(0);
+  await first.getByRole('button', { name: 'Historie en onderbouwing' }).click();
+  const sheet = page.getByRole('dialog', { name: /Combi 1 · historie en onderbouwing/ });
+  await expect(sheet.locator('.combo-evidence-list')).toBeVisible();
+  await expect(sheet.locator('.finder-leg-history').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: `/tmp/combo-evidence-${test.info().project.name}.png` });
+  await sheet.getByRole('button', { name: 'Sluiten' }).click();
   await page.screenshot({
     path: `/tmp/combinations-page-${test.info().project.name}.png`,
     fullPage: true,

@@ -6,7 +6,7 @@ import ComboAssessment, { comboPriceLabels, comboComparisonLabels } from './Comb
 import { tr, t, locale } from '../i18n';
 import { comboIdentity, saveProposal, type SavedCombo } from '../domain/combo-history';
 import { occurrence } from '../analysis/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, isDemo } from '../api';
 import { useCombinationSearch } from './useCombinationSearch';
 import {
@@ -64,7 +64,6 @@ export default function ComboFinder({
   const [assessmentMode, setAssessmentMode] = useState<'review' | 'strict'>('review');
   const priceCheck = compact && assessmentMode === 'strict';
   const [diverse, setDiverse] = useState(compact);
-  const Evidence = compact ? 'details' : 'div';
   const [started, setStarted] = useState(false);
   const [source, setSource] = useState<{ report: MarketsReport; now: number; key: string } | null>(
     null,
@@ -581,9 +580,11 @@ export default function ComboFinder({
                       ))}
                     </ul>
                   )}
-                  <Evidence className="combo-evidence">
-                    {compact && <summary>{t('Historie en onderbouwing')}</summary>}
-                    <ol>
+                  <Evidence
+                    compact={compact}
+                    title={tr('Combi {0} · historie en onderbouwing', [i + 1])}
+                  >
+                    <ol className="combo-evidence-list">
                       {combo.legs.map(({ selection: s, quote: q }) => (
                         <li key={s.id} className="finder-leg">
                           <div className="finder-leg-title">
@@ -756,5 +757,27 @@ export default function ComboFinder({
         </>
       )}
     </section>
+  );
+}
+
+/** Per-leg history and reasoning: behind an ⓘ sheet in the compact finder, inline otherwise. */
+function Evidence({
+  compact,
+  title,
+  children,
+}: {
+  compact: boolean;
+  title: string;
+  children: ReactNode;
+}) {
+  if (!compact) return <div className="combo-evidence">{children}</div>;
+  return (
+    <InfoSheet
+      label={t('Historie en onderbouwing')}
+      title={title}
+      className="combo-evidence-trigger"
+    >
+      {children}
+    </InfoSheet>
   );
 }

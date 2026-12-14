@@ -1,7 +1,7 @@
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
-import FixtureRow from './FixtureRow';
+import FixtureRow, { hasStarted } from './FixtureRow';
 import EmptyFixtures from './EmptyFixtures';
 import { t, locale, tr } from '../i18n';
 import ComboHistory from './ComboHistory';
@@ -171,6 +171,53 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     .map((f, i) => ({ f, i }))
     .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
     .map(({ f }) => f);
+  // Started and finished matches sit below the ones still to play (source order kept).
+  const upcomingRows = filtered.filter((f) => !hasStarted(f, now));
+  const startedRows = filtered.filter((f) => hasStarted(f, now));
+  const renderRows = (list: typeof filtered) =>
+    list.map((f, index) => {
+      const showOdds = isUpcoming(f, now);
+      const groupStart =
+        league === 'all' &&
+        leagues.length > 1 &&
+        (index === 0 || list[index - 1].league.id !== f.league.id);
+      const prices = programPrices(f, odds?.date === date ? odds.report : null, now);
+      return (
+        <Fragment key={f.id}>
+          {groupStart && (
+            <div className="league-subheading">
+              <span>{t(f.league.name)}</span>
+              <small>{t(list.filter((x) => x.league.id === f.league.id).length)}</small>
+            </div>
+          )}
+          <FixtureRow fixture={f} navigate={navigate} now={now}>
+            {showOdds && (
+              <span
+                className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
+                aria-label={t('Wedstrijdodds')}
+              >
+                {(['home', 'draw', 'away'] as const).map((market, i) => (
+                  <span
+                    className="fixture-odd"
+                    key={market}
+                    title={t(['Thuis', 'Gelijk', 'Uit'][i])}
+                  >
+                    <small>{t(['1', 'X', '2'][i])}</small>
+                    <strong>
+                      {t(prices.quotes[market]?.decimal.toFixed(2) ?? (oddsLoading ? '…' : '—'))}
+                    </strong>
+                  </span>
+                ))}
+                <span className="fixture-odds-caption" title={t(prices.detail)}>
+                  {t(prices.bookmaker ?? (oddsLoading ? 'Odds laden…' : 'Geen odds beschikbaar'))}
+                  {t(prices.bookmaker && prices.snapshot && ' · momentopname')}
+                </span>
+              </span>
+            )}
+          </FixtureRow>
+        </Fragment>
+      );
+    });
   // Upcoming rows on this day that still have no complete price set, once loading settled.
   const missingPrices =
     hasUpcoming && !oddsLoading && odds?.date === date
@@ -441,55 +488,14 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
               {t(filtered.length === 1 ? ' wedstrijd' : ' wedstrijden')}
             </span>
           </div>
-          {filtered.map((f, index) => {
-            const showOdds = isUpcoming(f, now);
-            const groupStart =
-              league === 'all' &&
-              leagues.length > 1 &&
-              (index === 0 || filtered[index - 1].league.id !== f.league.id);
-            const prices = programPrices(f, odds?.date === date ? odds.report : null, now);
-            return (
-              <Fragment key={f.id}>
-                {groupStart && (
-                  <div className="league-subheading">
-                    <span>{t(f.league.name)}</span>
-                    <small>{t(filtered.filter((x) => x.league.id === f.league.id).length)}</small>
-                  </div>
-                )}
-                <FixtureRow fixture={f} navigate={navigate} now={now}>
-                  {showOdds && (
-                    <span
-                      className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
-                      aria-label={t('Wedstrijdodds')}
-                    >
-                      {(['home', 'draw', 'away'] as const).map((market, i) => (
-                        <span
-                          className="fixture-odd"
-                          key={market}
-                          title={t(['Thuis', 'Gelijk', 'Uit'][i])}
-                        >
-                          <small>{t(['1', 'X', '2'][i])}</small>
-                          <strong>
-                            {t(
-                              prices.quotes[market]?.decimal.toFixed(2) ??
-                                (oddsLoading ? '…' : '—'),
-                            )}
-                          </strong>
-                        </span>
-                      ))}
-                      <span className="fixture-odds-caption" title={t(prices.detail)}>
-                        {t(
-                          prices.bookmaker ??
-                            (oddsLoading ? 'Odds laden…' : 'Geen odds beschikbaar'),
-                        )}
-                        {t(prices.bookmaker && prices.snapshot && ' · momentopname')}
-                      </span>
-                    </span>
-                  )}
-                </FixtureRow>
-              </Fragment>
-            );
-          })}
+          {renderRows(upcomingRows)}
+          {startedRows.length > 0 && upcomingRows.length > 0 && (
+            <div className="started-heading">
+              <span>{t('Gestart en afgelopen')}</span>
+              <small>{t(startedRows.length)}</small>
+            </div>
+          )}
+          {renderRows(startedRows)}
         </div>
       )}
       {!loading &&
