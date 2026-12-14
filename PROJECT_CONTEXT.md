@@ -55,8 +55,9 @@ openen; op een matchpagina brengt die navigatie je naar boven in de huidige anal
 
 Vormgeving volgt [DESIGN.md](DESIGN.md) (Petrol B1.2, Manrope, zand en zacht petrol).
 Telefoon en tablet (tot 1050 px): compacte kopregel met logo, modelkeuze en taal,
-zwevende tabbalk onderaan (op tablet smal en gecentreerd). Desktop (vanaf 1051 px)
-houdt de zijbalk. Op alle breedtes start het dashboard bij het programma; de
+zwevende tabbalk onderaan (op tablet smal en gecentreerd). Vanaf 721 px volgt de
+inhoud de desktopindeling. Desktop (vanaf 1051 px) houdt de zijbalk. De ploegkiezer
+opent tot 1050 px als onderblad. Op alle breedtes start het dashboard bij het programma; de
 slogan, overzichtstegels en de banner zijn weg (de h1 blijft voor schermlezers).
 Het dashboard en `/analyse` delen `FixtureFilters`: een dagstrip (gisteren t/m
 overmorgen) met kalenderknop (het echte datumveld) en twee chips voor competitie en

@@ -550,3 +550,11 @@
     grid-column: 1 / -1;
   }
 }
+@media (min-width: 721px) and (max-width: 1050px) {
+  .petrol-odds-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .petrol-odds-controls > label:first-child {
+    grid-column: auto;
+  }
+}

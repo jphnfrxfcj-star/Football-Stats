@@ -71,7 +71,8 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 
 ## Breedtes en interactie
 
-- **Telefoon en tablet (tot 1050 px)**: licht, compacte kopregel (logo, modelkeuze, taal), zwevende tabbalk onderaan; op tablet smal (max. 560 px) en gecentreerd. Tabbalklabels 11 px (uitzondering op de 12 px-regel, zoals platform-tabbalken).
+- **Telefoon en tablet (tot 1050 px)**: licht, compacte kopregel (logo, modelkeuze, taal), zwevende tabbalk onderaan; op tablet smal (max. 560 px) en gecentreerd. Vanaf 721 px volgt de inhoud de desktopindeling (filters op één regel, odds rechts in de rij, combiformulier in vier kolommen). Onder 400 px toont de kop alleen het M-logo.
+- **Keuzelijsten met veel opties** (ploegen) openen op telefoon en tablet als onderblad over de volle breedte; desktop houdt een uitklaplijst. Tabbalklabels 11 px (uitzondering op de 12 px-regel, zoals platform-tabbalken).
 - **Desktop (vanaf 1051 px)**: zijbalk; filters op één regel (dagstrip links, chips rechts).
 - **Grote donkere vlakken** gebruiken altijd `--gradient-ink`, nooit een vlakke donkere kleur. Mobiel blijft licht; alleen de tabbalk is donker.
 - **Wedstrijdrij**: status · ploegen onder elkaar met score per ploeg · (desktop) feiten of odds · chevron. Per competitie gegroepeerd onder een kleine tussenkop.

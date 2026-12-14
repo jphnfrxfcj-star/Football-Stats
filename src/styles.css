@@ -5850,7 +5850,7 @@ details[open] > summary::after {
 }
 
 /* Desktop: one filter row; programme rows with the 1X2 prices on the right. */
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .filters {
     display: flex;
     align-items: center;
@@ -5905,7 +5905,7 @@ details[open] > summary::after {
 .market-item-wide {
   display: none;
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .market-list-head,
   .market-item > summary {
     grid-template-columns: minmax(0, 1fr) 80px 90px 90px 90px 70px;
@@ -5950,7 +5950,7 @@ details[open] > summary::after {
     padding: 10px 20px;
   }
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .market-list-head .market-item-wide {
     font-size: 11px;
     font-weight: 700;
@@ -5977,7 +5977,7 @@ details[open] > summary::after {
   letter-spacing: 0;
   color: var(--color-text-muted);
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .league-subheading {
     padding: 10px 20px 8px;
   }
@@ -6021,14 +6021,14 @@ details[open] > summary::after {
 .fixture-facts {
   display: none;
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .fixture-facts {
     display: flex;
   }
 }
 
 /* Desktop combi form: a card with labels above fields in four even columns. */
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .combo-start-date {
     display: inline-flex;
     align-items: center;
@@ -6163,7 +6163,7 @@ details[open] > summary::after {
     font-size: 10px;
   }
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .fixture-row .match-insights {
     grid-column: 3;
     grid-row: 1 / 3;
@@ -6304,5 +6304,45 @@ details[open] > summary::after {
     background-color: transparent !important;
     border: 0;
     height: 100%;
+  }
+}
+
+/* Tablet (721–1050 px): phone header and tab bar, desktop content layout. */
+@media (min-width: 721px) and (max-width: 1050px) {
+  footer {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .day-strip button {
+    font-size: 14px;
+  }
+}
+/* Phones and tablets: keep the last content and the footer clear of the floating tab bar. */
+@media (max-width: 1050px) {
+  footer {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .filters {
+    flex-wrap: nowrap;
+  }
+  .filters > .select-wrap,
+  .filters > .team-filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .filters > .select-wrap {
+    margin-left: 8px;
+  }
+  .day-strip button,
+  .day-strip button.active {
+    padding: 0 12px;
+  }
+}
+@media (min-width: 721px) {
+  .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
+  .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
+    grid-column: auto;
   }
 }
