@@ -384,7 +384,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                             )}
                             onClick={() => {
                               setSelected(row.fixture.id);
-                              if (window.matchMedia('(max-width: 900px)').matches)
+                              if (window.matchMedia('(max-width: 1050px)').matches)
                                 navigate(`/match/${row.fixture.id}`);
                             }}
                           >

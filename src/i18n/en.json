@@ -755,7 +755,6 @@
   "Markten": "Markets",
   "Verwijderen uit builder": "Remove from builder",
   "Toevoegen aan builder": "Add to builder",
-  "Historie: thuisploeg/uitploeg in % · tik op een markt voor details": "History: home team/away team in % · tap a market for details",
   "Goals": "Goals",
   "Stats": "Stats",
   "H2H": "H2H",
@@ -764,5 +763,6 @@
   "Thuis / uit": "Home / away",
   "gewogen ": "weighted ",
   "Gemiddeld per duel": "Average per match",
-  "{0} · {1} duels": "{0} · {1} matches"
+  "{0} · {1} duels": "{0} · {1} matches",
+  "Historie: thuisploeg/uitploeg in % · open een markt voor details": "History: home team/away team in % · open a market for details"
 }

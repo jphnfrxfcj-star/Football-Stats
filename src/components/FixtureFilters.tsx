@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { CalendarDays, SlidersHorizontal } from 'lucide-react';
 import type { Fixture, League } from '../domain/models';
 import { locale, t } from '../i18n';
 import TeamFilter from './TeamFilter';
@@ -28,11 +28,6 @@ export default function FixtureFilters({
 }) {
   const changeDate = (next: string) => {
     if (next && next !== date) onDateChange(next);
-  };
-  const shift = (days: number) => {
-    const next = new Date(`${date}T12:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + days);
-    changeDate(next.toISOString().slice(0, 10));
   };
   const day = (offset: number) => {
     const next = new Date(`${date}T12:00:00Z`);
@@ -65,9 +60,6 @@ export default function FixtureFilters({
         })}
       </div>
       <div className="date-switch">
-        <button className="icon-button" onClick={() => shift(-1)} aria-label={t('Vorige dag')}>
-          <ChevronLeft size={17} />
-        </button>
         <label>
           <CalendarDays size={16} />
           <input
@@ -77,9 +69,6 @@ export default function FixtureFilters({
             onChange={(e) => changeDate(e.target.value)}
           />
         </label>
-        <button className="icon-button" onClick={() => shift(1)} aria-label={t('Volgende dag')}>
-          <ChevronRight size={17} />
-        </button>
       </div>
       <div className="select-wrap">
         <SlidersHorizontal size={16} />
