@@ -558,3 +558,36 @@
     grid-column: auto;
   }
 }
+/* Snapshot prices: a small clock in the corner of the price box, explained once above the list. */
+.petrol-odd {
+  position: relative;
+}
+.petrol-odd .petrol-snapshot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fbf3e3;
+  box-shadow: 0 0 0 2px #fff;
+  color: #7a5a1e;
+}
+.petrol-snapshot-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  background: #fbf3e3;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b4f19;
+}
+.petrol-snapshot-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}

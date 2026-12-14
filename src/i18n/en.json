@@ -774,5 +774,6 @@
   "Competities": "Competitions",
   "Nog geen odds voor {0} wedstrijd.": "No odds yet for {0} match.",
   "Nog geen odds voor {0} wedstrijden.": "No odds yet for {0} matches.",
-  "1 · X · 2 met voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.": "1 · X · 2 with Unibet preferred; the bookmaker is shown for every match."
+  "1 · X · 2 met voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.": "1 · X · 2 with Unibet preferred; the bookmaker is shown for every match.",
+  "Prijzen met een klokje zijn momentopnames uit een bronbestand; het tijdstip is onbekend. Controleer de prijs bij de bookmaker.": "Prices with a clock are snapshots from a source file; their time is unknown. Check the price with the bookmaker."
 }
