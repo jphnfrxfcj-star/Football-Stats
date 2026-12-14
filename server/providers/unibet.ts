@@ -202,10 +202,10 @@ export async function storedListPrices(service: FootballService, fixtures: Fixtu
   const upcoming = fixtures.filter((f) => f.kickoffKnown !== false && Date.parse(f.kickoff) > now);
   const divisions = [...new Set(upcoming.map(fixtureDivision))];
   const keys = divisions.map(listKey);
-  if (service.repo?.preloadProviderCache && keys.length > 1)
-    await service.repo.preloadProviderCache(keys);
+  const missing = keys.length > 1 ? await service.repo.preloadProviderCache?.(keys) : undefined;
   const lists = await Promise.all(
     divisions.map(async (division) => {
+      if (missing?.has(listKey(division))) return [];
       const events = await service.repo.cached<(Event & { prices: OddsQuote[] })[]>(
         listKey(division),
       );

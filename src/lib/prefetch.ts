@@ -1,4 +1,5 @@
-import { cachedRead, seedRead } from './read-cache';
+import { cachedRead } from './read-cache';
+import { readProgram } from './program-read';
 
 const isLive = import.meta.env.VITE_DEMO_MODE === 'false';
 const day = () => new Date().toISOString().slice(0, 10);
@@ -12,12 +13,7 @@ const day = () => new Date().toISOString().slice(0, 10);
 export function prefetchScreen(path: string) {
   if (!isLive) return;
   const date = day();
-  if (path === '/')
-    void cachedRead<{ fixtures: unknown }>('program?date=' + date)
-      .then((program) => {
-        if (Array.isArray(program?.fixtures)) seedRead('fixtures?date=' + date, program.fixtures);
-      })
-      .catch(() => {});
+  if (path === '/') void readProgram(date).catch(() => {});
   if (path === '/analyse') void cachedRead('fixtures?date=' + date).catch(() => {});
   if (path === '/odds' || path === '/analyse')
     void cachedRead('odds-board?date=' + date + '&days=1', undefined, false, 15000).catch(() => {});

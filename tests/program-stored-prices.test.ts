@@ -169,3 +169,14 @@ it('returns the program on time when the price read is slow or fails, and skips 
   none.fixtures = async () => past as never;
   expect(await none.program('2026-01-01')).toEqual({ fixtures: past, prices: null });
 });
+
+it('does not re-query competition lists already missing from the bulk result', async () => {
+  const { fixtures } = setup();
+  const cached = vi.fn(async () => null);
+  const preloadProviderCache = vi.fn(async (keys: string[]) => new Set(keys));
+  const service = { repo: { cached, preloadProviderCache } } as unknown as FootballService;
+  fixtures[1].league = competitionLeague('E0');
+  expect(await storedListPrices(service, fixtures)).toEqual({ quotes: [], complete: false });
+  expect(preloadProviderCache).toHaveBeenCalledOnce();
+  expect(cached).not.toHaveBeenCalled();
+});
