@@ -6387,3 +6387,41 @@ details[open] > summary::after {
     overflow: hidden;
   }
 }
+
+/* Phones: match picker insights as one quiet line — label over value, no tiles, no prices. */
+@media (max-width: 720px) {
+  .fixture-row .match-insights {
+    gap: 0;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-line-soft);
+  }
+  .match-insight,
+  .match-insight.lead {
+    padding: 0;
+    gap: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .match-insight + .match-insight {
+    border-left: 1px solid var(--color-line-soft);
+  }
+  .match-insight small {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .match-insight strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .match-insight.lead strong {
+    color: var(--color-primary);
+    font-weight: 800;
+  }
+  .match-insight em {
+    display: none;
+  }
+}
