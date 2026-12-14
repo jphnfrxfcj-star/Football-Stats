@@ -5850,7 +5850,7 @@ details[open] > summary::after {
 }
 
 /* Desktop: one filter row; programme rows with the 1X2 prices on the right. */
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .filters {
     display: flex;
     align-items: center;
@@ -5905,7 +5905,7 @@ details[open] > summary::after {
 .market-item-wide {
   display: none;
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .market-list-head,
   .market-item > summary {
     grid-template-columns: minmax(0, 1fr) 80px 90px 90px 90px 70px;
@@ -5950,7 +5950,7 @@ details[open] > summary::after {
     padding: 10px 20px;
   }
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .market-list-head .market-item-wide {
     font-size: 11px;
     font-weight: 700;
@@ -5977,7 +5977,7 @@ details[open] > summary::after {
   letter-spacing: 0;
   color: var(--color-text-muted);
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .league-subheading {
     padding: 10px 20px 8px;
   }
@@ -6021,14 +6021,14 @@ details[open] > summary::after {
 .fixture-facts {
   display: none;
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .fixture-facts {
     display: flex;
   }
 }
 
 /* Desktop combi form: a card with labels above fields in four even columns. */
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .combo-start-date {
     display: inline-flex;
     align-items: center;
@@ -6163,7 +6163,7 @@ details[open] > summary::after {
     font-size: 10px;
   }
 }
-@media (min-width: 1051px) {
+@media (min-width: 721px) {
   .fixture-row .match-insights {
     grid-column: 3;
     grid-row: 1 / 3;
@@ -6192,5 +6192,157 @@ details[open] > summary::after {
   }
   .match-picker-row .analyze-link {
     grid-column: 4;
+  }
+}
+
+/* ── Filters on phones and tablets ── */
+.team-filter-backdrop {
+  display: none;
+}
+@media (max-width: 1050px) {
+  /* Team picker: a full-width bottom sheet above the tab bar. */
+  .team-filter-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(18, 55, 50, 0.38);
+  }
+  .filters .team-filter-panel,
+  .team-filter-panel {
+    position: fixed;
+    z-index: 120;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 30px rgba(18, 55, 50, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: info-sheet-up 220ms ease-out;
+  }
+  .team-filter-panel .team-filter-heading {
+    flex: 0 0 auto;
+    padding: 18px 16px 12px 20px;
+  }
+  .team-filter-panel .team-filter-heading p {
+    margin: 2px 0 0;
+    font-size: 13px;
+  }
+  .team-filter-panel .team-filter-options {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: none;
+    padding: 8px 16px 20px;
+  }
+  .team-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .team-filter-option {
+    min-height: 48px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .team-filter-option > span:not(.team-badge) {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .team-filter-all {
+    margin-bottom: 8px;
+  }
+
+  /* Competition and team chips: same look, competition slightly wider. */
+  .filters {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) 40px;
+  }
+  .filters > .select-wrap,
+  .filters .team-filter-trigger {
+    height: 44px;
+    min-height: 44px;
+    border: 1px solid var(--color-line);
+    background-color: #fff;
+    color: var(--color-text);
+  }
+  .filters .select-wrap select,
+  .filters .team-filter-trigger > span {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .filters .select-wrap select {
+    padding-left: 0 !important;
+    padding-right: 18px !important;
+    background-position: right 0 center !important;
+  }
+  .filters .team-filter-trigger[aria-expanded='true'] {
+    border-color: var(--color-primary);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-filter-panel {
+    animation: none;
+  }
+}
+/* Very narrow phones: the M mark carries the brand, so the header fits. */
+@media (max-width: 400px) {
+  .brand-name {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .filters .select-wrap select {
+    background-color: transparent !important;
+    border: 0;
+    height: 100%;
+  }
+}
+
+/* Tablet (721–1050 px): phone header and tab bar, desktop content layout. */
+@media (min-width: 721px) and (max-width: 1050px) {
+  footer {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .day-strip button {
+    font-size: 14px;
+  }
+}
+/* Phones and tablets: keep the last content and the footer clear of the floating tab bar. */
+@media (max-width: 1050px) {
+  footer {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .filters {
+    flex-wrap: nowrap;
+  }
+  .filters > .select-wrap,
+  .filters > .team-filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .filters > .select-wrap {
+    margin-left: 8px;
+  }
+  .day-strip button,
+  .day-strip button.active {
+    padding: 0 12px;
+  }
+}
+@media (min-width: 721px) {
+  .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
+  .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
+    grid-column: auto;
   }
 }

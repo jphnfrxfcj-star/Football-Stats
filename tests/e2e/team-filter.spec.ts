@@ -91,10 +91,17 @@ test('team chooser supports keyboard, dismissal and narrow layouts', async ({ pa
   if (info.project.name === 'mobile') {
     for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 800 });
-      await panel.scrollIntoViewIfNeeded();
-      const panelBox = (await panel.boundingBox())!;
-      const fixtureBox = (await page.locator('.fixture-row').first().boundingBox())!;
-      expect(fixtureBox.y).toBeGreaterThanOrEqual(panelBox.y + panelBox.height);
+      // Phones open the picker as a full-width sheet on the bottom edge, above the tab bar.
+      await expect
+        .poll(async () => {
+          const box = (await panel.boundingBox())!;
+          return [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)];
+        })
+        .toEqual([0, width, 800]);
+      const names = await panel
+        .locator('.team-filter-option')
+        .evaluateAll((options) => options.map((option) => option.getBoundingClientRect().height));
+      expect(Math.max(...names)).toBeLessThan(60);
       expect((await trigger.boundingBox())!.height).toBeLessThan(65);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -109,6 +116,9 @@ test('team chooser supports keyboard, dismissal and narrow layouts', async ({ pa
   await expect(panel).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await page.getByLabel('Filter op competitie').click();
+  // Clicking outside closes the picker; on phones that is a tap on the dimmed backdrop.
+  if (info.project.name === 'mobile')
+    await page.locator('.team-filter-backdrop').click({ position: { x: 20, y: 20 } });
+  else await page.getByLabel('Filter op competitie').click();
   await expect(panel).toHaveCount(0);
 });

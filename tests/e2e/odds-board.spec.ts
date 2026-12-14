@@ -101,6 +101,6 @@ api.oddsBoard = async (...args) => {
     await expect(
       page.getByRole('heading', { name: 'Odds & probabilities', level: 1 }),
     ).toBeVisible();
-    await expect(page.getByRole('option', { name: 'Biggest advantage' })).toBeAttached();
+    await expect(page.getByRole('option', { name: 'Advantage' })).toBeAttached();
   });
 }

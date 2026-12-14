@@ -320,8 +320,8 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                     value={sort}
                     onChange={(event) => setSort(event.target.value as Sort)}
                   >
-                    <option value="edge">{t('Grootste voordeel')}</option>
-                    <option value="probability">{t('Hoogste kans')}</option>
+                    <option value="edge">{t('Voordeel')}</option>
+                    <option value="probability">{t('Modelkans')}</option>
                     <option value="kickoff">{t('Aftrap')}</option>
                   </select>
                 </label>

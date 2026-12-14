@@ -519,3 +519,42 @@
     display: inline;
   }
 }
+.demo-note:has(+ .petrol-odds-layout),
+.demo-note:has(+ .petrol-model-note) {
+  margin-bottom: 0;
+}
+@media (max-width: 1050px) {
+  /* Market and sort side by side; labels above the fields. */
+  .petrol-odds-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .petrol-odds-controls label:not(.petrol-check) {
+    min-width: 0;
+  }
+  .petrol-odds-controls .petrol-check {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+  .petrol-odds-controls select {
+    min-width: 0;
+    height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    padding-left: 10px;
+  }
+}
+@media (max-width: 1050px) {
+  .petrol-odds-controls > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .petrol-odds-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .petrol-odds-controls > label:first-child {
+    grid-column: auto;
+  }
+}

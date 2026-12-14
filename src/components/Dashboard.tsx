@@ -391,7 +391,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
             </strong>
             <span className="fixture-count">
               {t(filtered.length)}
-              {t(' wedstrijden')}
+              {t(filtered.length === 1 ? ' wedstrijd' : ' wedstrijden')}
             </span>
           </div>
           {filtered.map((f, index) => {

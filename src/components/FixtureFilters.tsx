@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { CalendarDays, SlidersHorizontal } from 'lucide-react';
 import type { Fixture, League } from '../domain/models';
 import { locale, t } from '../i18n';
@@ -29,6 +30,16 @@ export default function FixtureFilters({
   const changeDate = (next: string) => {
     if (next && next !== date) onDateChange(next);
   };
+  // Phones and tablets show the shorter label so the chip is not cut off.
+  const compact = useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia('(max-width: 1050px)');
+      query.addEventListener('change', notify);
+      return () => query.removeEventListener('change', notify);
+    },
+    () => window.matchMedia('(max-width: 1050px)').matches,
+    () => false,
+  );
   const day = (offset: number) => {
     const next = new Date(`${date}T12:00:00Z`);
     next.setUTCDate(next.getUTCDate() + offset);
@@ -81,7 +92,9 @@ export default function FixtureFilters({
             onTeamChange('');
           }}
         >
-          <option value={analysis ? '' : 'all'}>{t('Alle competities')}</option>
+          <option value={analysis ? '' : 'all'}>
+            {t(compact ? 'Competities' : 'Alle competities')}
+          </option>
           {leagues.map((l) => (
             <option key={l.id} value={l.id}>
               {t(l.name)}
