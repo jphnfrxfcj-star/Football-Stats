@@ -9,6 +9,7 @@ export async function cachedRead<T>(
   path: string,
   signal?: AbortSignal,
   refresh = false,
+  ttlMs = 5 * 60000,
 ): Promise<T> {
   signal?.throwIfAborted();
   const cached = values.get(path);
@@ -22,7 +23,7 @@ export async function cachedRead<T>(
     request = getJson<T>(path)
       .then((value) => {
         values.delete(path);
-        values.set(path, { value, expires: Date.now() + 5 * 60000 });
+        values.set(path, { value, expires: Date.now() + ttlMs });
         while (values.size > limit) values.delete(values.keys().next().value!);
         return value;
       })

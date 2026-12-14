@@ -4,6 +4,17 @@ import { databaseFetch, rollbackCodes } from './database-fetch';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ServiceError } from '../errors';
 import type { Fixture, League, ProviderRef, Team } from '../../src/domain/models';
+// Group only independent operations. Wait for every started query even on failure:
+// callers release their cache lock as soon as saveFixtures settles.
+type BatchJob = () => Promise<void>;
+async function runFixtureBatch(jobs: BatchJob[]) {
+  const limit = 5;
+  for (let i = 0; i < jobs.length; i += limit) {
+    const results = await Promise.allSettled(jobs.slice(i, i + limit).map((run) => run()));
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+  }
+}
+
 export class Repository {
   readonly db: SupabaseClient;
   private memory = new MemoryCache();
@@ -191,6 +202,7 @@ export class Repository {
       return inputs.map((f) => saved.get(f.id) ?? f);
     }
     const maps = new Map<string, string>();
+    const lookups: BatchJob[] = [];
     for (const kind of ['team', 'league', 'fixture'] as const) {
       const entities =
         kind === 'team'
@@ -203,18 +215,21 @@ export class Repository {
         const ids = [
           ...new Set(refs.filter((r) => r.provider === provider).map((r) => r.externalId)),
         ];
-        const { data, error } = await this.db
-          .from(`${kind}_provider_ids`)
-          .select(`provider_${kind}_id,${kind}_id`)
-          .eq('provider', provider)
-          .in(`provider_${kind}_id`, ids);
-        this.assert(error);
-        for (const item of data ?? []) {
-          const row = item as unknown as Record<string, string>;
-          maps.set(`${kind}:${provider}:${row[`provider_${kind}_id`]}`, row[`${kind}_id`]);
-        }
+        lookups.push(async () => {
+          const { data, error } = await this.db
+            .from(`${kind}_provider_ids`)
+            .select(`provider_${kind}_id,${kind}_id`)
+            .eq('provider', provider)
+            .in(`provider_${kind}_id`, ids);
+          this.assert(error);
+          for (const item of data ?? []) {
+            const row = item as unknown as Record<string, string>;
+            maps.set(`${kind}:${provider}:${row[`provider_${kind}_id`]}`, row[`${kind}_id`]);
+          }
+        });
       }
     }
+    await runFixtureBatch(lookups);
     const canonical = <T extends { id: string; refs: ProviderRef[] }>(
       kind: string,
       entity: T,
@@ -256,26 +271,37 @@ export class Repository {
       ...new Map(fixtures.flatMap((f) => [f.home, f.away]).map((t) => [t.id, t])).values(),
     ];
     const leagues = [...new Map(fixtures.map((f) => [f.league.id, f.league])).values()];
-    for (const [table, rows] of [
-      ['leagues', leagues.map((l) => ({ id: l.id, name: l.name, country: l.country, data: l }))],
-      ['teams', teams.map((t) => ({ id: t.id, name: t.name, data: t }))],
-      [
-        'fixtures',
-        fixtures.map((f) => ({
-          id: f.id,
-          league_id: f.league.id,
-          home_team_id: f.home.id,
-          away_team_id: f.away.id,
-          kickoff: f.kickoff,
-          status: f.status,
-          data: f,
-          updated_at: new Date().toISOString(),
-        })),
-      ],
-    ] as const) {
-      const { error } = await this.db.from(table).upsert(rows as Record<string, unknown>[]);
+    const upsert = async (table: string, rows: Record<string, unknown>[]) => {
+      const { error } = await this.db.from(table).upsert(rows);
       this.assert(error);
-    }
+    };
+    // Fixtures reference both parent tables. Only then can their mappings and metrics be saved.
+    await runFixtureBatch([
+      () =>
+        upsert(
+          'leagues',
+          leagues.map((l) => ({ id: l.id, name: l.name, country: l.country, data: l })),
+        ),
+      () =>
+        upsert(
+          'teams',
+          teams.map((t) => ({ id: t.id, name: t.name, data: t })),
+        ),
+    ]);
+    await upsert(
+      'fixtures',
+      fixtures.map((f) => ({
+        id: f.id,
+        league_id: f.league.id,
+        home_team_id: f.home.id,
+        away_team_id: f.away.id,
+        kickoff: f.kickoff,
+        status: f.status,
+        data: f,
+        updated_at: new Date().toISOString(),
+      })),
+    );
+    const dependents: BatchJob[] = [];
     for (const [kind, entities] of [
       ['league', leagues],
       ['team', teams],
@@ -294,10 +320,7 @@ export class Repository {
             .map((r) => [`${r.provider}:${r[`provider_${kind}_id`]}`, r]),
         ).values(),
       ];
-      if (rows.length) {
-        const { error } = await this.db.from(`${kind}_provider_ids`).upsert(rows);
-        this.assert(error);
-      }
+      if (rows.length) dependents.push(() => upsert(`${kind}_provider_ids`, rows));
     }
     // Inline CSV metrics are already fetched; persist them in the normalized per-provider tables.
     const enriched = fixtures.filter((f) => f.statistics && f.provenance?.fields.statistics);
@@ -307,8 +330,7 @@ export class Repository {
         provider: f.provenance!.fields.statistics!,
         data: f.statistics,
       }));
-      const result = await this.db.from('fixture_statistics').upsert(stats);
-      this.assert(result.error);
+      dependents.push(() => upsert('fixture_statistics', stats));
       const teamStats = enriched.flatMap((f) =>
         (['home', 'away'] as const).map((side) => ({
           fixture_id: f.id,
@@ -317,9 +339,9 @@ export class Repository {
           data: f.statistics![side],
         })),
       );
-      const teamsResult = await this.db.from('team_match_stats').upsert(teamStats);
-      this.assert(teamsResult.error);
+      dependents.push(() => upsert('team_match_stats', teamStats));
     }
+    await runFixtureBatch(dependents);
     return fixtures;
   }
   async withStats(fixtures: Fixture[], provider: string): Promise<Fixture[]> {

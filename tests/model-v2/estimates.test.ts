@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { competitionLeague, divisions } from '../../src/domain/competitions';
 import { modelV2Estimates } from '../../server/model-v2/estimates';
 import { shadowPredictions } from '../../server/model-v2/features';
 import { asFixture, league } from './fixtures/synthetic-league';
@@ -49,4 +50,41 @@ describe('Model 2.0 display estimates', () => {
     );
     expect(result.fixtures).toEqual({});
   });
+});
+
+it('overlaps at most two league histories and preserves division order despite a failure', async () => {
+  const fixtures = divisions.map((d) => ({
+    ...scheduled,
+    id: scheduled.id + '-' + d,
+    league: competitionLeague(d),
+  }));
+  let active = 0,
+    peak = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const called: string[] = [];
+  const task = modelV2Estimates(
+    fixtures,
+    async (d) => {
+      called.push(d);
+      peak = Math.max(peak, ++active);
+      try {
+        if (d === divisions[0]) await gate;
+        if (d === divisions[1]) throw new Error('one league offline');
+        return history;
+      } finally {
+        active--;
+      }
+    },
+    before,
+  );
+  expect(called).toEqual(divisions.slice(0, 2));
+  release();
+  const result = await task;
+  expect(peak).toBe(2);
+  expect(called).toEqual(divisions);
+  expect(Object.keys(result.fixtures)).toEqual(fixtures.filter((_, i) => i !== 1).map((f) => f.id));
+  expect(result.generatedAt).toBe(new Date(before).toISOString());
 });

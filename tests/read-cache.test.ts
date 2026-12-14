@@ -31,3 +31,20 @@ it('does not cache failed requests', async () => {
   await expect(cachedRead('failed-cache-test')).resolves.toEqual([1]);
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+it('limits board reuse to 15 seconds and refreshes without extending observedAt', async () => {
+  vi.useFakeTimers();
+  try {
+    const read = vi.fn(async () => Response.json({ observedAt: 'original' }));
+    vi.stubGlobal('fetch', read);
+    const board = () => cachedRead('board-test', undefined, false, 15000);
+    await Promise.all([board(), board()]);
+    vi.advanceTimersByTime(14999);
+    expect(await board()).toEqual({ observedAt: 'original' });
+    expect(read).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1);
+    await board();
+    expect(read).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});

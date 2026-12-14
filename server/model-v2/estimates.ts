@@ -39,16 +39,30 @@ export async function modelV2Estimates(
       f.kickoffKnown !== false &&
       Date.parse(f.kickoff) > now,
   );
-  const result: ModelV2Estimates['fixtures'] = {};
-  for (const division of divisions) {
-    const group = targets.filter((f) => fixtureDivision(f) === division);
-    if (!group.length) continue;
-    let rows;
-    try {
-      rows = shadowPredictions(await history(division), group, asOf);
-    } catch {
-      continue; // A missing league history only removes Model 2.0 for that league.
+  // Overlap history reads, with at most two leagues in flight per request.
+  // Collect in division order so a slow or unavailable league cannot reorder the result.
+  const groups = divisions
+    .map((division) => ({
+      division,
+      fixtures: targets.filter((f) => fixtureDivision(f) === division),
+    }))
+    .filter((group) => group.fixtures.length);
+  const predictions: ReturnType<typeof shadowPredictions>[] = [];
+  let cursor = 0;
+  async function worker() {
+    while (cursor < groups.length) {
+      const index = cursor++;
+      const group = groups[index];
+      try {
+        predictions[index] = shadowPredictions(await history(group.division), group.fixtures, asOf);
+      } catch {
+        predictions[index] = []; // Isolate a missing league history.
+      }
     }
+  }
+  await Promise.all([worker(), worker()]);
+  const result: ModelV2Estimates['fixtures'] = {};
+  for (const rows of predictions) {
     for (const p of rows)
       (result[p.fixtureId] ??= {})[p.market] = {
         probability: p.m1,

@@ -127,6 +127,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   const [retry, setRetry] = useState(0);
   const [now, setNow] = useState(Date.now());
   const model = useModelChoice();
+  const v2Market = (MODEL_V2_MARKETS as readonly string[]).includes(market);
   const key = date;
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
@@ -137,7 +138,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
     setLoading(true);
     setError('');
     api
-      .oddsBoard(date, 1, controller.signal)
+      .oddsBoard(date, 1, controller.signal, retry > 0)
       .then((report) => {
         if (!controller.signal.aborted) setSource({ key, report });
       })
@@ -152,11 +153,12 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   useEffect(() => {
     let active = true;
     setEstimates(null);
-    if (model === 'v2') modelV2Estimates(date).then((value) => active && setEstimates(value));
+    if (model === 'v2' && v2Market)
+      modelV2Estimates(date).then((value) => active && setEstimates(value));
     return () => {
       active = false;
     };
-  }, [model, date]);
+  }, [model, date, v2Market]);
   const report = source?.key === key ? source.report : null;
   const books = useMemo(
     () =>
@@ -195,7 +197,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
       })
     : [];
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
-  const v2Market = (MODEL_V2_MARKETS as readonly string[]).includes(market);
+
   const days = [0, 1, 2].map((n) => addDays(start, n));
 
   return (
@@ -223,7 +225,14 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                 type="button"
                 aria-pressed={date === day}
                 className={date === day ? 'active' : undefined}
-                onClick={() => setDate(day)}
+                onClick={() => {
+                  if (day !== date) {
+                    setDate(day);
+                    setRetry(0);
+                    setLeague('all');
+                    setSelected(null);
+                  }
+                }}
               >
                 {dayLabel(day)}
               </button>
