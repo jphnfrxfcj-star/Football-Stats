@@ -81,6 +81,24 @@ export default function FixtureRow({
           </b>
         )}
       </div>
+      {f.status === 'finished' && scored && (
+        <span className="fixture-facts" aria-hidden="true">
+          {f.halfHomeGoals !== null && f.halfAwayGoals !== null && (
+            <span>
+              {t('Rust ')}
+              {t(f.halfHomeGoals)}
+              {'–'}
+              {t(f.halfAwayGoals)}
+            </span>
+          )}
+          <span className={f.homeGoals! + f.awayGoals! > 2 ? 'met' : undefined}>
+            {t('Over 2.5')}
+          </span>
+          <span className={f.homeGoals! > 0 && f.awayGoals! > 0 ? 'met' : undefined}>
+            {t('BTTS')}
+          </span>
+        </span>
+      )}
       {children}
       <span className="fixture-venue">
         <MapPin size={14} />

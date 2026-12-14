@@ -12,7 +12,7 @@ import ComboFinder from './ComboFinder';
 import { DayRecap } from './Recap';
 import { isUpcoming } from '../analysis/recap';
 import Spotlight from './Spotlight';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   CalendarDays,
   Trophy,
@@ -138,7 +138,13 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     return () => clearTimeout(timer);
   }, [hasUpcoming, oddsLoading, recoveredDate, date, oddsError, odds, fixtures]);
   const leagueFixtures = fixtures.filter((f) => league === 'all' || f.league.id === league);
-  const filtered = leagueFixtures.filter((f) => !team || f.home.id === team || f.away.id === team);
+  const order = new Map(leagues.map((l, i) => [l.id, i]));
+  // Group by competition (in the competition order); the source order stays within a group.
+  const filtered = leagueFixtures
+    .filter((f) => !team || f.home.id === team || f.away.id === team)
+    .map((f, i) => ({ f, i }))
+    .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
+    .map(({ f }) => f);
   const changeDate = (next: string) => {
     if (!next || next === date) return;
     setDate(next);
@@ -388,39 +394,53 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
               {t(' wedstrijden')}
             </span>
           </div>
-          {filtered.map((f) => {
+          {filtered.map((f, index) => {
             const showOdds = isUpcoming(f, now);
+            const groupStart =
+              league === 'all' &&
+              leagues.length > 1 &&
+              (index === 0 || filtered[index - 1].league.id !== f.league.id);
             const prices = programPrices(f, odds?.date === date ? odds.report : null, now);
             return (
-              <FixtureRow key={f.id} fixture={f} navigate={navigate} now={now}>
-                {showOdds && (
-                  <span
-                    className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
-                    aria-label={t('Wedstrijdodds')}
-                  >
-                    {(['home', 'draw', 'away'] as const).map((market, i) => (
-                      <span
-                        className="fixture-odd"
-                        key={market}
-                        title={t(['Thuis', 'Gelijk', 'Uit'][i])}
-                      >
-                        <small>{t(['1', 'X', '2'][i])}</small>
-                        <strong>
-                          {t(
-                            prices.quotes[market]?.decimal.toFixed(2) ?? (oddsLoading ? '…' : '—'),
-                          )}
-                        </strong>
-                      </span>
-                    ))}
-                    <span className="fixture-odds-caption" title={t(prices.detail)}>
-                      {t(
-                        prices.bookmaker ?? (oddsLoading ? 'Odds laden…' : 'Geen odds beschikbaar'),
-                      )}
-                      {t(prices.bookmaker && prices.snapshot && ' · momentopname')}
-                    </span>
-                  </span>
+              <Fragment key={f.id}>
+                {groupStart && (
+                  <div className="league-subheading">
+                    <span>{t(f.league.name)}</span>
+                    <small>{t(filtered.filter((x) => x.league.id === f.league.id).length)}</small>
+                  </div>
                 )}
-              </FixtureRow>
+                <FixtureRow fixture={f} navigate={navigate} now={now}>
+                  {showOdds && (
+                    <span
+                      className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
+                      aria-label={t('Wedstrijdodds')}
+                    >
+                      {(['home', 'draw', 'away'] as const).map((market, i) => (
+                        <span
+                          className="fixture-odd"
+                          key={market}
+                          title={t(['Thuis', 'Gelijk', 'Uit'][i])}
+                        >
+                          <small>{t(['1', 'X', '2'][i])}</small>
+                          <strong>
+                            {t(
+                              prices.quotes[market]?.decimal.toFixed(2) ??
+                                (oddsLoading ? '…' : '—'),
+                            )}
+                          </strong>
+                        </span>
+                      ))}
+                      <span className="fixture-odds-caption" title={t(prices.detail)}>
+                        {t(
+                          prices.bookmaker ??
+                            (oddsLoading ? 'Odds laden…' : 'Geen odds beschikbaar'),
+                        )}
+                        {t(prices.bookmaker && prices.snapshot && ' · momentopname')}
+                      </span>
+                    </span>
+                  )}
+                </FixtureRow>
+              </Fragment>
             );
           })}
         </div>
