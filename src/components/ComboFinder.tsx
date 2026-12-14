@@ -17,6 +17,23 @@ import {
   type Combination,
 } from '../analysis/combinations';
 import { SectionTitle, Loading } from './ui';
+// Only problem sentences of a source message stay in view; the full text is in the details.
+function oddsWarning(message?: string) {
+  return (message ?? '')
+    .split(/(?<=\.)\s+/)
+    .filter((sentence) =>
+      /niet beschikbaar|konden niet|niet worden opgehaald|tijdelijk/i.test(sentence),
+    )
+    .join(' ');
+}
+const shortKickoff = (iso: string) =>
+  new Date(iso).toLocaleString(locale(), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 export default function ComboFinder({
   date,
   navigate,
@@ -214,7 +231,7 @@ export default function ComboFinder({
           )}
         </p>
       )}
-      <p className="spotlight-note">
+      <p className={`spotlight-note${compact ? ' combo-intro' : ''}`}>
         {t(
           !compact
             ? 'Eenvoudige combi x2–3 op basis van je historische eisen en beschikbare odds. Historie is geen voorspelde winstkans; de uitgebreide prijsbeoordeling staat op de combipagina.'
@@ -358,51 +375,86 @@ export default function ComboFinder({
         )
       ) : (
         <>
-          <p className="spotlight-note">
-            {tr(
-              'Momentopname van {0}. Voorstellen en beoordelingen worden niet automatisch bijgewerkt. Gebruik ‘Combi zoeken / verversen’ voor een nieuwe controle.',
-              [new Date(now).toLocaleString(locale())],
-            )}
-          </p>
-          <DataNotice items={report.availability ?? []} />
-          {report.odds.message && (
-            <p className="spotlight-note" role="status">
-              {t(report.odds.message)}
-            </p>
-          )}
-          <p className="spotlight-note">
-            {t(report.fixtures.filter((f) => Date.parse(f.fixture.kickoff) > cutoff).length)}
-            {t(' komende wedstrijden onderzocht · ')}
-            {t(eligible.length)}
-            {t(' selecties met minstens ')}
-            {t(minimumRate)}
-            {t('% historie · ')}
-            {t(priced)}
-            {t(' wedstrijden met passende prijzen bij ')}
-            {t(book)}
-            {'.'}
-          </p>
-          {compact && candidates.length > 0 && (
-            <div className="combo-diagnostics">
+          {/* One summary line; the details sit behind the info button. Warnings stay visible. */}
+          <div className="combo-summary">
+            <span className="combo-summary-text">
+              <span>
+                {tr('Momentopname van {0}', [
+                  new Date(now).toLocaleString(locale(), {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                ])}
+              </span>
+              {' · '}
+              {tr('{0} wedstrijden onderzocht', [
+                report.fixtures.filter((f) => Date.parse(f.fixture.kickoff) > cutoff).length,
+              ])}
+              {' · '}
+              {t(book)}
+            </span>
+            <InfoSheet
+              className="combo-summary-info"
+              label={t('Details')}
+              title={t('Over deze voorstellen')}
+            >
               <p>
-                {tr(
-                  '{0} selecties met bruikbare odds · {1} voldoen aan de experimentele margefilter',
-                  [candidates.length, approved.length],
+                {t(
+                  'Voorstellen en beoordelingen worden niet automatisch bijgewerkt. Gebruik ‘Combi zoeken / verversen’ voor een nieuwe controle.',
                 )}
               </p>
-              <ul>
-                {Object.entries(comboComparisonLabels).map(([comparison, label]) => {
-                  const count = candidates.filter(
-                    (c) => c.assessment.comparison === comparison,
-                  ).length;
-                  return count ? (
-                    <li key={comparison}>
-                      {count} · {t(label)}
-                    </li>
-                  ) : null;
-                })}
-              </ul>
-            </div>
+              <p>
+                {t(report.fixtures.filter((f) => Date.parse(f.fixture.kickoff) > cutoff).length)}
+                {t(' komende wedstrijden onderzocht · ')}
+                {t(eligible.length)}
+                {t(' selecties met minstens ')}
+                {t(minimumRate)}
+                {t('% historie · ')}
+                {t(priced)}
+                {t(' wedstrijden met passende prijzen bij ')}
+                {t(book)}
+                {'.'}
+              </p>
+              {compact && candidates.length > 0 && (
+                <div className="combo-diagnostics">
+                  <p>
+                    {tr(
+                      '{0} selecties met bruikbare odds · {1} voldoen aan de experimentele margefilter',
+                      [candidates.length, approved.length],
+                    )}
+                  </p>
+                  <ul>
+                    {Object.entries(comboComparisonLabels).map(([comparison, label]) => {
+                      const count = candidates.filter(
+                        (c) => c.assessment.comparison === comparison,
+                      ).length;
+                      return count ? (
+                        <li key={comparison}>
+                          {count} · {t(label)}
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </div>
+              )}
+              {report.odds.message && <p>{t(report.odds.message)}</p>}
+              {!!combos.length && (
+                <p>
+                  {t(
+                    'Klik op het sterretje om een combi te bewaren. Alleen je favorieten worden bijgehouden.',
+                  )}
+                </p>
+              )}
+            </InfoSheet>
+          </div>
+          <DataNotice items={report.availability ?? []} />
+          {oddsWarning(report.odds.message) && (
+            <p className="combo-warning" role="status">
+              {t(oddsWarning(report.odds.message))}
+            </p>
           )}
           {priceCheck && rejected.length > 0 && (
             <details className="combo-rejections">
@@ -441,13 +493,6 @@ export default function ComboFinder({
             </details>
           )}
           {(saveError || storageError) && <p role="alert">{t(saveError || storageError)}</p>}
-          {!!combos.length && (
-            <p className="muted">
-              {t(
-                'Klik op het sterretje om een combi te bewaren. Alleen je favorieten worden bijgehouden.',
-              )}
-            </p>
-          )}
           {combos.length ? (
             <div className="combo-grid">
               {combos.map((combo, i) => (
@@ -502,7 +547,7 @@ export default function ComboFinder({
                       {t(combo.decimal.toFixed(2))}
                     </span>
                   </div>
-                  <p>
+                  <p className="combo-calc">
                     {t(combo.bookmaker)}
                     {' ·'} {t(combo.legs.map((l) => l.quote.decimal.toFixed(2)).join(' × '))}
                     {' ='} {t(combo.decimal.toFixed(2))}
@@ -526,11 +571,12 @@ export default function ComboFinder({
                     <ul className="compact-combo-legs">
                       {combo.legs.map(({ selection: s, quote: q }) => (
                         <li key={s.id}>
-                          <ComboMatchLink fixture={s.fixture} navigate={navigate} />
-                          <span>
-                            {t(s.label)} <b>{t(q.decimal.toFixed(2))}</b>
+                          <span className="leg-market">{t(s.label)}</span>
+                          <b className="leg-odd">{t(q.decimal.toFixed(2))}</b>
+                          <span className="leg-meta">
+                            <ComboMatchLink fixture={s.fixture} navigate={navigate} />
+                            <small>{t(shortKickoff(s.fixture.kickoff))}</small>
                           </span>
-                          <small>{t(new Date(s.fixture.kickoff).toLocaleString(locale()))}</small>
                         </li>
                       ))}
                     </ul>
@@ -540,38 +586,45 @@ export default function ComboFinder({
                     <ol>
                       {combo.legs.map(({ selection: s, quote: q }) => (
                         <li key={s.id} className="finder-leg">
-                          <ComboMatchLink fixture={s.fixture} navigate={navigate} />
-                          <small>
-                            {t(new Date(s.fixture.kickoff).toLocaleString(locale()))}
+                          <div className="finder-leg-title">
+                            <ComboMatchLink fixture={s.fixture} navigate={navigate} />
+                            <span>
+                              {t(s.label)} · <b>{t(q.decimal.toFixed(2))}</b>
+                            </span>
+                          </div>
+                          <small className="finder-leg-meta">
+                            {t(shortKickoff(s.fixture.kickoff))}
                             {' ·'} {t(s.fixture.league.name)}
                           </small>
-                          <div>
-                            <strong>{t(s.label)}</strong>
-                            <strong>{t(q.decimal.toFixed(2))}</strong>
+                          {/* History per team as a small bar: hits out of the chosen window. */}
+                          <div className="finder-leg-history" aria-label={t('Historie')}>
+                            {[
+                              { team: s.fixture.home, side: t('thuis'), rows: s.homeEvidence },
+                              { team: s.fixture.away, side: t('uit'), rows: s.awayEvidence },
+                            ].map(({ team, side, rows }) => {
+                              const hits = rows.filter(
+                                (f) => occurrence(f, team.id, s.market) === true,
+                              ).length;
+                              return (
+                                <span key={team.id}>
+                                  <small>
+                                    {t(team.shortName || team.name)} · {side}
+                                  </small>
+                                  <b>
+                                    {t(hits)}
+                                    {'/'}
+                                    {t(window)}
+                                  </b>
+                                  <i aria-hidden="true">
+                                    <i style={{ width: `${(hits / window) * 100}%` }} />
+                                  </i>
+                                </span>
+                              );
+                            })}
                           </div>
-                          <small>
-                            {t('Historie:')}{' '}
-                            {t(
-                              s.homeEvidence.filter(
-                                (f) => occurrence(f, s.fixture.home.id, s.market) === true,
-                              ).length,
-                            )}
-                            {'/'}
-                            {t(window)}
-                            {t(' thuisploeg ·')}{' '}
-                            {t(
-                              s.awayEvidence.filter(
-                                (f) => occurrence(f, s.fixture.away.id, s.market) === true,
-                              ).length,
-                            )}
-                            {'/'}
-                            {t(window)}
-                            {t(' uitploeg · prijswijziging')}{' '}
-                            {t(
-                              q.updatedAt
-                                ? new Date(q.updatedAt).toLocaleString(locale())
-                                : 'onbekend',
-                            )}
+                          <small className="finder-leg-meta">
+                            {t('Prijswijziging')}{' '}
+                            {t(q.updatedAt ? shortKickoff(q.updatedAt) : 'onbekend')}
                           </small>
                           {compact && <ComboAssessment selection={s} quote={q} now={cutoff} />}
                           <details>

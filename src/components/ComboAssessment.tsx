@@ -29,17 +29,26 @@ export default function ComboAssessment({
     p == null ? t('onbekend') : `${p.toFixed(1)}%`;
   return (
     <div className="combo-assessment">
-      <small>{t(comboComparisonLabels[assessment.comparison])}</small>
+      <small className="combo-assessment-verdict" data-comparison={assessment.comparison}>
+        {t(comboComparisonLabels[assessment.comparison])}
+      </small>
       {assessment.comparison === 'unavailable' && (
         <small>{t(comboPriceLabels[assessment.status])}</small>
       )}
-      <small>
-        {tr('Gewogen model: {0} · goalsmodel: {1} · break-even: {2}', [
-          percentage(model?.weightedProbability),
-          percentage(model?.goalsProbability),
-          percentage(assessment.implied),
-        ])}
-      </small>
+      <dl className="combo-assessment-figures">
+        <div>
+          <dt>{t('Gewogen model')}</dt>
+          <dd>{percentage(model?.weightedProbability)}</dd>
+        </div>
+        <div>
+          <dt>{t('Goalsmodel')}</dt>
+          <dd>{percentage(model?.goalsProbability)}</dd>
+        </div>
+        <div>
+          <dt>{t('Break-even')}</dt>
+          <dd>{percentage(assessment.implied)}</dd>
+        </div>
+      </dl>
       {quote.observedAt && (
         <small>
           {tr('Prijs waargenomen: {0}', [new Date(quote.observedAt).toLocaleString(locale())])}
