@@ -185,13 +185,18 @@ test('multi-day x2-x3 finder remains visible on an empty program date', async ({
   await page.goto('/');
   const finder = page.getByRole('region', { name: 'Combi x2 tot x3' });
   await expect(finder.getByRole('heading', { name: 'Combi x2–x3' })).toBeVisible();
-  await expect(finder).toContainText('2026-09-12 t/m 2026-09-19');
+  await finder.getByRole('button', { name: 'Hoe worden voorstellen gekozen?' }).click();
+  await expect(page.getByRole('dialog')).toContainText('2026-09-12 t/m 2026-09-19');
+  await page.getByRole('dialog').getByRole('button', { name: 'Sluiten' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(finder.getByLabel('Combiboekmaker')).toHaveValue('Unibet België');
   await expect(finder).toContainText('De combianalyse wordt pas dan geladen');
   await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
   await expect(finder).toContainText('Geen passende combi');
   await finder.getByLabel('Combi historie').selectOption('10');
-  await expect(finder).toContainText('laatste 10');
+  await finder.getByRole('button', { name: 'Hoe worden voorstellen gekozen?' }).click();
+  await expect(page.getByRole('dialog')).toContainText('laatste 10');
+  await page.keyboard.press('Escape');
   await page.evaluate(async (path) => {
     const { api } = await import(path);
     api.fixtures = async () => [];

@@ -48,12 +48,22 @@ for (const width of [360, 390])
     );
     await page.screenshot({ path: `/tmp/mobile-home-${width}.png` });
     await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
-    const explainer = page.locator('.combo-explainer');
-    await expect(explainer).not.toHaveAttribute('open', '');
+    // Explanations open as a bottom sheet instead of an inline disclosure.
+    const explainer = page.getByRole('button', { name: 'Hoe worden voorstellen gekozen?' });
     await expect(page.getByLabel('Minimale doelodd')).toBeVisible();
-    await explainer.locator('summary').click();
-    await expect(explainer).toHaveAttribute('open', '');
-    await explainer.locator('summary').click();
+    await explainer.click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    // The sheet slides up and rests on the bottom edge of the screen.
+    await expect
+      .poll(async () => {
+        const box = await sheet.boundingBox();
+        return Math.round(box!.y + box!.height);
+      })
+      .toBe(800);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(explainer).toBeFocused();
     await page
       .getByRole('button', { name: 'Doe een voorstel' })
       .evaluate((el) => el.scrollIntoView({ block: 'center' }));

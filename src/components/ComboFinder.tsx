@@ -1,3 +1,4 @@
+import InfoSheet from './InfoSheet';
 import ComboMatchLink from './ComboMatchLink';
 import { Star } from 'lucide-react';
 import DataNotice from './DataNotice';
@@ -163,8 +164,7 @@ export default function ComboFinder({
           </span>
         }
       />
-      <details className="combo-explainer">
-        <summary>{t('Hoe worden voorstellen gekozen?')}</summary>
+      <InfoSheet className="combo-explainer" label={t('Hoe worden voorstellen gekozen?')}>
         <p className="section-intro">
           {t('Van ')}
           {t(date)}
@@ -206,7 +206,7 @@ export default function ComboFinder({
             )}
           </p>
         )}
-      </details>
+      </InfoSheet>
       {!validTarget && (
         <p role="alert">
           {t(

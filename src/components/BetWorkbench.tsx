@@ -1,3 +1,4 @@
+import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
 import type { AnalysisResponse } from '../api';
@@ -145,14 +146,13 @@ export default function BetWorkbench({
       {demo && (
         <p className="spotlight-note">{t('Demo: fictieve historie, geen Unibet-prijzen.')}</p>
       )}
-      <details className="odds-reading-guide">
-        <summary>{t('Hoe lees je odds en statistieken?')}</summary>
+      <InfoSheet className="odds-reading-guide" label={t('Hoe lees je odds en statistieken?')}>
         <p className="spotlight-note">
           {t(
             'Impliciete kans = 100 / odd, inclusief bookmakeropslag. Modelverschil is een ongekalibreerde schatting in procentpunten, geen bewezen voordeel. Historie telt beschikbare competitieduels ongeacht thuis/uit; bij 1X2 telt de eigen ploeg vanuit haar rol in deze wedstrijd (bij ‘thuis wint’: thuisploeg wint, uitploeg verliest). Het model gebruikt zijn eigen gewogen vensters.',
           )}
         </p>
-      </details>
+      </InfoSheet>
       <button
         className="text-button mobile-stats-toggle"
         aria-expanded={extraStats}
