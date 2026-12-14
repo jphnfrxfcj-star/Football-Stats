@@ -1,3 +1,4 @@
+import { orgSeasonReader } from './providers/football-data-org';
 import { isUpcoming } from '../src/analysis/recap';
 import { unibetOdds } from './providers/unibet';
 import { serverConfig } from './config';
@@ -31,9 +32,15 @@ export async function runProgramPrewarm() {
   let service: FootballService;
   const read = (url: string, ttl: number) =>
     service.cached(`free-football:source:v1:${url}`, ttl, () => downloadSource(url));
+  const org = orgSeasonReader(
+    config.season,
+    process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
+    (key, ttl, load) => service.cached(key, ttl, load),
+    () => repo.rateLimit('provider:football-data-org', 9, 60),
+  );
   const provider = new ResilientFootballProvider(
     config.season,
-    new MultiLeagueProvider(config.season, read),
+    new MultiLeagueProvider(config.season, read, org),
     repo,
     read,
     (key, ttl, loader) => service.cached(key, ttl, loader),
@@ -42,9 +49,22 @@ export async function runProgramPrewarm() {
   service = new FootballService(provider, repo);
   const date = programDate();
   const program = await service.prepareProgram(date);
-  if (program.skipped || !program.fixtures || process.env.ODDS_PREWARM_ENABLED === 'false')
-    return { date, ...program };
-  return { date, ...program, odds: await prepareDayOdds(service, date) };
+  if (program.skipped || !program.fixtures) return { date, ...program };
+  const [odds, previews] = await Promise.all([
+    process.env.ODDS_PREWARM_ENABLED === 'false' ? undefined : prepareDayOdds(service, date),
+    process.env.PREVIEW_PREWARM_ENABLED === 'false' ? undefined : prepareDayPreviews(service, date),
+  ]);
+  return { date, ...program, odds, previews };
+}
+
+export async function prepareDayPreviews(service: FootballService, date: string) {
+  try {
+    const upcoming = (await service.fixtures(date)).filter((f) => isUpcoming(f));
+    return await service.preparePreviews(date, upcoming);
+  } catch {
+    console.warn('Day preview preparation unavailable');
+    return { unavailable: true };
+  }
 }
 
 // Reuse the program just saved and its existing five-minute event cache.

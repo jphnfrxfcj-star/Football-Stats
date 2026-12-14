@@ -336,6 +336,7 @@ van daadwerkelijke brondekking. Benoem ontbrekende wedstrijden en dekking.
 - Het dagprogramma gebruikt een selectief providerpad: OpenFootball/CSV voor de gevraagde dag en ESPN-herstel alleen voor die dag. Volledige zeven dagen-herstel blijft beschikbaar bij seizoen-/historieaanvragen. De vijfminutenfixturescache en oorspronkelijke bronwaarnemingstijden blijven gelden.
 - In live gratis-bronmodus bereidt een Netlify scheduled function iedere vijf minuten de huidige Brusselse dag voor via een background function. `PROGRAM_PREWARM_ENABLED=false` schakelt dit uit; bezoekers kunnen nog steeds zelf de cache vullen. Een aparte voorbereidingslock voorkomt dat trage achtergrondtaken bezoekers blokkeren; bij een volledig koude start kunnen achtergrondtaak en bezoekersgroep tegelijk vullen. Een gemiste run/lege cache kan nog traag zijn. Deze taak veroorzaakt extra Function-invocations en bronwerk; controleer het verbruik na deploy.
 - Na succesvolle dagvoorbereiding haalt dezelfde achtergrondtaak de Unibet-prijzen op voor nog te spelen wedstrijden van vandaag met bekende aftrap. De taak gebruikt de bestaande cache van vijf minuten, zonder betaalde vergelijkingsfeed. Bij een bronstoring blijft het programma beschikbaar. Zet `ODDS_PREWARM_ENABLED=false` om alleen de prijsvoorbereiding uit te zetten. Controleer het extra aantal bronaanvragen en databasebewerkingen op drukke speeldagen.
+- Dezelfde taak bereidt voor de huidige Brusselse dag de historiek voor Odds en de modelkansen voor Spotlight in één bronlezing voor. Bij meer dan 5 minuten en 30 seconden resterende geldigheid voor beide caches slaat ze die stap over. De bewaartijd blijft 15 minuten. Ontbrekende komende wedstrijden of onvolledige/verouderde brondata verhinderen de vervanging. De prijsvergelijking en controle op aftrap gebeuren bij het bezoek. Bij uitval blijft de normale aanvraag beschikbaar.
 - Voor een oddsoverzicht leest de server bestaande wedstrijdprijzen in groepen van maximaal 40 uit Supabase. Per overzicht lopen maximaal negen cachebewerkingen en drie Unibet-wedstrijdaanvragen tegelijk. De controle na het verkrijgen van het slot blijft actief. Cachehits behouden de oorspronkelijke waarnemingstijd en vervaldatum.
 - De API geeft op origin-antwoorden `Server-Timing` met begrensde fasen/cachetellers. `SERVER_TIMING_ENABLED=false` schakelt dit uit. `database` omvat Supabase transport tot headers, `source` het primaire downloadpad, `cache_load` is inclusief geneste fasen. Fasen mogen niet worden opgeteld; CDN-hits kunnen oude headers herhalen. Geen persoonsgegevens, cachekeys of bron-URL’s in deze headers.
 - Navigatie bewaart de drie bezochte overzichtsschermen en maximaal vijf recent geopende matchanalyses in het tabblad, inclusief filters, voorstellen en open details. Browser terug/vooruit herstelt de scrollpositie per geschiedenisitem, ook voor analysesectielinks; ‘Terug naar overzicht’ gebruikt de herkomst en valt bij een directe matchlink terug op `/analyse`. Een volledige browserrefresh wist deze paginastatus.
@@ -375,22 +376,23 @@ van daadwerkelijke brondekking. Benoem ontbrekende wedstrijden en dekking.
 Zie `.env.example` en `server/config.ts`. Zet productievariabelen in de juiste
 Netlify-context en scope, en redeploy na wijzigingen.
 
-| Variabele                                           | Gebruik                                                                     |
-| --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `ODDS_PREWARM_ENABLED`                              | Functions, `false` schakelt alleen het voorbereiden van Unibet-prijzen uit. |
-| `PROGRAM_PREWARM_ENABLED`                           | Functions; `false` schakelt geplande dagvoorbereiding uit.                  |
-| `SERVER_TIMING_ENABLED`                             | Functions; `false` schakelt `Server-Timing` uit.                            |
-| `VITE_MODEL_V2_PREVIEW`                             | Alleen `true` bij de build toont de fictieve vergelijking.                  |
-| `VITE_DEMO_MODE`                                    | Build/frontend; `false` voor echte data.                                    |
-| `DEMO_MODE`                                         | Functions; `false` voor echte data.                                         |
-| `FOOTBALL_PROVIDER`                                 | Standaard `free-football`; optioneel `api-football`.                        |
-| `FOOTBALL_SEASON`                                   | Seizoenstartjaar; momenteel 2026 betekent 2026/27.                          |
-| `SUPABASE_URL`                                      | Supabase-project-URL.                                                       |
-| `SUPABASE_SERVICE_ROLE_KEY`                         | Alleen serveromgeving, nooit in browser of repository.                      |
-| `SYNC_SECRET`                                       | Serversecret voor beschermde synchronisatie/updates.                        |
-| `FOOTBALL_DATA_ORG_KEY`                             | Optionele terugvalbron; uitsluitend Production Functions.                   |
-| `API_FOOTBALL_KEY`                                  | Alleen nodig bij de optionele betaalde legacy-provider.                     |
-| `ODDS_API_KEY`, `ODDS_REGION`, `ODDS_CACHE_SECONDS` | Optionele oddsvergelijkingsfeed.                                            |
+| Variabele                                           | Gebruik                                                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `ODDS_PREWARM_ENABLED`                              | Functions, `false` schakelt alleen het voorbereiden van Unibet-prijzen uit.                       |
+| `PREVIEW_PREWARM_ENABLED`                           | Functions, `false` schakelt alleen de voorbereiding van Odds-historiek en Spotlight-modellen uit. |
+| `PROGRAM_PREWARM_ENABLED`                           | Functions; `false` schakelt geplande dagvoorbereiding uit.                                        |
+| `SERVER_TIMING_ENABLED`                             | Functions; `false` schakelt `Server-Timing` uit.                                                  |
+| `VITE_MODEL_V2_PREVIEW`                             | Alleen `true` bij de build toont de fictieve vergelijking.                                        |
+| `VITE_DEMO_MODE`                                    | Build/frontend; `false` voor echte data.                                                          |
+| `DEMO_MODE`                                         | Functions; `false` voor echte data.                                                               |
+| `FOOTBALL_PROVIDER`                                 | Standaard `free-football`; optioneel `api-football`.                                              |
+| `FOOTBALL_SEASON`                                   | Seizoenstartjaar; momenteel 2026 betekent 2026/27.                                                |
+| `SUPABASE_URL`                                      | Supabase-project-URL.                                                                             |
+| `SUPABASE_SERVICE_ROLE_KEY`                         | Alleen serveromgeving, nooit in browser of repository.                                            |
+| `SYNC_SECRET`                                       | Serversecret voor beschermde synchronisatie/updates.                                              |
+| `FOOTBALL_DATA_ORG_KEY`                             | Optionele terugvalbron; uitsluitend Production Functions.                                         |
+| `API_FOOTBALL_KEY`                                  | Alleen nodig bij de optionele betaalde legacy-provider.                                           |
+| `ODDS_API_KEY`, `ODDS_REGION`, `ODDS_CACHE_SECONDS` | Optionele oddsvergelijkingsfeed.                                                                  |
 
 Geen echte sleutels in dit document, screenshots, logs, commits of browserconsole.
 Gebruik nooit `VITE_` voor een secret. RLS en API-validatie niet uitschakelen om een

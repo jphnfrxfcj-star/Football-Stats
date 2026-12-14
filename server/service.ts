@@ -262,29 +262,72 @@ export class FootballService {
         .filter((q) => ['home', 'draw', 'away'].includes(q.market)),
     };
   }
+
+  private marketKey(date: string, days: number) {
+    return `${this.scope()}:markets-data:v5:${date}:${days}`;
+  }
+  private spotlightKey(date: string) {
+    return `${this.scope()}:spotlight-models:v2:${date}`;
+  }
+
+  /** Prepare only the stable inputs. Prices and kickoff eligibility stay request-time decisions. */
+  async preparePreviews(date: string, upcoming: Fixture[]) {
+    if (!upcoming.length || !this.provider.previewData) return { skipped: true };
+    const market = this.marketKey(date, 1),
+      spotlight = this.spotlightKey(date);
+    const lock = 'program-prewarm:' + spotlight;
+    if (!(await this.repo.lock(lock))) return { skipped: true };
+    try {
+      await this.repo.extendLock(lock, 16 * 60);
+      // Refresh before the next five-minute tick, allowing for scheduling jitter.
+      if (await this.repo.cacheReadyThrough([market, spotlight], Date.now() + 330000))
+        return { skipped: true };
+      const rows = await this.provider.previewData(date);
+      // Saved fixtures can have a canonical id different from the source id.
+      const identity = (f: Fixture) =>
+        f.refs.find((r) => r.provider === this.provider.name)?.externalId ?? f.id;
+      const ids = new Set(
+        rows.filter((r) => isUpcoming(r.fixture)).map((r) => identity(r.fixture)),
+      );
+      // Never replace a complete day with a degraded fallback or a missing league.
+      if (
+        upcoming.some((f) => isUpcoming(f) && !ids.has(identity(f))) ||
+        !ids.size ||
+        rows.some((r) =>
+          [r.availability, r.fixture.availability].some(
+            (a) => a?.status === 'partial' || a?.status === 'stale',
+          ),
+        )
+      )
+        return { incomplete: true };
+      const models = spotlightModels(rows);
+      const history = packMarketHistory(rows);
+      await this.repo.cache(market, history, previewTTL);
+      await this.repo.cache(spotlight, models, previewTTL);
+      return { fixtures: ids.size };
+    } finally {
+      await this.maintenance('unlock', () => this.repo.unlock(lock));
+    }
+  }
   private async marketsData(date: string, days: number) {
-    const packed = await this.cached(
-      `${this.scope()}:markets-data:v5:${date}:${days}`,
-      900,
-      async () => {
-        if (days > 1) {
-          if (!this.provider.previewRange)
-            throw new ServiceError(
-              'RANGE_UNSUPPORTED',
-              'Deze databron ondersteunt nog geen meerdaagse combi.',
-            );
-          return packMarketHistory(await this.provider.previewRange(date, days));
-        }
-        if (this.provider.previewData)
-          return packMarketHistory(await this.provider.previewData(date));
-        const rows: MatchData[] = [];
-        for (const fixture of (await this.fixtures(date)).slice(0, 10)) {
-          const data = await this.data(fixture.id);
-          if (data) rows.push(data);
-        }
-        return packMarketHistory(rows);
-      },
-    );
+    const packed = await this.cached(this.marketKey(date, days), previewTTL, async () => {
+      if (days > 1) {
+        if (!this.provider.previewRange)
+          throw new ServiceError(
+            'RANGE_UNSUPPORTED',
+            'Deze databron ondersteunt nog geen meerdaagse combi.',
+          );
+        return packMarketHistory(await this.provider.previewRange(date, days));
+      }
+      if (this.provider.previewData)
+        return packMarketHistory(await this.provider.previewData(date));
+      const rows: MatchData[] = [];
+      for (const fixture of (await this.fixtures(date)).slice(0, 10)) {
+        const data = await this.data(fixture.id);
+        if (data) rows.push(data);
+      }
+      return packMarketHistory(rows);
+    });
     return unpackMarketHistory(packed);
   }
   async markets(date: string, window: number, days = 1, minimumRate = 100) {
@@ -336,35 +379,21 @@ export class FootballService {
     return buildOddsBoard(matches, odds);
   }
   async spotlight(date: string) {
-    const matches = await this.cached(
-      `${this.scope()}:spotlight-models:v2:${date}`,
-      900,
-      async () => {
-        if (this.provider.previewData)
-          return (await this.provider.previewData(date)).map((data) => {
-            const analysis = analyze(data);
-            return {
-              fixture: data.fixture,
-              availability: data.availability,
-              probabilities: probabilities(data, analysis),
-              homeSamples: analysis.home[2].available,
-              awaySamples: analysis.away[2].available,
-            };
+    const matches = await this.cached(this.spotlightKey(date), previewTTL, async () => {
+      if (this.provider.previewData) return spotlightModels(await this.provider.previewData(date));
+      const results = [];
+      for (const fixture of (await this.fixtures(date)).slice(0, 10)) {
+        const result = await this.analysis(fixture.id);
+        if (result)
+          results.push({
+            fixture: result.data.fixture,
+            probabilities: result.probabilities,
+            homeSamples: result.analysis.home[2].available,
+            awaySamples: result.analysis.away[2].available,
           });
-        const results = [];
-        for (const fixture of (await this.fixtures(date)).slice(0, 10)) {
-          const result = await this.analysis(fixture.id);
-          if (result)
-            results.push({
-              fixture: result.data.fixture,
-              probabilities: result.probabilities,
-              homeSamples: result.analysis.home[2].available,
-              awaySamples: result.analysis.away[2].available,
-            });
-        }
-        return results;
-      },
-    );
+      }
+      return results;
+    });
     const odds = await (
       matches.some((m) => isUpcoming(m.fixture))
         ? getOdds(
@@ -416,4 +445,18 @@ export class FootballService {
       return { fixture: updated, statisticsSynced: statistics !== null };
     });
   }
+}
+
+const previewTTL = 900;
+function spotlightModels(rows: MatchData[]) {
+  return rows.map((data) => {
+    const analysis = analyze(data);
+    return {
+      fixture: data.fixture,
+      availability: data.availability,
+      probabilities: probabilities(data, analysis),
+      homeSamples: analysis.home[2].available,
+      awaySamples: analysis.away[2].available,
+    };
+  });
 }

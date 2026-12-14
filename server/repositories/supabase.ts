@@ -79,6 +79,16 @@ export class Repository {
     }
     return missing;
   }
+  // Check expiry without transferring the full history to the scheduled worker.
+  async cacheReadyThrough(keys: string[], until: number) {
+    const { data, error } = await this.db
+      .from('provider_cache')
+      .select('cache_key')
+      .in('cache_key', keys)
+      .gt('expires_at', new Date(until).toISOString());
+    this.assert(error);
+    return keys.every((key) => data?.some((row) => row.cache_key === key));
+  }
   async cached<T>(key: string, table = 'provider_cache'): Promise<T | null> {
     const localKey = `${table}:${key}`;
     const local = this.memory.get<T>(localKey);
