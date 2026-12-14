@@ -775,5 +775,16 @@
   "Nog geen odds voor {0} wedstrijd.": "No odds yet for {0} match.",
   "Nog geen odds voor {0} wedstrijden.": "No odds yet for {0} matches.",
   "1 · X · 2 met voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.": "1 · X · 2 with Unibet preferred; the bookmaker is shown for every match.",
-  "Prijzen met een klokje zijn momentopnames uit een bronbestand; het tijdstip is onbekend. Controleer de prijs bij de bookmaker.": "Prices with a clock are snapshots from a source file; their time is unknown. Check the price with the bookmaker."
+  "Prijzen met een klokje zijn momentopnames uit een bronbestand; het tijdstip is onbekend. Controleer de prijs bij de bookmaker.": "Prices with a clock are snapshots from a source file; their time is unknown. Check the price with the bookmaker.",
+  "Momentopname van {0}": "Snapshot of {0}",
+  "{0} wedstrijden onderzocht": "{0} matches checked",
+  "Details": "Details",
+  "Over deze voorstellen": "About these proposals",
+  "Voorstellen en beoordelingen worden niet automatisch bijgewerkt. Gebruik ‘Combi zoeken / verversen’ voor een nieuwe controle.": "Proposals and assessments are not updated automatically. Use ‘Find / refresh combinations’ for a new check.",
+  "thuis": "home",
+  "uit": "away",
+  "Prijswijziging": "Price change",
+  "Gewogen model": "Weighted model",
+  "Goalsmodel": "Goals model",
+  "Break-even": "Break-even"
 }

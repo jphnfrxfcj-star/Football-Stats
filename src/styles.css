@@ -6425,3 +6425,182 @@ details[open] > summary::after {
     display: none;
   }
 }
+
+/* ── Combi results: one summary line, readable proposals ── */
+.combo-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.combo-summary-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.combo-summary .info-trigger {
+  padding: 0;
+}
+.combo-warning {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fbf3e3;
+  color: #6b4f19;
+  font-size: 13px;
+}
+.combo-finder-compact .combo-intro {
+  font-size: 13px;
+}
+.combo-calc {
+  margin: 2px 0 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.compact-combo-legs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.compact-combo-legs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line-soft);
+}
+.compact-combo-legs .leg-market {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.compact-combo-legs .leg-odd {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.compact-combo-legs .leg-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+.compact-combo-legs .leg-meta small {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.combo-evidence > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.combo-evidence .finder-leg {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line-soft);
+  margin: 0;
+}
+.finder-leg-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 14px;
+}
+.finder-leg-title b {
+  color: var(--color-ink);
+}
+.finder-leg-meta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.finder-leg-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.finder-leg-history > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-tint-row);
+}
+.finder-leg-history small {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.finder-leg-history b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.finder-leg-history > span > i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.finder-leg-history > span > i > i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+.combo-assessment {
+  display: grid;
+  gap: 6px;
+}
+.combo-assessment-verdict {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.combo-assessment-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.combo-assessment-figures > div {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line-soft);
+}
+.combo-assessment-figures dt {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+.combo-assessment-figures dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.combo-evidence .finder-leg > .finder-leg-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 8px;
+}
+.combo-evidence .finder-leg > .finder-leg-title {
+  display: flex;
+}
