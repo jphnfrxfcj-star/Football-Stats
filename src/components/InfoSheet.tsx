@@ -70,7 +70,16 @@ export default function InfoSheet({
                 <X size={20} />
               </button>
               <h2 id={titleId}>{title}</h2>
-              <div className="info-sheet-body">{children}</div>
+              <div
+                className="info-sheet-body"
+                onClick={(event) => {
+                  // Links that open another screen take the sheet with them.
+                  if ((event.target as Element).closest('.combo-match-link, [data-closes-sheet]'))
+                    setOpen(false);
+                }}
+              >
+                {children}
+              </div>
             </div>
           </div>,
           document.body,

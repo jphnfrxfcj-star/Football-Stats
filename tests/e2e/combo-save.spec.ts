@@ -122,27 +122,30 @@ test('saves proposals only on request and retains saved state across pages', asy
   ).toHaveCount(1);
   expect(await stored()).toEqual(original);
   // Reading proposals must survive clock ticks without new searches or collapsed details.
-  const evidence = finder.locator('.combo-card').last().locator('.combo-evidence');
-  await evidence.locator('summary').first().click();
+  const evidence = finder
+    .locator('.combo-card')
+    .last()
+    .getByRole('button', { name: 'Historie en onderbouwing' });
   await evidence.scrollIntoViewIfNeeded();
+  await evidence.click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.locator('.combo-evidence-list')).toBeVisible();
   const scrollBefore = await page.evaluate(() => scrollY);
   const workersBefore = workers;
   await page.clock.fastForward(60000);
-  await expect(evidence).toHaveAttribute('open', '');
+  await expect(sheet.locator('.combo-evidence-list')).toBeVisible();
   expect(workers).toBe(workersBefore);
   expect(await page.evaluate(() => scrollY)).toBe(scrollBefore);
   await expect(finder).toContainText('Momentopname van');
-  // Return from a match to the same expanded proposal, without fetching markets again.
-  const matchLink = evidence.getByRole('button').first();
-  await matchLink.scrollIntoViewIfNeeded();
-  const returnScroll = await page.evaluate(() => scrollY);
-  await matchLink.click();
+  // A match link inside the sheet closes it and returns to the same place.
+  await sheet.locator('.combo-match-link').first().click();
   await expect(page).toHaveURL(/\/match\//);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('Testanalyse niet beschikbaar');
   await page.goBack();
   await expect(page).toHaveURL(/\/combis$/);
-  await expect(evidence).toHaveAttribute('open', '');
-  expect(await page.evaluate(() => scrollY)).toBe(returnScroll);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => scrollY)).toBe(scrollBefore);
   expect(workers).toBe(workersBefore);
   // A failed fetch and a failed worker both preserve the published snapshot.
   const snapshot = finder.getByText(/^Momentopname van/);
@@ -161,14 +164,14 @@ test('saves proposals only on request and retains saved state across pages', asy
     .evaluate((button: HTMLButtonElement) => button.click());
   await expect(finder.getByRole('button', { name: 'Combi zoeken / verversen' })).toBeDisabled();
   await expect(finder.locator('.combo-card')).toHaveCount(3);
-  await expect(evidence).toHaveAttribute('open', '');
+  await expect(evidence).toBeVisible();
   await expect(snapshot).toHaveText(originalSnapshot!);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await expect.poll(async () => (await evidence.boundingBox())!.y).toBeCloseTo(evidenceTop, 0);
   await page.evaluate(() => (window as any).failRefresh(new Error('Tijdelijke bronuitval')));
   await expect(finder.getByRole('alert')).toContainText('Tijdelijke bronuitval');
   await expect.poll(async () => (await evidence.boundingBox())!.y).toBeCloseTo(evidenceTop, 0);
-  await expect(evidence).toHaveAttribute('open', '');
+  await expect(evidence).toBeVisible();
   await expect(snapshot).toHaveText(originalSnapshot!);
   await page.evaluate(async (path) => {
     const { api } = await import(path);
@@ -186,7 +189,7 @@ test('saves proposals only on request and retains saved state across pages', asy
     .evaluate((button: HTMLButtonElement) => button.click());
   await expect(finder.getByRole('alert')).toContainText('Combivoorstellen berekenen is mislukt');
   await expect(finder.locator('.combo-card')).toHaveCount(3);
-  await expect(evidence).toHaveAttribute('open', '');
+  await expect(evidence).toBeVisible();
   await expect(snapshot).toHaveText(originalSnapshot!);
   await finder.getByRole('button', { name: 'Combi zoeken / verversen' }).click();
   await expect.poll(() => workers).toBeGreaterThan(workersBefore);

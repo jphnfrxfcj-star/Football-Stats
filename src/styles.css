@@ -6498,12 +6498,12 @@ details[open] > summary::after {
   font-size: 12px;
   color: var(--color-text-muted);
 }
-.combo-evidence > ol {
+.combo-evidence-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.combo-evidence .finder-leg {
+.combo-evidence-list .finder-leg {
   display: grid;
   gap: 6px;
   padding: 12px 0;
@@ -6595,12 +6595,71 @@ details[open] > summary::after {
   font-weight: 700;
   color: var(--color-text);
 }
-.combo-evidence .finder-leg > .finder-leg-history {
+.combo-evidence-list .finder-leg > .finder-leg-history {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   justify-content: stretch;
   gap: 8px;
 }
-.combo-evidence .finder-leg > .finder-leg-title {
+.combo-evidence-list .finder-leg > .finder-leg-title {
   display: flex;
+}
+
+/* Started and finished matches: their own block below the matches still to play. */
+.started-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-top: 6px solid var(--color-canvas);
+  background: var(--color-tint);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.started-heading small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.fixture-row.is-playing .fixture-short {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+}
+.fixture-row.status-live .fixture-short::before,
+.fixture-row.is-playing .fixture-short::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fixture-row.is-awaiting .fixture-short {
+  color: var(--color-text-muted);
+}
+@media (min-width: 721px) {
+  .started-heading {
+    padding: 14px 20px 10px;
+  }
+}
+
+/* Per-leg history and reasoning inside the ⓘ sheet of a combination. */
+.info-sheet {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.info-sheet .combo-evidence-list .finder-leg:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.info-sheet .combo-evidence-list .finder-leg + .finder-leg {
+  padding-top: 16px;
+  margin-top: 4px;
+}
+.combo-card .combo-evidence-trigger {
+  justify-self: start;
+  margin-top: 2px;
 }

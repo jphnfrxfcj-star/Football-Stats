@@ -4,6 +4,18 @@ import type { Fixture } from '../domain/models';
 import { t } from '../i18n';
 import { Badge, time } from './ui';
 
+/** Live, finished, or past its known kickoff without a result yet. */
+export function hasStarted(f: Fixture, now = Date.now()) {
+  return (
+    f.status === 'live' ||
+    f.status === 'finished' ||
+    (f.status === 'scheduled' && f.kickoffKnown !== false && Date.parse(f.kickoff) <= now)
+  );
+}
+
+// A match without a live feed counts as in progress for about two hours after kickoff.
+const PLAYING_MS = 120 * 60000;
+
 export default function FixtureRow({
   fixture: f,
   navigate,
@@ -26,8 +38,13 @@ export default function FixtureRow({
           ? ' loser'
           : ''
       : '';
-  const short =
-    f.status === 'finished'
+  const pending = f.status === 'scheduled' && hasStarted(f, now);
+  const playing = f.status === 'live' || (pending && now - Date.parse(f.kickoff) < PLAYING_MS);
+  const short = pending
+    ? playing
+      ? 'Bezig'
+      : 'Uitslag volgt'
+    : f.status === 'finished'
       ? 'Einde'
       : f.status === 'live'
         ? 'Live'
@@ -38,7 +55,7 @@ export default function FixtureRow({
             : null;
   return (
     <button
-      className={`fixture-row${children ? ' has-odds' : ''}${scored ? ' has-score' : ''} status-${f.status}${className ? ` ${className}` : ''}`}
+      className={`fixture-row${children ? ' has-odds' : ''}${scored ? ' has-score' : ''} status-${f.status}${playing ? ' is-playing' : ''}${pending && !playing ? ' is-awaiting' : ''}${className ? ` ${className}` : ''}`}
       onClick={() => navigate(`/match/${f.id}`)}
     >
       <div className="fixture-time">
@@ -53,8 +70,10 @@ export default function FixtureRow({
                   ? 'Uitgesteld'
                   : f.status === 'cancelled'
                     ? 'Geannuleerd'
-                    : Date.parse(f.kickoff) < now
-                      ? 'Uitslag volgt'
+                    : pending
+                      ? playing
+                        ? 'Bezig'
+                        : 'Uitslag volgt'
                       : 'Gepland',
           )}
         </span>
