@@ -6663,3 +6663,10 @@ details[open] > summary::after {
   justify-self: start;
   margin-top: 2px;
 }
+
+/* Scrolling inside a sheet never carries over to the page behind it. */
+.info-sheet,
+.team-filter-panel,
+.team-filter-options {
+  overscroll-behavior: contain;
+}

@@ -126,7 +126,13 @@ test('team chooser supports keyboard, dismissal and narrow layouts', async ({ pa
     // Pulling the sheet down closes it as well.
     await trigger.click();
     await expect(panel).toBeVisible();
+    const behind = await page.evaluate(() => scrollY);
+    await page.mouse.move(20, 20);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => scrollY)).toBe(behind);
     await swipeDown(panel.locator('.team-filter-heading'), 200);
     await expect(panel).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
   }
 });
