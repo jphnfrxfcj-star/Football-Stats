@@ -77,6 +77,7 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 - **Grote donkere vlakken** gebruiken altijd `--gradient-ink`, nooit een vlakke donkere kleur. Mobiel blijft licht; alleen de tabbalk is donker.
 - **Wedstrijdrij**: status · ploegen onder elkaar met score per ploeg · (desktop) feiten of odds · chevron. Per competitie gegroepeerd onder een kleine tussenkop.
 - **Uitklappen**: chevron rechts die draait, nooit het browserdriehoekje. Uitleg via een ⓘ-knop die een onderblad (telefoon) of venster (desktop) opent.
+- **Onderbladen** sluiten met ✕, Escape, een tik op de achtergrond of door ze naar beneden te vegen; een gescrolde inhoud scrolt eerst terug naar boven.
 - **Hover** alleen binnen `@media (hover: hover)`; touchschermen krijgen geen hover-staat.
 - **Formulieren**: labels boven de velden, velden even hoog (44 px), in een witte kaart; op telefoons 16 px tekst in velden tegen inzoomen op iOS.
 - Geen zijwaarts schuiven op telefoons; tabellen worden gespiegelde lijsten (thuis | label | uit) in plaats van brede tabellen.

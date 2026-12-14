@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { swipeDown } from './helpers/swipe';
 import { demoFixtures } from '../../src/demo/data';
 
 test('chooses actual teams by league and date without text input or extra data requests', async ({
@@ -121,4 +122,11 @@ test('team chooser supports keyboard, dismissal and narrow layouts', async ({ pa
     await page.locator('.team-filter-backdrop').click({ position: { x: 20, y: 20 } });
   else await page.getByLabel('Filter op competitie').click();
   await expect(panel).toHaveCount(0);
+  if (info.project.name === 'mobile') {
+    // Pulling the sheet down closes it as well.
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await swipeDown(panel.locator('.team-filter-heading'), 200);
+    await expect(panel).toHaveCount(0);
+  }
 });
