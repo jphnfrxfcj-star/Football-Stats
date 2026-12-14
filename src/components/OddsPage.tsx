@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, ListFilter } from 'lucide-react';
+import { ChevronRight, Clock3, ListFilter } from 'lucide-react';
 import { api, isDemo } from '../api';
 import type { OddsBoardMarket, OddsBoardReport } from '../analysis/odds-board';
 import { pricedMarkets, type PricedMarket } from '../analysis/bet-evidence';
@@ -367,6 +367,17 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                     <span>{t('Odd')}</span>
                     <span>{t('Voordeel')}</span>
                   </div>
+                  {rows.some((row) => row.quote && !row.recent) && (
+                    // One explanation for the clock marks, instead of a label in every price box.
+                    <p className="petrol-snapshot-note">
+                      <Clock3 size={14} aria-hidden="true" />
+                      <span>
+                        {t(
+                          'Prijzen met een klokje zijn momentopnames uit een bronbestand; het tijdstip is onbekend. Controleer de prijs bij de bookmaker.',
+                        )}
+                      </span>
+                    </p>
+                  )}
                   <ul className="petrol-odds-rows">
                     {rows.map((row, index) => {
                       const newLeague =
@@ -426,7 +437,13 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                             <span className={`petrol-odd${row.quote ? '' : ' missing'}`}>
                               {row.quote ? decimal(row.quote.decimal) : '—'}
                               {row.quote && !row.recent && (
-                                <small className="petrol-snapshot">{t('momentopname')}</small>
+                                <small
+                                  className="petrol-snapshot"
+                                  title={t('Momentopname · tijdstip onbekend')}
+                                >
+                                  <Clock3 size={11} aria-hidden="true" />
+                                  <span className="sr-only">{t('momentopname')}</span>
+                                </small>
                               )}
                             </span>
                             <span className={positive ? 'petrol-edge positive' : 'petrol-edge'}>
