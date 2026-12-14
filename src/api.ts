@@ -23,7 +23,12 @@ export const api = {
   modelV2Report: (signal?: AbortSignal): Promise<ShadowReport> => get('model-v2/report', signal),
   modelV2Estimates: (date: string, signal?: AbortSignal): Promise<ModelV2Estimates> =>
     get(`model-v2/estimates?date=${encodeURIComponent(date)}`, signal),
-  oddsBoard: (date: string, days: number, signal?: AbortSignal): Promise<OddsBoardReport> =>
+  oddsBoard: (
+    date: string,
+    days: number,
+    signal?: AbortSignal,
+    refresh = false,
+  ): Promise<OddsBoardReport> =>
     isDemo
       ? Promise.resolve(
           buildOddsBoard(
@@ -40,7 +45,7 @@ export const api = {
             Date.parse(`${date}T00:00:00Z`),
           ),
         )
-      : get(`odds-board?date=${date}&days=${days}`, signal),
+      : cachedRead(`odds-board?date=${date}&days=${days}`, signal, refresh, 15000),
   results: (
     ids: string[],
     signal?: AbortSignal,

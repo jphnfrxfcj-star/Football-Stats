@@ -25,10 +25,11 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   const [estimates, setEstimates] = useState<ModelV2Estimates | null>(null);
   useEffect(() => {
     // Model probabilities and prices per upcoming match; the list works without them.
-    const c = new AbortController();
     setBoard(null);
+    if (date < today()) return;
+    const c = new AbortController();
     api
-      .oddsBoard(date, 1, c.signal)
+      .oddsBoard(date, 1, c.signal, retry > 0)
       .then((report) => !c.signal.aborted && setBoard(report))
       .catch(() => undefined);
     return () => c.abort();
@@ -36,7 +37,8 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   useEffect(() => {
     let active = true;
     setEstimates(null);
-    if (model === 'v2') modelV2Estimates(date).then((value) => active && setEstimates(value));
+    if (model === 'v2' && date >= today())
+      modelV2Estimates(date).then((value) => active && setEstimates(value));
     return () => {
       active = false;
     };
@@ -73,6 +75,7 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   const changeDate = (next: string) => {
     if (!next || next === date) return;
     setDate(next);
+    setRetry(0);
     setFixtures([]);
     setLoading(true);
     setLeague('');

@@ -40,17 +40,28 @@ export function useModelChoice(): ModelChoice {
 /** Markets for which Model 2.0 has its own estimate. */
 export const MODEL_V2_MARKETS = ['btts', 'over25'] as const;
 
-const cache = new Map<string, Promise<ModelV2Estimates | null>>();
-/** Model 2.0 estimates for one day; null when unavailable. Failures are never fatal. */
+const maxAge = 30 * 60_000;
+const cache = new Map<string, { value: ModelV2Estimates; expires: number }>();
+const pending = new Map<string, Promise<ModelV2Estimates | null>>();
+/** Share in-flight requests. Reading an older server snapshot never extends its lifetime. */
 export function modelV2Estimates(date: string): Promise<ModelV2Estimates | null> {
   if (isDemo) return Promise.resolve(null);
-  let hit = cache.get(date);
-  if (!hit) {
-    hit = api.modelV2Estimates(date).catch(() => {
-      cache.delete(date);
-      return null;
-    });
-    cache.set(date, hit);
-  }
-  return hit;
+  const now = Date.now();
+  for (const [day, entry] of cache) if (entry.expires <= now) cache.delete(day);
+  const hit = cache.get(date);
+  if (hit) return Promise.resolve(hit.value);
+  const active = pending.get(date);
+  if (active) return active;
+  const request = api
+    .modelV2Estimates(date)
+    .then((value) => {
+      const expires = Math.min(Date.parse(value.generatedAt), Date.now()) + maxAge;
+      if (!(expires > Date.now())) return null;
+      cache.set(date, { value, expires });
+      return value;
+    })
+    .catch(() => null)
+    .finally(() => pending.delete(date));
+  pending.set(date, request);
+  return request;
 }
