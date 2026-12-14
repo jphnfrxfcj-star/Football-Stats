@@ -1,4 +1,5 @@
 import { useSwipeDismiss } from '../lib/use-swipe-dismiss';
+import { useScrollLock } from '../lib/use-scroll-lock';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, ShieldCheck, X } from 'lucide-react';
 import type { Fixture, League, Team } from '../domain/models';
@@ -51,6 +52,8 @@ export default function TeamFilter({
     trigger.current?.focus();
   };
   const swipe = useSwipeDismiss<HTMLDivElement>(close, open && available);
+  // On phones and tablets the picker is a sheet; the page behind it stays put.
+  useScrollLock(open && available, swipe, '(max-width: 1050px)');
 
   const choose = (team: string) => {
     onChange(team);

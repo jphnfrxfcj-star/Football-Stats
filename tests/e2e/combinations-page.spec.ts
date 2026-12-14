@@ -72,6 +72,12 @@ test('separate combinations page loads only on request and shows compact expanda
   await expect(sheet.locator('.finder-leg-history').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `/tmp/combo-evidence-${test.info().project.name}.png` });
+  // The page behind the open sheet does not scroll.
+  const behind = await page.evaluate(() => scrollY);
+  await page.mouse.move(20, 20);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(behind);
   if (test.info().project.name === 'mobile') {
     // A short pull snaps back; a long pull closes the sheet.
     await swipeDown(sheet.locator('h2'), 25);
