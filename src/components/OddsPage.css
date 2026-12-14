@@ -163,8 +163,10 @@
   padding: 14px 18px;
   color: var(--color-text);
 }
-.petrol-odds-row:hover {
-  background: #faf8f3;
+@media (hover: hover) {
+  .petrol-odds-row:hover {
+    background: #faf8f3;
+  }
 }
 .petrol-odds-row.positive {
   border-left-color: var(--color-primary);
@@ -384,8 +386,10 @@
   font-size: 14px;
   font-weight: 700;
 }
-.petrol-primary:hover {
-  background: var(--color-primary);
+@media (hover: hover) {
+  .petrol-primary:hover {
+    background: var(--color-primary);
+  }
 }
 .petrol-footnote {
   margin: 0;

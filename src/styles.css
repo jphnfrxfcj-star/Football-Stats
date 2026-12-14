@@ -166,8 +166,10 @@ p {
   color: #136960;
   font-weight: 650;
 }
-.nav-item:hover {
-  background: #ebe5d9;
+@media (hover: hover) {
+  .nav-item:hover {
+    background: #ebe5d9;
+  }
 }
 .nav-count {
   font-size: 12px;
@@ -301,9 +303,11 @@ p {
   color: #6b726d;
   border-radius: 5px;
 }
-.icon-button:hover {
-  background: #ebe5d9;
-  color: #2b635c;
+@media (hover: hover) {
+  .icon-button:hover {
+    background: #ebe5d9;
+    color: #2b635c;
+  }
 }
 .avatar {
   width: 30px;
@@ -500,8 +504,10 @@ main {
   font-weight: 650;
   padding: 12px 15px;
 }
-.primary-button:hover {
-  background: #ebf5f4;
+@media (hover: hover) {
+  .primary-button:hover {
+    background: #ebf5f4;
+  }
 }
 .pitch-art {
   position: absolute;
@@ -746,8 +752,10 @@ main {
 .fixture-row:last-child {
   border-bottom: 0;
 }
-.fixture-row:hover {
-  background: #eef4f1;
+@media (hover: hover) {
+  .fixture-row:hover {
+    background: #eef4f1;
+  }
 }
 .fixture-time {
   display: flex;
@@ -925,8 +933,10 @@ footer > span:last-child {
   font-size: 12px;
   color: #5d655f;
 }
-.text-button:hover {
-  color: #21655c;
+@media (hover: hover) {
+  .text-button:hover {
+    color: #21655c;
+  }
 }
 .match-topline {
   display: flex;
@@ -1027,10 +1037,15 @@ footer > span:last-child {
   color: #6b726d;
   border-bottom: 2px solid transparent;
 }
-.match-tabs a:hover,
 .match-tabs a.selected {
   color: #136960;
   border-bottom-color: #136960;
+}
+@media (hover: hover) {
+  .match-tabs a:hover {
+    color: #136960;
+    border-bottom-color: #136960;
+  }
 }
 section {
   scroll-margin-top: 25px;
@@ -1048,9 +1063,11 @@ section {
   padding: 17px;
   transition: transform 0.15s;
 }
-.probability-card:hover {
-  transform: translateY(-2px);
-  border-color: #a2c7c2;
+@media (hover: hover) {
+  .probability-card:hover {
+    transform: translateY(-2px);
+    border-color: #a2c7c2;
+  }
 }
 .probability-card.chosen {
   outline: 2px solid #44726c;
@@ -3313,8 +3330,10 @@ td {
 .combo-match-link svg {
   flex-shrink: 0;
 }
-.combo-match-link:hover .combo-match-link-name {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .combo-match-link:hover .combo-match-link-name {
+    text-decoration-color: currentColor;
+  }
 }
 .combo-match-link:focus-visible {
   outline: 2px solid #21655c;
@@ -3769,8 +3788,10 @@ td {
   color: #5d655f;
   cursor: pointer;
 }
-.combo-favorite:hover {
-  background: #e3eee9;
+@media (hover: hover) {
+  .combo-favorite:hover {
+    background: #e3eee9;
+  }
 }
 .combo-favorite[aria-pressed='true'] {
   color: #1c6e63;
@@ -3959,8 +3980,10 @@ td {
 .team-filter-option > svg {
   flex-shrink: 0;
 }
-.team-filter-option:hover {
-  background: #f5f2eb;
+@media (hover: hover) {
+  .team-filter-option:hover {
+    background: #f5f2eb;
+  }
 }
 .team-filter-option[aria-pressed='true'] {
   background: #e3eee9;
@@ -4535,8 +4558,10 @@ body {
   color: var(--color-ink);
   font-weight: 700;
 }
-.nav-item:hover:not(.active) {
-  background: var(--color-canvas);
+@media (hover: hover) {
+  .nav-item:hover:not(.active) {
+    background: var(--color-canvas);
+  }
 }
 .nav-count {
   background: #fff;
@@ -4631,8 +4656,10 @@ body {
     background: var(--color-sand);
     color: var(--color-ink);
   }
-  .sidebar .nav-item:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.08);
+  @media (hover: hover) {
+    .sidebar .nav-item:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
   .topbar {
     height: auto;

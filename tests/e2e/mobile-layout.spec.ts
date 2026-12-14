@@ -11,6 +11,13 @@ for (const width of [360, 390])
     await expect(nav).toHaveCSS('position', 'fixed');
     await expect(page.locator('.feature-banner')).not.toBeVisible();
     await expect(page.locator('.spotlight-card').first()).toBeVisible();
+    // Touch screens get no hover styling: a tapped row keeps its own background.
+    const firstRow = page.locator('.fixture-row').first();
+    const restingBackground = await firstRow.evaluate(
+      (row) => getComputedStyle(row).backgroundColor,
+    );
+    await firstRow.hover();
+    await expect(firstRow).toHaveCSS('background-color', restingBackground);
     // Rows without prices hide their empty odds strip; check the layout on a priced row.
     await expect(page.locator('.fixture-odds.no-odds').first()).toBeHidden();
     const programRow = page.locator('.fixture-row').first();
