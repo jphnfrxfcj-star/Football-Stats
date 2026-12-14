@@ -82,6 +82,9 @@ export default function TeamFilter({
         <ChevronDown size={16} />
       </button>
       {open && available && (
+        <div className="team-filter-backdrop" aria-hidden="true" onClick={close} />
+      )}
+      {open && available && (
         <div
           className="team-filter-panel"
           id={`${id}-panel`}

@@ -107,6 +107,7 @@ export default function App() {
       <aside className="sidebar">
         <a
           className="brand"
+          aria-label={t('matchday')}
           href="/"
           onClick={(e) => {
             e.preventDefault();
@@ -116,8 +117,10 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">
             {'M'}
           </span>
-          {t('matchday')}
-          <span className="brand-dot">{'.'}</span>
+          <span className="brand-name">
+            {t('matchday')}
+            <span className="brand-dot">{'.'}</span>
+          </span>
         </a>
         <div className="workspace-label">{t('FOOTBALL INTELLIGENCE')}</div>
         <nav>

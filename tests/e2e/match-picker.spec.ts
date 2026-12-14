@@ -64,16 +64,18 @@ test('analysis team picker opens on desktop and narrow phones and clears the sel
   await team.click();
   for (const width of info.project.name === 'mobile' ? [360, 390] : [1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await panel.scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     expect((await team.boundingBox())!.height).toBeLessThan(65);
     if (info.project.name === 'mobile') {
-      const panelBox = (await panel.boundingBox())!;
-      expect((await page.locator('.match-picker-row').boundingBox())!.y).toBeGreaterThanOrEqual(
-        panelBox.y + panelBox.height,
-      );
+      // The picker is a full-width sheet resting on the bottom edge.
+      await expect
+        .poll(async () => {
+          const box = (await panel.boundingBox())!;
+          return [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)];
+        })
+        .toEqual([0, width, 800]);
     }
     await page.screenshot({ path: `/tmp/analysis-team-picker-${width}.png` });
   }
