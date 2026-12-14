@@ -9,7 +9,7 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 
 Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. Het [V1-meetplan](docs/model-v2/decision.md) beschrijft de toekomstige formele meting (vanaf 1 juli 2027).
 
-Sinds 13 december 2026 draait Model 2.0 **parallel** mee (technische proef, taak 3–7): `netlify/functions/model-v2-shadow.ts` start elke 15 minuten `server/model-v2/run.ts`. Die houdt een wedstrijdregister bij (`mv2_fixtures` met revisies), registreert per duel en markt (`btts`, `over25`) één keer 24 uur ±15 minuten voor de toen bekende aftrap het competitiegemiddelde, het huidige model (minimum van gewogen en Poisson) en M1, bewaart de Unibet-prijzen met waarnemingstijdstip en voegt uitslagen als versies toe. Registraties zijn onveranderlijk; een gemist venster wordt nooit achteraf ingevuld. De berekening (`server/model-v2/features.ts`) weigert een ander model dan hash `88413f34…98a3` en reproduceert de onderzoekspijplijn exact (`tests/model-v2/shadow-parity.test.ts`). `/model-v2` toont de prestaties en dekking; `/api/model-v2/export?market=` levert de controle-export voor `validation-report.mjs`. Model 2.0 verandert geen live kansen, odds of combi’s. Deze versie werkt met migratie 002 en schakelt automatisch over na [migratie 003](docs/model-v2/result-versions.md). Alleen 003 ondersteunt correcties naar een eerder opgeslagen stand. Gebruik `MODEL_V2_SHADOW=false` om de registratie te stoppen. De achtergrondtaak controleert uitslagcorrecties tot 31 dagen terug. De onderstaande werking beschrijft de huidige app.
+Sinds 13 december 2026 draait Model 2.0 **parallel** mee (technische proef, taak 3–7): `netlify/functions/model-v2-shadow.ts` start elke 15 minuten `server/model-v2/run.ts`. Die houdt een wedstrijdregister bij (`mv2_fixtures` met revisies), registreert per duel en markt (`btts`, `over25`) één keer 24 uur ±15 minuten voor de toen bekende aftrap het competitiegemiddelde, het huidige model (minimum van gewogen en Poisson) en M1, bewaart de Unibet-prijzen met waarnemingstijdstip en voegt uitslagen als versies toe. Registraties zijn onveranderlijk; een gemist venster wordt nooit achteraf ingevuld. De berekening (`server/model-v2/features.ts`) weigert een ander model dan hash `88413f34…98a3` en reproduceert de onderzoekspijplijn exact (`tests/model-v2/shadow-parity.test.ts`). `/model-v2` toont de prestaties en dekking; `/api/model-v2/export?market=` levert de controle-export voor `validation-report.mjs`. Model 2.0 verandert geen live kansen, odds of combi’s. Bovenaan kies je ‘Huidig’ of ‘Model 2.0 (proef)’ (`src/lib/model-choice.ts`, bewaard in `matchday:model`, uit in de demo). Dat is alleen een weergavekeuze: voor `btts` en `over25` tonen odds-overzicht, matchanalyse en wedstrijdkiezer dan de 2.0-schatting via `/api/model-v2/estimates?date=` (30 min. cache); zonder schatting valt een rij terug op het huidige model. Combizoeker, spotlight en prijsregels blijven op het huidige model. Deze versie werkt met migratie 002 en schakelt automatisch over na [migratie 003](docs/model-v2/result-versions.md). Alleen 003 ondersteunt correcties naar een eerder opgeslagen stand. Gebruik `MODEL_V2_SHADOW=false` om de registratie te stoppen. De achtergrondtaak controleert uitslagcorrecties tot 31 dagen terug. De onderstaande werking beschrijft de huidige app.
 
 De [controle-export](docs/model-v2/12-validation.md) gebruikt standaard de technische proef (`phase=trial`). De proef kan alleen `hold` opleveren. Vanaf 1 juli 2027 toont het dashboard alleen de operationele dekking en bronkwaliteit van de formele reeks. De server blokkeert de formele export tot 8 juli 2034 om 00.00 UTC. Beoordeel daarna de gegevens onafhankelijk. De Bundesliga telt apart mee in het dekkingsoverzicht en blijft buiten de vergelijking.
 
@@ -48,45 +48,40 @@ met voorkeur voor Unibet België en geen dure verplichte voetbal-API-licentie.
 | `/match/:id` | Matchanalyse, odds versus statistiek, concept-betbuilder, modelkansen, vorm, goalmarkten, wedstrijd- en spelerstatistieken, H2H en recap. |
 | `/combis`    | Apart geladen pagina met maximaal negen compacte combivoorstellen, instelbare doelodds, historische drempel en variatie.                  |
 | `/odds`      | Apart geladen marktenoverzicht per geschatte modelkans, met beschikbare bookmakerprijzen en een link naar de analyse.                     |
+| `/model-v2`  | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                            |
 
 ‘Ons model’ opent een uitlegvenster. ‘Matchanalyse’ mag niet hetzelfde modelvenster
 openen; op een matchpagina brengt die navigatie je naar boven in de huidige analyse.
 
-Mobiel (tot 720 px): vaste ondernavigatie met labels en safe-area-ruimte, compacte
-header met taalkeuze, geen grote promotionele hero/overzichtskaarten, horizontaal
-scrollbare spotlightkaarten, aanraakbare filters, uitklapbare combi-uitleg.
-Programmaregels tonen op smalle telefoons beide ploeglogo’s naast elkaar rond de
-score, met de drie 1/X/2-odds op één regel eronder. Lange ploegnamen krijgen
-op mobiel één regel met ellips; de volledige naam blijft toegankelijk en staat
-op de matchpagina.
-Het dashboard en `/analyse` delen `FixtureFilters`: dezelfde datumkiezer met
-pijltjes voor vorige/volgende dag, competitie- en ploegkeuze. Op mobiel staan
-ze onder elkaar. Keuzelijsten
-worden gevuld met wedstrijden op de gekozen datum; de ploegkeuze volgt de competitie.
-Een andere competitie wist de ploegkeuze; een andere datum wist beide filters.
-Het dashboard en `/analyse` delen dezelfde visuele ploegkiezer: clubs
-met logo, per competitie gegroepeerd, uitsluitend uit de gekozen speeldag en
-competitie. ‘Alle ploegen’ wist de ploegkeuze. Datum- en competitiewijzigingen
-wissen afhankelijke filters ook hier. Op mobiel klapt de kiezer in de pagina open;
-op desktop onder de knop. Escape, buiten klikken en toetsenbordnavigatie werken.
-Dit filter gebruikt al geladen fixtures en doet geen extra API-aanvraag.
-De wedstrijdlijst op `/analyse` deelt `FixtureRow` en de rijopmaak met het dashboard:
-aftraptijd/status, thuisploeg, score/vs, uitploeg, beide logo’s en analyselink.
-De analysekiezer vraagt hiervoor geen extra programmaodds op.
-Het odds-overzicht zet per markt het uur links, gevolgd door thuisploeg – vs –
-uitploeg met logo's; markt, modelkans en bookmakerprijs volgen daarna. Op mobiel
-volgt de volledig aanklikbare rij de Analyse-indeling: tijd met scheidingslijn links,
-logo's boven de ploegnamen en een vaste VS-kolom ertussen. Het kleine percentage staat rechts naast het marktlabel; de odd staat eronder naast de wedstrijd. De markt staat mobiel als een subtiel label op een eigen bovenregel; historische treffers staan alleen in de analyse. Een momentopname krijgt mobiel een eigen bronmelding over de volle rijbreedte.
-Mobiele ploegnamen tonen maximaal tien tekens (zoals Strasbourg), gevolgd door drie puntjes bij langere namen. Desktop behoudt
-de uitgebreide grid en VS-badge. De mobiele odds-datumkiezer staat compact naast
-‘Vanaf’, zoals bij Combi’s; filterwaarden delen dezelfde tekstkleur.
-Het dashboard en `/analyse` delen ook `EmptyFixtures`: dezelfde lege melding,
-hetzelfde kalendericoon en dezelfde acties. Deze toestand toont één knop ‘Volgende dag’ met ernaast alleen een
-relevante tekstactie: ‘Filters wissen’ behoudt de gekozen datum; zonder actieve
-filters verschijnt ‘Terug naar vandaag’ uitsluitend bij een andere datum.
-Op de oddsvergelijking zijn impliciete kans en modelverschil mobiel optioneel via
-‘Toon impliciete kans en modelverschil’. Odds, model en historie blijven direct
-beschikbaar. Desktop behoudt de uitgebreidere weergave.
+Vormgeving volgt [DESIGN.md](DESIGN.md) (Petrol B1.2, Manrope, zand en zacht petrol).
+Telefoon en tablet (tot 1050 px): compacte kopregel met logo, modelkeuze en taal,
+zwevende tabbalk onderaan (op tablet smal en gecentreerd). Desktop (vanaf 1051 px)
+houdt de zijbalk. Op alle breedtes start het dashboard bij het programma; de
+slogan, overzichtstegels en de banner zijn weg (de h1 blijft voor schermlezers).
+Het dashboard en `/analyse` delen `FixtureFilters`: een dagstrip (gisteren t/m
+overmorgen) met kalenderknop (het echte datumveld) en twee chips voor competitie en
+ploeg. Een andere competitie wist de ploegkeuze; een andere datum wist beide filters.
+De ploegkiezer toont clubs met logo per competitie, alleen uit de gekozen speeldag,
+zonder extra API-aanvraag.
+`FixtureRow`: status links (aftraptijd, ‘Einde’, ‘Live’), thuis- en uitploeg onder
+elkaar met de score per ploeg (winnaar vet), pijltje rechts. Vóór de aftrap staan de
+1/X/2-odds eronder (telefoon) of rechts (desktop); rijen zonder prijzen tonen geen
+lege odds-regel. Desktop toont bij afgelopen wedstrijden ruststand, Over 2.5 en BTTS.
+Bij ‘Alle competities’ zijn rijen gegroepeerd per competitie; binnen een groep blijft
+de bronvolgorde. Op telefoon en tablet vervangt een kaart naar `/combis` de
+combizoeker op het dashboard.
+`/analyse` laadt daarnaast `api.oddsBoard(date, 1)` en toont per komende wedstrijd
+modelkans en odd voor 1, X, 2, Over 2.5 en BTTS (favoriet gemarkeerd). Zonder dat
+antwoord werkt de lijst gewoon verder.
+Matchanalyse: vaste tabbalk (telefoon), ‘Wat is uitgekomen?’ als ✓/✗-lijst, odds als
+compacte lijst per markt (details en ‘Toevoegen aan builder’ via uitklappen; desktop
+toont ook impliciete kans en verschil), goals en wedstrijdstatistieken gespiegeld
+(thuis | markt | uit). ‘Kansen in één oogopslag’, ‘Wat valt op?’ en ‘De vorm onder de
+loep’ zijn bewust ongewijzigd.
+Uitklapblokken hebben een chevron rechts; uitleg opent via een ⓘ-knop in een onderblad
+(`InfoSheet`). Hover-stijlen gelden alleen op apparaten met een muis
+(`@media (hover: hover)`). Op telefoons kan de pagina niet zijwaarts schuiven
+(`overflow-x: clip`); iOS-datumvelden krijgen `appearance: none` en blijven in hun vak.
 
 ## Stack en belangrijke bestanden
 

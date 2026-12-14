@@ -22,6 +22,8 @@ import {
   Database,
 } from 'lucide-react';
 import { api, type AnalysisResponse } from '../api';
+import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
+import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 import { before, type Metric } from '../domain/models';
 import { marketLabels, metricAverage, type Market } from '../analysis/engine';
 import type { Probability } from '../analysis/probability';
@@ -59,6 +61,7 @@ export default function MatchPage({
     [retry, setRetry] = useState(0),
     [windowIndex, setWindowIndex] = useState(1),
     [h2hIndex, setH2hIndex] = useState(0),
+    [goalsSplit, setGoalsSplit] = useState(false),
     [detail, setDetail] = useState<Probability | null>(null),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -83,6 +86,20 @@ export default function MatchPage({
       });
     return () => controller.abort();
   }, [id, retry]);
+  const model = useModelChoice();
+  const [v2, setV2] = useState<ModelV2Estimates['fixtures'][string] | null>(null);
+  const fixture = response?.data.fixture;
+  useEffect(() => {
+    let active = true;
+    setV2(null);
+    if (model === 'v2' && fixture && fixture.status === 'scheduled')
+      modelV2Estimates(fixture.sourceDate ?? fixture.kickoff.slice(0, 10)).then(
+        (value) => active && setV2(value?.fixtures[fixture.id] ?? null),
+      );
+    return () => {
+      active = false;
+    };
+  }, [model, fixture]);
   if (loading && !response) return <Loading />;
   if (!response)
     return (
@@ -190,10 +207,35 @@ export default function MatchPage({
         <a href="#probabilities" className="selected">
           {t('Overzicht')}
         </a>
-        <a href="#form">{t('Recente vorm')}</a>
-        <a href="#goals">{t('Goals & BTTS')}</a>
-        <a href="#metrics">{t('Wedstrijdstatistieken')}</a>
-        <a href="#h2h">{t('Head-to-head')}</a>
+        {isUpcoming(f, now) && (
+          <a href="#odds" className="tab-mobile-only">
+            {t('Odds')}
+          </a>
+        )}
+        <a href="#form" aria-label={t('Recente vorm')}>
+          <span className="tab-long" aria-hidden="true">
+            {t('Recente vorm')}
+          </span>
+          <span className="tab-short">{t('Vorm')}</span>
+        </a>
+        <a href="#goals" aria-label={t('Goals & BTTS')}>
+          <span className="tab-long" aria-hidden="true">
+            {t('Goals & BTTS')}
+          </span>
+          <span className="tab-short">{t('Goals')}</span>
+        </a>
+        <a href="#metrics" aria-label={t('Wedstrijdstatistieken')}>
+          <span className="tab-long" aria-hidden="true">
+            {t('Wedstrijdstatistieken')}
+          </span>
+          <span className="tab-short">{t('Stats')}</span>
+        </a>
+        <a href="#h2h" aria-label={t('Head-to-head')}>
+          <span className="tab-long" aria-hidden="true">
+            {t('Head-to-head')}
+          </span>
+          <span className="tab-short">{t('H2H')}</span>
+        </a>
       </div>
       <DataNotice items={[data.availability, data.fixture.availability]} />
       {data.sourceLabel && (
@@ -273,6 +315,13 @@ export default function MatchPage({
                 {t(p.confidence)}
                 {t(' vertrouwen')}
               </div>
+              {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
+                <div className="probability-v2">
+                  {v2?.[p.key]?.probability != null
+                    ? tr('Model 2.0: {0}', [pct(v2[p.key]!.probability! * 100)])
+                    : t('Model 2.0: geen schatting')}
+                </div>
+              )}
             </button>
           ))}
         </div>
@@ -509,6 +558,55 @@ export default function MatchPage({
             </tbody>
           </table>
         </div>
+        <div className="mirror-panel goals-mirror">
+          <div className="segmented mirror-toggle" role="group" aria-label={t('Steekproef')}>
+            <button
+              type="button"
+              className={goalsSplit ? undefined : 'active'}
+              aria-pressed={!goalsSplit}
+              onClick={() => setGoalsSplit(false)}
+            >
+              {t('Alle duels')}
+            </button>
+            <button
+              type="button"
+              className={goalsSplit ? 'active' : undefined}
+              aria-pressed={goalsSplit}
+              onClick={() => setGoalsSplit(true)}
+            >
+              {t('Thuis / uit')}
+            </button>
+          </div>
+          <div className="mirror-head" aria-hidden="true">
+            <span>{t(f.home.shortName)}</span>
+            <span>{t('Markt')}</span>
+            <span>{t(f.away.shortName)}</span>
+          </div>
+          {goalMarkets.map((m) => {
+            const [left, right] = goalsSplit ? [hs, as] : [h, a];
+            const cell = (value: (typeof h.markets)[Market]) => (
+              <span className="mirror-value">
+                <strong>{t(pct(value.percentage))}</strong>
+                <small>
+                  {t(value.total ? `${value.successes}/${value.total}` : 'Onvoldoende data')}
+                </small>
+              </span>
+            );
+            return (
+              <div className="mirror-row" key={m}>
+                {cell(left.markets[m])}
+                <span className="mirror-label">
+                  {t(marketLabels[m])}
+                  <small>
+                    {t('gewogen ')}
+                    {t(pct(analysis.combined[m].percentage))}
+                  </small>
+                </span>
+                {cell(right.markets[m])}
+              </div>
+            );
+          })}
+        </div>
         <div className="additional-probs">
           {probs
             .filter((p) => ['over15', 'over35'].includes(p.key))
@@ -563,6 +661,37 @@ export default function MatchPage({
               })}
             </tbody>
           </table>
+        </div>
+        <div className="mirror-panel metrics-mirror">
+          <div className="mirror-head" aria-hidden="true">
+            <span>{t(f.home.shortName)}</span>
+            <span>{t('Gemiddeld per duel')}</span>
+            <span>{t(f.away.shortName)}</span>
+          </div>
+          {metrics.map(([key, label]) => {
+            const hm = metricAverage(h.fixtures, f.home.id, key),
+              am = metricAverage(a.fixtures, f.away.id, key);
+            return (
+              <div className="mirror-row" key={key}>
+                <span className="mirror-value">
+                  <strong>{t(num(hm.value))}</strong>
+                </span>
+                <span className="mirror-label">
+                  {t(label)}
+                  <small>
+                    {t(
+                      hm.total || am.total
+                        ? tr('{0} · {1} duels', [hm.total, am.total])
+                        : 'Onvoldoende data',
+                    )}
+                  </small>
+                </span>
+                <span className="mirror-value">
+                  <strong>{t(num(am.value))}</strong>
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
       <PlayerStats key={id} id={id} />

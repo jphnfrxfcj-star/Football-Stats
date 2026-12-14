@@ -4,7 +4,11 @@ import { buildMarkets } from '../../src/analysis/combinations';
 import type { Fixture } from '../../src/domain/models';
 const now = Date.parse('2026-09-12T00:00:00Z');
 
-test('saves proposals only on request and retains saved state across pages', async ({ page }) => {
+test('saves proposals only on request and retains saved state across pages', async ({
+  page,
+}, info) => {
+  // On phones the programme links to the combi page instead of embedding the finder.
+  const phone = info.project.name === 'mobile';
   await page.route('**/src/api.ts*', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
@@ -88,6 +92,7 @@ test('saves proposals only on request and retains saved state across pages', asy
     },
     { path: apiPath, report },
   );
+  if (phone) await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
   const finder = page.locator('.combo-finder');
   await finder.getByLabel('Combi minimumfrequentie').selectOption('80');
   await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
@@ -106,10 +111,12 @@ test('saves proposals only on request and retains saved state across pages', asy
   ).toHaveCount(1);
   const original = await stored();
   expect(original).toHaveLength(1);
-  await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
-  await finder.getByLabel('Combi minimumfrequentie').selectOption('80');
-  await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
-  await expect(finder.locator('.combo-card')).toHaveCount(3);
+  if (!phone) {
+    await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
+    await finder.getByLabel('Combi minimumfrequentie').selectOption('80');
+    await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
+    await expect(finder.locator('.combo-card')).toHaveCount(3);
+  }
   await expect(
     finder.getByRole('button', { name: 'Verwijderen uit favorieten', exact: true }),
   ).toHaveCount(1);

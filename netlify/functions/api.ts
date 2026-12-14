@@ -5,6 +5,14 @@ import {
   loadShadowData,
 } from '../../server/model-v2/report';
 import { MODEL_HASH } from '../../server/model-v2/features';
+import { modelV2Estimates, HISTORY_FROM } from '../../server/model-v2/estimates';
+import {
+  downloadSource,
+  FreeFootballProvider,
+  type SourceReader,
+} from '../../server/providers/free-football';
+import type { Division } from '../../src/domain/competitions';
+import type { Fixture } from '../../src/domain/models';
 import { orgSeasonReader } from '../../server/providers/football-data-org';
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
@@ -20,7 +28,6 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ServiceError } from '../../server/errors';
 import { serverConfig } from '../../server/config';
-import { downloadSource } from '../../server/providers/free-football';
 import { ApiFootballProvider } from '../../server/providers/api-football';
 import { Repository } from '../../server/repositories/supabase';
 import { BusyError, FootballService } from '../../server/service';
@@ -50,32 +57,31 @@ const json = (data: unknown, status = 200) =>
     },
   });
 let service: FootballService | undefined;
+let modelHistory: ((division: Division) => Promise<Fixture[]>) | undefined;
 function getService() {
   if (service) return service;
   const config = serverConfig();
   const repository = new Repository(config.supabaseUrl, config.supabaseKey);
+  const read: SourceReader = (url, ttl) =>
+    service!.cached(`free-football:source:v1:${url}`, ttl, () =>
+      measurePhase('source', () => downloadSource(url)),
+    );
+  const org = orgSeasonReader(
+    config.season,
+    process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
+    (key, ttl, load) => service!.cached(key, ttl, load),
+    () => repository.rateLimit('provider:football-data-org', 9, 60),
+  );
+  if (config.provider === 'free-football')
+    modelHistory = (division) =>
+      new FreeFootballProvider(config.season, read, division, org).modelHistory(HISTORY_FROM);
   const provider =
     config.provider === 'free-football'
       ? new ResilientFootballProvider(
           config.season,
-          new MultiLeagueProvider(
-            config.season,
-            (url, ttl) =>
-              service!.cached(`free-football:source:v1:${url}`, ttl, () =>
-                measurePhase('source', () => downloadSource(url)),
-              ),
-            orgSeasonReader(
-              config.season,
-              process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
-              (key, ttl, load) => service!.cached(key, ttl, load),
-              () => repository.rateLimit('provider:football-data-org', 9, 60),
-            ),
-          ),
+          new MultiLeagueProvider(config.season, read, org),
           repository,
-          (url, ttl) =>
-            service!.cached(`free-football:source:v1:${url}`, ttl, () =>
-              measurePhase('source', () => downloadSource(url)),
-            ),
+          read,
           (key, ttl, loader) => service!.cached(key, ttl, loader),
           process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
         )
@@ -123,6 +129,18 @@ async function route(request: Request, context: Context) {
       );
       if (allowed.some((value) => !value))
         return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+    }
+    if (path[0] === 'model-v2' && path.length === 2 && path[1] === 'estimates') {
+      if (demo || !modelHistory)
+        return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);
+      const date = dateSchema.parse(url.searchParams.get('date') ?? today());
+      const history = modelHistory;
+      // Display only: estimates are cached briefly and never written to the measurement tables.
+      return json(
+        await svc!.cached(`model-v2:estimates:v1:${date}`, 1800, async () =>
+          modelV2Estimates(await svc!.fixtures(date), history),
+        ),
+      );
     }
     if (path[0] === 'model-v2' && path.length === 2 && ['report', 'export'].includes(path[1])) {
       if (demo) return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);

@@ -4,10 +4,11 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-09-12T08:00:00Z'));
 });
 
-test('odds page groups model chances, filters markets and opens the selected match', async ({
+test('odds page lists one market per match with a detail panel and opens the analysis', async ({
   page,
 }, info) => {
-  if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 800 });
+  const mobile = info.project.name === 'mobile';
+  if (mobile) await page.setViewportSize({ width: 360, height: 800 });
   const errors: string[] = [];
   const requests: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -16,62 +17,56 @@ test('odds page groups model chances, filters markets and opens the selected mat
   expect(requests.some((url) => url.includes('/src/components/OddsPage.tsx'))).toBe(false);
   await page.getByRole('button', { name: 'Odds & kansen', exact: true }).click();
   await expect(page).toHaveURL(/\/odds$/);
-  await expect(page.getByRole('heading', { name: 'Odds & kansen' })).toBeVisible();
-  const controls = await page
-    .locator('.odds-board-controls > label:not(.odds-board-check)')
-    .evaluateAll((labels) =>
-      labels.map((label) => {
-        const rect = label.getBoundingClientRect();
-        return { x: rect.x, y: rect.y, width: rect.width };
-      }),
-    );
-  if (info.project.name === 'mobile') {
-    expect(controls.slice(1).every((control, index) => control.y > controls[index].y)).toBe(true);
-    expect(controls[0].width).toBeLessThan(220);
-    expect(
-      controls.slice(1).every((control) => Math.abs(control.width - controls[1].width) < 1),
-    ).toBe(true);
+  await expect(page.getByRole('heading', { name: 'Odds & kansen', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Oddsenmarkt')).toHaveValue('over25');
+  await expect(page.locator('.petrol-odds-row')).toHaveCount(4);
+  const first = page.locator('.petrol-odds-row').first();
+  await expect(first.locator('.petrol-prob strong')).toContainText('%');
+  await expect(first.locator('.petrol-odd')).toHaveText('—');
+  const timeBox = await first.locator('.petrol-time').boundingBox();
+  const teamsBox = await first.locator('.petrol-teams').boundingBox();
+  expect(timeBox && teamsBox && timeBox.x < teamsBox.x).toBe(true);
+  if (mobile) {
+    await expect(page.locator('.petrol-detail')).toBeHidden();
   } else {
-    expect(controls.every((control) => Math.abs(control.y - controls[0].y) < 1)).toBe(true);
-    expect(controls.every((control) => Math.abs(control.width - controls[0].width) < 1)).toBe(true);
+    const detail = page.getByRole('complementary', { name: 'Wedstrijdanalyse' });
+    await expect(detail).toBeVisible();
+    await page.locator('.petrol-odds-row').nth(1).click();
+    await expect(page.locator('.petrol-odds-row').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(detail.getByText('Laatste 10 wedstrijden')).toBeVisible();
   }
-  await expect(page.getByRole('region', { name: '70% en hoger' })).toBeVisible();
-  await expect(page.locator('.odds-board-row')).toHaveCount(36);
-  const fixture = page.locator('.odds-board-row').first();
-  await expect(fixture.locator('.odds-board-vs-word')).toHaveText('vs');
-  await expect(fixture.locator('.odds-board-vs')).toHaveClass(/fixture-vs/);
-  const timePosition = await fixture.locator('.odds-board-time').boundingBox();
-  const teamsPosition = await fixture.locator('.odds-board-team.home').boundingBox();
-  expect(timePosition && teamsPosition && timePosition.x < teamsPosition.x).toBe(true);
-  const analysisButton = fixture.locator('.odds-board-open');
-  await expect(analysisButton).toContainText('Analyse');
-  if (info.project.name === 'mobile') {
-    const buttonPosition = await analysisButton.boundingBox();
-    const rowPosition = await fixture.boundingBox();
-    expect(
-      buttonPosition && rowPosition && Math.abs(buttonPosition.width - rowPosition.width) < 1,
-    ).toBe(true);
-    await expect(fixture.locator('.odds-board-vs-word')).toBeVisible();
-  }
-  await expect(page.locator('.odds-board-price').first()).toContainText('Geen odd beschikbaar');
-  await page.getByLabel('Oddsenmarkt').selectOption('over15');
-  await expect(page.locator('.odds-board-row')).toHaveCount(4);
-  await page.getByLabel('Periode odds').selectOption('3');
-  await expect(page.locator('.odds-board-row')).toHaveCount(12);
+  await page.getByLabel('Oddsenmarkt').selectOption('home');
+  await expect(page.locator('.petrol-odds-row')).toHaveCount(4);
+  await page.locator('.petrol-segment button').nth(1).click();
+  await expect(page.locator('.petrol-segment button').nth(1)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.locator('.petrol-segment button').first().click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.locator('.odds-board-open').first().click();
+  if (mobile) await page.locator('.petrol-odds-row').first().click();
+  else await page.getByRole('button', { name: 'Volledige analyse' }).click();
   await expect(page).toHaveURL(/\/match\//);
   await expect(page.getByRole('heading', { name: 'Kansen in één oogopslag' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByLabel('Periode odds')).toHaveValue('3');
-  await expect(page.locator('.odds-board-row')).toHaveCount(12);
+  await expect(page.getByLabel('Oddsenmarkt')).toHaveValue('home');
   expect(errors).toEqual([]);
 });
 
+test('model choice is a display switch and stays on the current model in the demo', async ({
+  page,
+}) => {
+  await page.goto('/odds');
+  const group = page.getByRole('radiogroup', { name: 'Model' });
+  await expect(group.getByRole('radio', { name: 'Huidig' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(group.getByRole('radio', { name: /Model 2\.0/ })).toBeDisabled();
+});
+
 for (const kind of ['feed', 'snapshot'] as const) {
-  test(`available ${kind} prices show matching markets and their source`, async ({
-    page,
-  }, info) => {
+  test(`available ${kind} prices show advantage and price status`, async ({ page }) => {
     await page.route('**/src/api.ts*', async (route) => {
       const response = await route.fetch();
       await route.fulfill({
@@ -81,10 +76,10 @@ const originalBoard = api.oddsBoard;
 api.oddsBoard = async (...args) => {
   const report = await originalBoard(...args);
   const match = report.matches[0];
-  match.markets.find(m => m.key === 'over15').quotes = [{
+  match.markets.find(m => m.key === 'over25').quotes = [{
     home: match.fixture.home.name, away: match.fixture.away.name,
     date: match.fixture.sourceDate, kickoff: match.fixture.kickoff,
-    market: 'over15', bookmaker: 'Unibet België', decimal: 1.85,
+    market: 'over25', bookmaker: 'Unibet België', decimal: 1.85,
     observedAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   }];
   report.odds.kind = '${kind}'; report.odds.message = '';
@@ -93,25 +88,19 @@ api.oddsBoard = async (...args) => {
       });
     });
     await page.goto('/odds');
-    await expect(page.locator('.odds-board-row')).toHaveCount(1);
-    await expect(page.locator('.odds-board-price')).toContainText('1.85');
-    await expect(page.getByLabel('Oddsbookmaker')).toHaveValue('Unibet België');
-    if (kind === 'snapshot' && info.project.name === 'mobile') {
-      const notice = page.locator('.odds-board-price-caution');
-      await expect(notice).toBeVisible();
-      await expect(notice).toContainText('momentopname');
-      const noteBox = await notice.boundingBox();
-      const priceBox = await page.locator('.odds-board-price').boundingBox();
-      expect(noteBox && priceBox && noteBox.width > priceBox.width * 3).toBe(true);
-      expect(
-        await page.locator('.odds-board-row').evaluate((el) => el.getBoundingClientRect().height),
-      ).toBeLessThan(125);
-    }
-
+    await expect(page.locator('.petrol-odds-row')).toHaveCount(1);
+    const row = page.locator('.petrol-odds-row');
+    await expect(row.locator('.petrol-odd')).toContainText('1,85');
+    await expect(row.locator('.petrol-edge')).toContainText('%');
+    if (kind === 'snapshot') await expect(row.locator('.petrol-snapshot')).toBeVisible();
+    else await expect(row.locator('.petrol-snapshot')).toHaveCount(0);
     await page.getByLabel('Toon ook zonder odd').check();
-    await expect(page.locator('.odds-board-row')).toHaveCount(36);
+    await expect(page.locator('.petrol-odds-row')).toHaveCount(4);
+    await expect(page.locator('.petrol-odds-row').first()).toContainText('1,85');
     await page.locator('.language-control select').selectOption('en');
-    await expect(page.getByRole('heading', { name: 'Odds & probabilities' })).toBeVisible();
-    await expect(page.getByRole('region', { name: '70% and above' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Odds & probabilities', level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Biggest advantage' })).toBeAttached();
   });
 }

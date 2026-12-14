@@ -71,14 +71,17 @@ test('keeps the homepage simple and makes advanced review useful even without a 
     { path: apiPath, report },
   );
   const finder = page.locator('.combo-finder');
-  await expect(finder.getByLabel('Beoordeling combi')).toHaveCount(0);
-  await finder.getByLabel('Combi minimumfrequentie').selectOption('80');
-  await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
-  await expect(finder.locator('.combo-card')).toHaveCount(3);
-  await expect(finder.locator('.combo-assessment')).toHaveCount(0);
-  for (const total of await finder.locator('.combo-total').allTextContents()) {
-    expect(Number(total.replace('×', ''))).toBeGreaterThanOrEqual(2);
-    expect(Number(total.replace('×', ''))).toBeLessThanOrEqual(3);
+  // On phones the simple homepage finder is replaced by a link to the combi page.
+  if (info.project.name !== 'mobile') {
+    await expect(finder.getByLabel('Beoordeling combi')).toHaveCount(0);
+    await finder.getByLabel('Combi minimumfrequentie').selectOption('80');
+    await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
+    await expect(finder.locator('.combo-card')).toHaveCount(3);
+    await expect(finder.locator('.combo-assessment')).toHaveCount(0);
+    for (const total of await finder.locator('.combo-total').allTextContents()) {
+      expect(Number(total.replace('×', ''))).toBeGreaterThanOrEqual(2);
+      expect(Number(total.replace('×', ''))).toBeLessThanOrEqual(3);
+    }
   }
   await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
   await expect(finder.getByLabel('Beoordeling combi')).toHaveValue('review');

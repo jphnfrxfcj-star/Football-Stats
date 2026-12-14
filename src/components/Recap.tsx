@@ -1,3 +1,4 @@
+import { Check, CircleHelp, X } from 'lucide-react';
 import { t } from '../i18n';
 import type { Fixture } from '../domain/models';
 import { dayRecap, matchRecap } from '../analysis/recap';
@@ -11,15 +12,17 @@ export function DayRecap({ fixtures }: { fixtures: Fixture[] }) {
       <div className="recap-summary">
         <div>
           <strong>{t(r.finished)}</strong>
-          <span>{t('Afgelopen wedstrijden')}</span>
+          <span className="recap-long">{t('Afgelopen wedstrijden')}</span>
+          <span className="recap-short">{t('gespeeld')}</span>
         </div>
         <div>
           <strong>{t(r.goals)}</strong>
-          <span>
+          <span className="recap-long">
             {t('Goals · ')}
             {t(r.scored)}
             {t(' bekende eindstanden')}
           </span>
+          <span className="recap-short">{t('goals')}</span>
         </div>
         {r.markets.map((m) => (
           <div key={m.market}>
@@ -28,7 +31,10 @@ export function DayRecap({ fixtures }: { fixtures: Fixture[] }) {
               {'/'}
               {t(m.total)}
             </strong>
-            <span>{t(m.market === 'over25' ? 'Over 2.5 goals' : 'Beide teams scoorden')}</span>
+            <span className="recap-long">
+              {t(m.market === 'over25' ? 'Over 2.5 goals' : 'Beide teams scoorden')}
+            </span>
+            <span className="recap-short">{t(m.market === 'over25' ? 'over 2.5' : 'BTTS')}</span>
           </div>
         ))}
       </div>
@@ -59,7 +65,19 @@ export function MatchRecap({ fixture: f }: { fixture: Fixture }) {
       </p>
       <div className="recap-grid">
         {rows.map((row) => (
-          <div key={row.market} className={`recap-outcome ${row.result === true ? 'met' : ''}`}>
+          <div
+            key={row.market}
+            className={`recap-outcome ${row.result === true ? 'met' : row.result === null ? 'unknown' : ''}`}
+          >
+            <span className="recap-icon" aria-hidden="true">
+              {row.result === null ? (
+                <CircleHelp size={15} />
+              ) : row.result ? (
+                <Check size={15} />
+              ) : (
+                <X size={15} />
+              )}
+            </span>
             <span>{t(row.label)}</span>
             <strong>
               {t(row.result === null ? 'Onbekend' : row.result ? 'Uitgekomen' : 'Niet uitgekomen')}
