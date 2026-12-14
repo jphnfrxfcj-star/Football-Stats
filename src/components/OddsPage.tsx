@@ -354,7 +354,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                   <div className="petrol-odds-head" aria-hidden="true">
                     <span>{t('Tijd')}</span>
                     <span>{tr('Wedstrijden ({0})', [rows.length])}</span>
-                    <span>{t('Modelkans')}</span>
+                    <span>{t(model === 'v2' && v2Market ? 'Model 2.0' : 'Modelkans')}</span>
                     <span>{t('Odd')}</span>
                     <span>{t('Voordeel')}</span>
                   </div>
@@ -403,13 +403,16 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                               </span>
                             </span>
                             <span className="petrol-prob">
-                              <strong>
-                                {percent(row.probability)}
-                                {row.source === 'v2' && <em>{t('2.0')}</em>}
-                              </strong>
+                              <strong>{percent(row.probability)}</strong>
                               <span className="petrol-bar">
                                 <span style={{ width: `${row.probability ?? 0}%` }} />
                               </span>
+                              {model === 'v2' && v2Market && row.source !== 'v2' && (
+                                <small className="petrol-fallback" title={t('huidig model')}>
+                                  <span className="petrol-fallback-long">{t('huidig model')}</span>
+                                  <span className="petrol-fallback-short">{t('huidig')}</span>
+                                </small>
+                              )}
                             </span>
                             <span className={`petrol-odd${row.quote ? '' : ' missing'}`}>
                               {row.quote ? decimal(row.quote.decimal) : '—'}
@@ -504,8 +507,9 @@ function OddsDetail({
             <strong>{fair ? decimal(fair) : '—'}</strong>
           </div>
           <div>
-            <span>{quote ? t(quote.bookmaker) : t('Bookmaker')}</span>
+            <span>{t('Bookmaker')}</span>
             <strong>{quote ? decimal(quote.decimal) : '—'}</strong>
+            {quote && <small title={t(quote.bookmaker)}>{t(quote.bookmaker)}</small>}
           </div>
         </div>
         {quote && !row.recent && (

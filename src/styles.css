@@ -4659,10 +4659,9 @@ p[role='status'] {
   line-height: 20px;
 }
 .probability-v2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line-soft);
   font-size: 12px;
   font-weight: 700;
   color: var(--color-ink);
@@ -6075,4 +6074,17 @@ details[open] > summary::after {
   .combo-finder .market-controls > button:disabled {
     opacity: 0.55;
   }
+}
+/* Cards stretch to the tallest one; keep their content at the top so titles line up. */
+.probability-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.probability-v2 {
+  margin-top: auto;
+}
+.probability-card .confidence {
+  margin-bottom: 0;
 }

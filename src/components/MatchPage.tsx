@@ -308,14 +308,6 @@ export default function MatchPage({
               <div className="probability-track">
                 <i style={{ width: `${p.value ?? 0}%` }} />
               </div>
-              {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
-                <div className="probability-v2">
-                  <span className="model-switch-tag">{t('2.0')}</span>
-                  {v2?.[p.key]?.probability != null
-                    ? tr('Model 2.0: {0}', [pct(v2[p.key]!.probability! * 100)])
-                    : t('Model 2.0: geen schatting')}
-                </div>
-              )}
               <div className="confidence">
                 <span
                   className={`confidence-dot ${p.confidence === 'Gemiddeld' ? 'medium' : ''}`}
@@ -323,6 +315,13 @@ export default function MatchPage({
                 {t(p.confidence)}
                 {t(' vertrouwen')}
               </div>
+              {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
+                <div className="probability-v2">
+                  {v2?.[p.key]?.probability != null
+                    ? tr('Model 2.0: {0}', [pct(v2[p.key]!.probability! * 100)])
+                    : t('Model 2.0: geen schatting')}
+                </div>
+              )}
             </button>
           ))}
         </div>

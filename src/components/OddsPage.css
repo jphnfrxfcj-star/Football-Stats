@@ -476,3 +476,42 @@
     display: none;
   }
 }
+.petrol-fallback {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-soft);
+}
+/* Tiles: one-line labels so the three values share a baseline. */
+.petrol-tiles > div {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+}
+.petrol-tiles span,
+.petrol-tiles small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  hyphens: none;
+}
+.petrol-tiles small {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+.petrol-fallback-short {
+  display: none;
+}
+.petrol-odds-head > span {
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .petrol-fallback-long {
+    display: none;
+  }
+  .petrol-fallback-short {
+    display: inline;
+  }
+}
