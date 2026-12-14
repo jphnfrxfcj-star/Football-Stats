@@ -93,6 +93,10 @@ api.programOdds = async (date) => {
         rows.evaluateAll((all) =>
           [all[0], all[all.length - 1]].map((row) => row.getBoundingClientRect().top + scrollY),
         );
+      // React may have rendered the rows before the odds effect starts.
+      await expect
+        .poll(() => page.evaluate(() => (window as any).oddsGate.length))
+        .toBeGreaterThan(0);
       const loading = await positions();
       await page.evaluate(() => (window as any).oddsGate.forEach((r: () => void) => r()));
       await expect(page.locator('.fixture-odds.no-odds').first()).toBeVisible();

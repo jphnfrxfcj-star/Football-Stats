@@ -1,4 +1,5 @@
-import { cachedRead, seedRead } from './lib/read-cache';
+import { cachedRead } from './lib/read-cache';
+import { readProgram } from './lib/program-read';
 import type { ShadowReport } from '../server/model-v2/report';
 import type { ModelV2Estimates } from '../server/model-v2/estimates';
 import type { ComboResult } from './domain/combo-history';
@@ -32,17 +33,7 @@ export const api = {
     refresh = false,
   ): Promise<ProgramResponse> => {
     if (isDemo) return { fixtures: await api.fixtures(date, signal, refresh), prices: null };
-    const raw = await cachedRead<ProgramResponse | Fixture[]>(
-      `program?date=${date}`,
-      signal,
-      refresh,
-    );
-    // A plain list (an older server) is the fixtures without stored prices.
-    const result: ProgramResponse = Array.isArray(raw)
-      ? { fixtures: raw, prices: null }
-      : { fixtures: Array.isArray(raw?.fixtures) ? raw.fixtures : [], prices: raw?.prices ?? null };
-    seedRead(`fixtures?date=${date}`, result.fixtures);
-    return result;
+    return readProgram(date, signal, refresh);
   },
   modelV2Report: (signal?: AbortSignal): Promise<ShadowReport> => get('model-v2/report', signal),
   modelV2Estimates: (date: string, signal?: AbortSignal): Promise<ModelV2Estimates> =>

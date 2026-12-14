@@ -68,3 +68,27 @@ it('does nothing in the demo', async () => {
   prefetchScreen('/odds');
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it('expires stored prices by observation time without extending the shared fixture cache', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    const { api } = await live();
+    const date = '2026-12-19';
+    const start = Date.now();
+    const observedAt = new Date(start - 299000).toISOString();
+    const prices = { complete: true, report: { quotes: [{ observedAt }] } };
+    const fetcher = vi.fn(async (url: string) =>
+      Response.json(url.includes('/program?') ? { fixtures: [], prices } : []),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    expect((await api.program(date)).prices).toEqual(prices);
+    vi.setSystemTime(start + 1000);
+    expect((await api.program(date)).prices).toBeNull();
+    expect(fetcher).toHaveBeenCalledOnce();
+    vi.setSystemTime(start + 300000);
+    await api.fixtures(date);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
