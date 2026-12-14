@@ -5601,3 +5601,94 @@ p[role='status'] {
     opacity: 0.55;
   }
 }
+
+/* ── Mobile v2: no sideways panning, compact native date fields (iOS Safari) ── */
+@media (max-width: 720px) {
+  @supports (overflow: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
+  }
+  /* iOS gives date inputs an intrinsic minimum width; keep them inside their box. */
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
+  .filters > .date-switch,
+  .filters .date-switch label {
+    overflow: hidden;
+  }
+  /* Combi start date: one compact row, aligned with the form below. */
+  .combo-start-date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 6px 6px 14px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    margin: 0 0 16px;
+  }
+  .combo-start-date input {
+    flex: 0 1 170px;
+    width: 170px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--color-tint-row);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 36px;
+    color: var(--color-ink);
+  }
+}
+@media (max-width: 720px) {
+  /* Same field look on iPhone as in Chromium: no native select chrome, one chevron, equal heights. */
+  select:not([multiple]) {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235D655F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 12px !important;
+    padding-right: 32px !important;
+    text-overflow: ellipsis;
+  }
+  input[type='number'] {
+    -webkit-appearance: none;
+    appearance: textfield;
+  }
+  .combo-finder .market-controls select,
+  .combo-finder .market-controls input,
+  .bet-workbench .market-controls select {
+    border: 1px solid var(--color-line);
+    background-color: #fff;
+    padding-left: 12px;
+    box-sizing: border-box;
+    line-height: normal;
+  }
+}
+@media (max-width: 720px) {
+  .filters .select-wrap select {
+    padding-right: 18px !important;
+    background-position: right 0 center !important;
+  }
+  /* Two-line labels would push fields out of line: give history fields their own rows. */
+  .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
+  .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
+    grid-column: 1 / -1;
+  }
+}
