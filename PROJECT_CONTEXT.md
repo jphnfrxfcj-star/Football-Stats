@@ -176,6 +176,7 @@ niet opnieuw alleen de algemene feed: die selecteert maximaal 24 wedstrijden voo
 de komende acht dagen, waardoor een gekozen speeldag buiten de selectie kan vallen.
 Matchanalyse vraagt specifiek de geopende wedstrijd op. Lijst- en eventcaches
 worden gedeeld tussen deze aanvragen.
+Voor 1/X/2 in het programma gebruikt de server de volledige reeks open prijzen uit de gekoppelde Unibet-competitielijst (vijf minuten geldig). De waarnemingstijd wordt bij het ophalen vastgelegd. Bij ontbrekende of onvolledige reeksen wordt de wedstrijd apart opgevraagd. Spotlight, Odds, combi’s en analyses blijven de volledige markten ophalen.
 
 De combizoeker vraagt odds gericht op voor alle nog komende wedstrijden uit de
 gekozen periode, eveneens buiten de algemene limiet van 24 wedstrijden. Hij toont
