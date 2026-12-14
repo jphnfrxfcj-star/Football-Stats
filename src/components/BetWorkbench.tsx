@@ -50,6 +50,27 @@ export default function BetWorkbench({
     setPicked(picked.includes(m) ? picked.filter((p) => p !== m) : [...picked, m]);
   }
   const [extraStats, setExtraStats] = useState(false);
+  const rows = (Object.entries(pricedMarkets) as [PricedMarket, string][]).map(([key, label]) => {
+    const quote = active
+      ? odds?.quotes.find((q) => q.bookmaker === book && q.market === key)
+      : undefined;
+    const decimal = quote?.decimal ?? NaN;
+    const probability = response.probabilities.find((p) => p.key === key);
+    const assessment = active
+      ? priceAssessment(
+          decimal,
+          probability?.confidence === 'Onvoldoende' ? null : (probability?.value ?? null),
+        )
+      : null;
+    const evidence = selectionEvidence(data, [key], window);
+    const conflict =
+      !picked.includes(key) &&
+      ((['home', 'draw', 'away'].includes(key) &&
+        picked.some((p) => ['home', 'draw', 'away'].includes(p))) ||
+        (key === 'under25' && picked.some((p) => ['over25', 'over35'].includes(p))) ||
+        (['over25', 'over35'].includes(key) && picked.includes('under25')));
+    return { key, label, quote, probability, assessment, evidence, conflict };
+  });
   return (
     <div
       className={`bet-workbench${extraStats ? ' show-extra-stats' : ''}`}
@@ -163,25 +184,7 @@ export default function BetWorkbench({
             </tr>
           </thead>
           <tbody>
-            {(Object.entries(pricedMarkets) as [PricedMarket, string][]).map(([key, label]) => {
-              const quote = active
-                ? odds?.quotes.find((q) => q.bookmaker === book && q.market === key)
-                : undefined;
-              const decimal = quote?.decimal ?? NaN;
-              const probability = response.probabilities.find((p) => p.key === key);
-              const assessment = active
-                ? priceAssessment(
-                    decimal,
-                    probability?.confidence === 'Onvoldoende' ? null : (probability?.value ?? null),
-                  )
-                : null;
-              const evidence = selectionEvidence(data, [key], window);
-              const conflict =
-                !picked.includes(key) &&
-                ((['home', 'draw', 'away'].includes(key) &&
-                  picked.some((p) => ['home', 'draw', 'away'].includes(p))) ||
-                  (key === 'under25' && picked.some((p) => ['over25', 'over35'].includes(p))) ||
-                  (['over25', 'over35'].includes(key) && picked.includes('under25')));
+            {rows.map(({ key, label, quote, probability, assessment, evidence, conflict }) => {
               return (
                 <tr key={key}>
                   <th scope="row">{t(label)}</th>
@@ -274,6 +277,117 @@ export default function BetWorkbench({
             })}
           </tbody>
         </table>
+      </div>
+      <div className="market-list" aria-label={t('Markten')}>
+        <div className="market-list-head" aria-hidden="true">
+          <span>{t('Markt')}</span>
+          <span>{t('Model')}</span>
+          <span>{t('Historie')}</span>
+          <span>{t('Odd')}</span>
+        </div>
+        {rows.map(({ key, label, quote, probability, assessment, evidence, conflict }) => (
+          <details key={key} className={`market-item${picked.includes(key) ? ' picked' : ''}`}>
+            <summary>
+              <span className="market-item-name">{t(label)}</span>
+              <strong className="market-item-model">
+                {t(
+                  probability?.value !== null && probability?.value !== undefined
+                    ? `${probability.value.toFixed(0)}%`
+                    : '—',
+                )}
+              </strong>
+              <span className="market-item-history">
+                {t(evidence.map((e) => e.frequency.percentage?.toFixed(0) ?? '—').join('/'))}
+              </span>
+              <span className={`market-item-odd${quote ? '' : ' missing'}`}>
+                {t(quote ? quote.decimal.toFixed(2) : '—')}
+              </span>
+            </summary>
+            <div className="market-item-body">
+              <dl>
+                <div>
+                  <dt>{t(tr('{0} odd', [book]))}</dt>
+                  <dd>
+                    {t(quote ? quote.decimal.toFixed(2) : 'Geen prijs')}
+                    <small>
+                      {t(
+                        quote
+                          ? quote.updatedAt
+                            ? tr('Bijgewerkt {0}', [
+                                new Date(quote.updatedAt).toLocaleString(locale()),
+                              ])
+                            : 'Momentopname · tijdstip onbekend'
+                          : 'Niet aangeboden in deze feed',
+                      )}
+                    </small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('Model')}</dt>
+                  <dd>
+                    {t(
+                      probability?.value !== null && probability?.value !== undefined
+                        ? `${probability.value.toFixed(1)}%`
+                        : 'Geen model',
+                    )}
+                    {probability?.value != null && <small>{t(probability.confidence)}</small>}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('Impliciet')}</dt>
+                  <dd>{t(assessment ? `${assessment.implied.toFixed(1)}%` : '—')}</dd>
+                </div>
+                <div>
+                  <dt>{t('Verschil')}</dt>
+                  <dd>
+                    {t(
+                      assessment?.gap != null
+                        ? `${assessment.gap > 0 ? '+' : ''}${assessment.gap.toFixed(1)} pp`
+                        : '—',
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              {evidence.map((e) => (
+                <details key={e.team.id} className="market-item-evidence">
+                  <summary>
+                    {t(e.team.name)}
+                    {': '}
+                    {t(e.frequency.successes)}
+                    {'/'}
+                    {t(e.frequency.total)}
+                    {' · '}
+                    {t(e.frequency.percentage?.toFixed(0) ?? '—')}
+                    {'%'}
+                  </summary>
+                  <ul>
+                    {e.rows.map((f, i) => (
+                      <li key={f.id}>
+                        {t(f.kickoff.slice(0, 10))}
+                        {' · '}
+                        {t(f.home.name)} {t(f.homeGoals ?? '?')}
+                        {'–'}
+                        {t(f.awayGoals ?? '?')} {t(f.away.name)}
+                        {' ·'} {t(e.values[i] === null ? 'onbekend' : e.values[i] ? 'ja' : 'nee')}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+              <button
+                className="secondary-button"
+                disabled={!active || conflict || (!picked.includes(key) && picked.length >= 6)}
+                aria-pressed={picked.includes(key)}
+                onClick={() => toggle(key)}
+              >
+                {t(picked.includes(key) ? 'Verwijderen uit builder' : 'Toevoegen aan builder')}
+              </button>
+            </div>
+          </details>
+        ))}
+        <p className="market-list-note">
+          {t('Historie: thuisploeg/uitploeg in % · tik op een markt voor details')}
+        </p>
       </div>
       <div className="combo-card builder-slip" aria-label={t('Betbuilder concept')}>
         <h3>

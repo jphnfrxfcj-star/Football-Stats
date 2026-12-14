@@ -80,11 +80,14 @@ for (const narrow of [false, true]) {
 
 test('changing dates while the first program loads ignores the earlier response', async ({
   page,
-}) => {
+}, info) => {
   await holdHomepageSources(page);
   await page.goto('/');
   await expect(page.getByRole('status', { name: 'Programma laden…' })).toBeVisible();
-  await page.getByRole('button', { name: 'Volgende dag', exact: true }).click();
+  // Phones use the day strip; wider screens keep the previous/next arrows.
+  if (info.project.name === 'mobile')
+    await page.getByRole('group', { name: 'Kies een dag' }).getByRole('button').nth(2).click();
+  else await page.getByRole('button', { name: 'Volgende dag', exact: true }).click();
   await expect(page.getByLabel('Wedstrijddatum')).toHaveValue('2026-09-13');
   await expect
     .poll(() =>

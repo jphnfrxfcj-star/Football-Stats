@@ -11,8 +11,12 @@ for (const width of [360, 390])
     await expect(nav).toHaveCSS('position', 'fixed');
     await expect(page.locator('.feature-banner')).not.toBeVisible();
     await expect(page.locator('.spotlight-card').first()).toBeVisible();
+    // Rows without prices hide their empty odds strip; check the layout on a priced row.
+    await expect(page.locator('.fixture-odds.no-odds').first()).toBeHidden();
     const programRow = page.locator('.fixture-row').first();
     const programLayout = await programRow.evaluate((row) => {
+      // Demo data has no prices; show the strip to measure the priced layout.
+      row.querySelector('.fixture-odds')?.classList.remove('no-odds');
       const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
       const home = box('.fixture-team.home .team-badge');
       const away = box('.fixture-team.away .team-badge');
@@ -72,13 +76,25 @@ for (const width of [360, 390])
       controlsBox!.x + controlsBox!.width,
     );
     const teamBox = await page.getByLabel('Ploeg voor analyse').boundingBox();
-    expect(searchBox!.y + searchBox!.height).toBeLessThanOrEqual(teamBox!.y);
+    // Competition and team sit side by side as two chips below the day strip.
+    expect(searchBox!.x + searchBox!.width).toBeLessThanOrEqual(teamBox!.x);
+    expect(
+      Math.abs(searchBox!.y + searchBox!.height / 2 - (teamBox!.y + teamBox!.height / 2)),
+    ).toBeLessThan(2);
     await page.screenshot({ path: `/tmp/mobile-analysis-filters-${width}.png` });
     await page.locator('.match-picker-row').first().click();
-    const table = page.getByLabel('Odds versus statistiek');
-    await expect(table.locator('td:nth-child(3)').first()).not.toBeVisible();
-    await page.getByRole('button', { name: 'Toon impliciete kans en modelverschil' }).click();
-    await expect(table.locator('td:nth-child(3)').first()).toBeVisible();
+    // Phones show a compact market list; implied odds and model gap open per market.
+    const work = page.getByLabel('Odds versus statistiek');
+    await expect(work.locator('.player-table-scroll')).toBeHidden();
+    const item = work.locator('.market-item').first();
+    const head = await work.locator('.market-list-head').boundingBox();
+    const summary = await item.locator('summary').first().boundingBox();
+    expect(Math.abs(head!.x - summary!.x)).toBeLessThan(1);
+    expect(Math.abs(head!.width - summary!.width)).toBeLessThan(1);
+    await expect(item.getByText('Impliciet', { exact: true })).toBeHidden();
+    await item.locator('summary').first().click();
+    await expect(item.getByText('Impliciet', { exact: true })).toBeVisible();
+    await expect(item.getByText('Verschil', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

@@ -17,9 +17,28 @@ export default function FixtureRow({
   children?: ReactNode;
   className?: string;
 }) {
+  const scored = f.homeGoals !== null && f.awayGoals !== null;
+  const outcome = (goals: number | null, other: number | null) =>
+    f.status === 'finished' && goals !== null && other !== null
+      ? goals > other
+        ? ' winner'
+        : goals < other
+          ? ' loser'
+          : ''
+      : '';
+  const short =
+    f.status === 'finished'
+      ? 'Einde'
+      : f.status === 'live'
+        ? 'Live'
+        : f.status === 'postponed'
+          ? 'Uitg.'
+          : f.status === 'cancelled'
+            ? 'Geann.'
+            : null;
   return (
     <button
-      className={`fixture-row${children ? ' has-odds' : ''}${className ? ` ${className}` : ''}`}
+      className={`fixture-row${children ? ' has-odds' : ''}${scored ? ' has-score' : ''} status-${f.status}${className ? ` ${className}` : ''}`}
       onClick={() => navigate(`/match/${f.id}`)}
     >
       <div className="fixture-time">
@@ -39,19 +58,28 @@ export default function FixtureRow({
                       : 'Gepland',
           )}
         </span>
+        {short && <em className="fixture-short">{t(short)}</em>}
       </div>
-      <div className="fixture-team home">
+      <div className={`fixture-team home${outcome(f.homeGoals, f.awayGoals)}`}>
         <span title={t(f.home.name)}>{t(f.home.name)}</span>
         <Badge team={f.home} />
+        {scored && (
+          <b className="team-score" aria-hidden="true">
+            {t(f.homeGoals)}
+          </b>
+        )}
       </div>
-      <span
-        className={f.homeGoals !== null && f.awayGoals !== null ? 'fixture-vs score' : 'fixture-vs'}
-      >
-        {t(f.homeGoals !== null && f.awayGoals !== null ? `${f.homeGoals} – ${f.awayGoals}` : 'vs')}
+      <span className={scored ? 'fixture-vs score' : 'fixture-vs'}>
+        {t(scored ? `${f.homeGoals} – ${f.awayGoals}` : 'vs')}
       </span>
-      <div className="fixture-team away">
+      <div className={`fixture-team away${outcome(f.awayGoals, f.homeGoals)}`}>
         <Badge team={f.away} />
         <span title={t(f.away.name)}>{t(f.away.name)}</span>
+        {scored && (
+          <b className="team-score" aria-hidden="true">
+            {t(f.awayGoals)}
+          </b>
+        )}
       </div>
       {children}
       <span className="fixture-venue">

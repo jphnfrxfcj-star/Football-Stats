@@ -54,7 +54,7 @@ export default function OddsComparison({
   }, [id, attempt, refreshKey, onLoadingChange]);
   const books = [...new Set(report?.quotes.map((q) => q.bookmaker) ?? [])];
   return (
-    <section className="odds-section" aria-label={t('Bookmakervergelijking')}>
+    <section id="odds" className="odds-section" aria-label={t('Bookmakervergelijking')}>
       <SectionTitle
         eyebrow={t('DE PRIJS MAAKT HET VERSCHIL')}
         title={t('Bookmakerodds')}

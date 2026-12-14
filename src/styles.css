@@ -4721,78 +4721,6 @@ p[role='status'] {
   }
 }
 @media (max-width: 700px) {
-  /* Programme rows like the odds list: time | home over away | arrow, odds below. */
-  .fixture-row {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto;
-    gap: 8px 12px;
-    padding: 14px 16px;
-    align-items: center;
-  }
-  .fixture-row .fixture-time {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    border-right: 0;
-    gap: 2px;
-  }
-  .fixture-row .fixture-time strong {
-    font-size: 15px;
-    font-weight: 700;
-  }
-  .fixture-row .fixture-team,
-  .fixture-row .fixture-team.home,
-  .fixture-row .fixture-team.away {
-    grid-column: 2;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    text-align: left;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .fixture-row .fixture-team.home {
-    grid-row: 1;
-  }
-  .fixture-row .fixture-team.away {
-    grid-row: 2;
-  }
-  .fixture-row .fixture-team.home > span:first-child {
-    order: 2;
-  }
-  .fixture-row .team-badge {
-    width: 22px;
-    height: 22px;
-  }
-  .fixture-row .team-badge > span {
-    display: none;
-  }
-  .fixture-row .team-badge img {
-    width: 22px;
-    height: 22px;
-  }
-  .fixture-row .fixture-vs {
-    display: none;
-  }
-  .fixture-row .fixture-vs.score {
-    display: inline-flex;
-    grid-column: 3;
-    grid-row: 1 / 3;
-    align-self: center;
-  }
-  .fixture-row .analyze-link {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    align-self: center;
-  }
-  .fixture-row .fixture-vs.score ~ .analyze-link {
-    display: none;
-  }
-  .fixture-row .fixture-odds {
-    grid-column: 2 / 4;
-    grid-row: 3;
-    margin-top: 2px;
-  }
   /* Form rows: labels of different length must not push fields out of line. */
   .market-controls label {
     justify-content: flex-end;
@@ -4804,5 +4732,872 @@ p[role='status'] {
     font-size: 11px;
     letter-spacing: -0.01em;
     padding: 7px 2px;
+  }
+}
+
+/* ── Mobile v2 (Petrol B1.2): compact header, day strip, programme rows ── */
+.day-strip,
+.combi-teaser,
+.recap-short,
+.fixture-short,
+.team-score {
+  display: none;
+}
+@media (max-width: 720px) {
+  /* Header: brand, model choice and language on one 56px row. */
+  .app-shell {
+    position: relative;
+  }
+  .sidebar {
+    min-height: 56px;
+    padding-top: 0;
+    padding-bottom: 0;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--color-line);
+    background: #fff;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .brand-mark {
+    font-size: 22px;
+  }
+  .topbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-height: 56px;
+    height: 56px;
+    padding: 0 16px 0 0;
+    background: transparent;
+    border: 0;
+    gap: 8px;
+    z-index: 5;
+  }
+  .topbar-right {
+    gap: 0;
+  }
+  .topbar-right > :not(.language-control) {
+    display: none;
+  }
+  .language-control select {
+    height: 34px;
+    min-height: 34px;
+    border-radius: 999px;
+    padding: 0 26px 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    background-color: var(--color-tint-row);
+    border: 0;
+  }
+  .model-switch {
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--color-tint-row);
+  }
+  .model-switch button {
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .model-switch-tag {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+
+  /* Footer: full width, one short block above the tab bar. */
+  footer {
+    display: grid;
+    gap: 6px;
+    padding: 20px 16px;
+  }
+  footer > span {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+  .footer-text {
+    display: block;
+    margin: 2px 0 0;
+  }
+
+  /* Programme page: start at the programme, not at the marketing hero. */
+  .mobile-quick-links,
+  .overview-grid,
+  .feature-banner,
+  .bottom-info,
+  .program-timezone,
+  .dashboard-combi {
+    display: none;
+  }
+
+  /* The page title stays available to assistive technology. */
+  .dashboard-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Day strip replaces the date field; competition and team become two chips. */
+  .filters {
+    --fixture-control-height: 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+    gap: 8px;
+  }
+  .day-strip {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-left: -4px;
+  }
+  .day-strip button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 0 4px;
+  }
+  .day-strip button.active {
+    flex: 1.5 1 0;
+    background: var(--gradient-ink);
+    color: var(--color-sand);
+  }
+  /* The real date field becomes the calendar button at the end of the strip. */
+  .filters > .date-switch {
+    grid-column: 3;
+    grid-row: 1;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    justify-content: center;
+  }
+  .filters > .date-switch > .icon-button {
+    display: none;
+  }
+  .filters .date-switch label {
+    justify-content: center;
+    padding: 0;
+    color: var(--color-text-muted);
+  }
+  .filters .date-switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+  }
+  .filters > .select-wrap {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .filters > .team-filter {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+  .filters > .select-wrap,
+  .filters .team-filter-trigger {
+    border-radius: 999px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .filters .select-wrap select {
+    padding: 0;
+    font-weight: 700;
+  }
+  .filters .team-filter {
+    min-width: 0;
+  }
+  .filters .team-filter-panel {
+    grid-column: 1 / -1;
+  }
+  .program-odds-note {
+    font-size: 12px;
+  }
+
+  /* Programme row: status | home and away with their own score | chevron. */
+  .fixture-row {
+    grid-template-columns: 44px minmax(0, 1fr) 16px;
+    grid-template-rows: auto auto auto;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 12px 14px 12px 16px;
+    align-items: center;
+  }
+  .fixture-row .fixture-time {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-right: 0;
+    padding: 0;
+    gap: 2px;
+    align-self: center;
+  }
+  .fixture-row .fixture-time strong {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fixture-row .fixture-time > span {
+    display: none;
+  }
+  .fixture-row .fixture-short {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .fixture-row.status-finished .fixture-time strong,
+  .fixture-row.status-postponed .fixture-time strong,
+  .fixture-row.status-cancelled .fixture-time strong {
+    display: none;
+  }
+  .fixture-row.status-live .fixture-short {
+    color: var(--color-primary);
+  }
+  .fixture-row .fixture-team,
+  .fixture-row .fixture-team.home,
+  .fixture-row .fixture-team.away {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    justify-content: stretch;
+    text-align: left;
+    gap: 8px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .fixture-row .fixture-team.home {
+    grid-row: 1;
+  }
+  .fixture-row .fixture-team.away {
+    grid-row: 2;
+  }
+  .fixture-row .fixture-team > span[title] {
+    grid-column: 2;
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fixture-row .fixture-team .team-badge {
+    grid-column: 1;
+    grid-row: 1;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+  }
+  .fixture-row .team-badge > span {
+    display: none;
+  }
+  .fixture-row .team-badge img {
+    width: 22px;
+    height: 22px;
+  }
+  .fixture-row .team-score {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 18px;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .fixture-row .fixture-team.winner {
+    font-weight: 800;
+  }
+  .fixture-row .fixture-team.loser,
+  .fixture-row .fixture-team.loser .team-score {
+    color: var(--color-text-soft);
+    font-weight: 600;
+  }
+  .fixture-row.status-live .team-score {
+    color: var(--color-primary);
+  }
+  .fixture-row .fixture-vs,
+  .fixture-row .fixture-vs.score,
+  .fixture-row .fixture-venue {
+    display: none;
+  }
+  .fixture-row .analyze-link,
+  .fixture-row.has-score .analyze-link {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    justify-self: end;
+    font-size: 0;
+    gap: 0;
+    color: var(--color-text-soft);
+  }
+  .fixture-row .fixture-odds {
+    grid-column: 2 / 4;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 4px;
+    justify-content: stretch;
+  }
+  .fixture-row .fixture-odds.no-odds {
+    display: none;
+  }
+  .fixture-row .fixture-odd {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: var(--color-tint-row);
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+  .fixture-row .fixture-odd strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .fixture-row .fixture-odds-caption {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 11px;
+  }
+
+  /* Day recap: four figures on one line instead of four tiles. */
+  .recap-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 12px 4px;
+  }
+  .recap-summary > div {
+    border: 0;
+    padding: 0 4px;
+    background: none;
+    text-align: center;
+    gap: 2px;
+    border-radius: 0;
+  }
+  .recap-summary strong {
+    font-size: 20px;
+  }
+  .recap-summary span {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Combi finder lives on its own page on mobile; the programme links to it. */
+  .combi-teaser {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 20px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--color-text);
+    text-align: left;
+  }
+  .combi-teaser-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--color-tint);
+    color: var(--color-primary);
+  }
+  .combi-teaser strong {
+    display: block;
+    font-size: 15px;
+  }
+  .combi-teaser small {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .recap-long,
+  .model-switch-word {
+    display: none;
+  }
+  .recap-short {
+    display: block;
+  }
+  footer > span:last-child {
+    max-width: none;
+  }
+  #program + .section-title {
+    margin-top: 0;
+  }
+  .program-odds-note {
+    display: none;
+  }
+  .program-odds-note:has([role='status']) {
+    display: block;
+  }
+  .filters > .select-wrap > svg,
+  .filters .team-filter-trigger > svg:first-child {
+    display: none;
+  }
+  .filters .select-wrap select,
+  .filters .team-filter-trigger {
+    font-size: 16px;
+  }
+}
+
+/* ── Mobile v2: analysis page ── */
+.tab-short,
+.tab-mobile-only,
+.market-list,
+.mirror-panel,
+.recap-icon {
+  display: none;
+}
+@media (max-width: 720px) {
+  .match-topline {
+    margin-bottom: 10px;
+  }
+  .match-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    gap: 18px;
+    margin: 12px -16px 16px;
+    padding: 0 16px;
+    background: var(--color-canvas);
+    scrollbar-width: none;
+  }
+  .match-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .match-tabs a {
+    padding: 12px 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .tab-long {
+    display: none;
+  }
+  .tab-short,
+  .tab-mobile-only {
+    display: inline;
+  }
+  section {
+    scroll-margin-top: 56px;
+  }
+  .match-venue {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 12px;
+  }
+
+  /* Outcome after the whistle: a two-column checklist instead of ten bars. */
+  .recap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 8px 12px;
+  }
+  .recap-outcome {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    background: none;
+    border-radius: 0;
+    font-size: 13px;
+    color: var(--color-text-soft);
+  }
+  .recap-outcome.met {
+    background: none;
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+  .recap-icon {
+    display: grid;
+  }
+  .recap-outcome strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Bookmaker odds: one compact list, details on tap. */
+  .bet-workbench .player-table-scroll,
+  .bet-workbench .mobile-stats-toggle {
+    display: none;
+  }
+  .bet-workbench .market-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 0;
+  }
+  .bet-workbench .market-controls label {
+    display: grid;
+    gap: 4px;
+    justify-content: stretch;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .bet-workbench .market-controls select {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    font-size: 16px;
+  }
+  .bet-workbench .market-controls .text-button {
+    grid-column: 1 / -1;
+  }
+  .market-list {
+    display: block;
+    margin: 12px 0;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .market-list-head,
+  .market-item > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px 58px 52px;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .market-list-head {
+    padding: 8px 12px;
+    background: var(--color-tint-row);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .market-list-head > span:not(:first-child) {
+    text-align: right;
+  }
+  .market-item {
+    border-top: 1px solid var(--color-line-soft);
+  }
+  .market-item > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .market-item > summary::-webkit-details-marker {
+    display: none;
+  }
+  .market-item[open] > summary,
+  .market-item.picked > summary {
+    background: var(--color-tint-row);
+  }
+  .market-item-name {
+    font-weight: 600;
+    min-width: 0;
+  }
+  .market-item-model,
+  .market-item-history,
+  .market-item-odd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .market-item-model {
+    font-weight: 800;
+    color: var(--color-ink);
+  }
+  .market-item-history {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .market-item-odd {
+    justify-self: end;
+    min-width: 44px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: var(--color-tint);
+    color: var(--color-ink);
+    font-weight: 800;
+    text-align: center;
+  }
+  .market-item-odd.missing {
+    background: none;
+    color: var(--color-text-soft);
+    font-weight: 400;
+  }
+  .market-item-body {
+    display: grid;
+    gap: 10px;
+    padding: 4px 12px 14px;
+    background: var(--color-tint-row);
+    font-size: 13px;
+  }
+  .market-item-body dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+  }
+  .market-item-body dt {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+  .market-item-body dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .market-item-body dd small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .market-item-evidence summary {
+    font-size: 13px;
+  }
+  .market-item-evidence ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .market-item-body .secondary-button {
+    justify-self: start;
+  }
+  .market-list-note {
+    margin: 0;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-line-soft);
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  /* Goals and match statistics mirror "De vorm onder de loep": home | label | away. */
+  #goals .table-scroll,
+  #metrics .table-scroll {
+    display: none;
+  }
+  .mirror-panel {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 4px 14px;
+  }
+  .mirror-toggle {
+    margin: 10px 0 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .mirror-toggle button {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .mirror-head,
+  .mirror-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 64px;
+    align-items: center;
+    gap: 8px;
+  }
+  .mirror-head {
+    padding: 8px 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .mirror-head > :nth-child(2),
+  .mirror-label {
+    text-align: center;
+  }
+  .mirror-head > :last-child,
+  .mirror-row > :last-child {
+    text-align: right;
+  }
+  .mirror-row {
+    padding: 9px 0;
+    border-top: 1px solid var(--color-line-soft);
+  }
+  .mirror-value strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .mirror-value small,
+  .mirror-label small {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+  .mirror-label {
+    font-size: 13px;
+    color: var(--color-text);
+  }
+  .metrics-mirror {
+    margin-top: 0;
+  }
+
+  /* Head-to-head: three market tiles on one line. */
+  .h2h-markets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .h2h-markets > span {
+    display: grid;
+    gap: 2px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 720px) {
+  .h2h-row {
+    grid-template-columns: 74px minmax(0, 1fr) 46px minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .h2h-row > span:last-child {
+    display: none;
+  }
+  .h2h-row strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--color-text);
+  }
+  .h2h-row strong:nth-child(2) {
+    text-align: right;
+  }
+  .h2h-row b {
+    font-weight: 800;
+    color: var(--color-ink);
+  }
+  .match-venue {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 4px 6px;
+  }
+  .match-venue > span {
+    display: none;
+  }
+  .bet-workbench .market-controls select {
+    padding: 0 32px 0 12px;
+    line-height: 38px;
+  }
+  .market-list-head > span:last-child {
+    text-align: center;
+    padding-left: 8px;
+  }
+}
+
+/* ── Mobile v2: combi page ── */
+@media (max-width: 720px) {
+  .combinations-page .page-heading h1 {
+    font-size: 26px;
+  }
+  .combinations-page .page-heading p {
+    font-size: 13px;
+  }
+  .combo-start-date {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+  }
+  .combo-start-date input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    color: var(--color-text);
+    border-radius: 12px;
+  }
+  .combo-finder-compact {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .combo-finder .market-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 10px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
+  .combo-finder .market-controls label {
+    display: grid;
+    justify-content: stretch;
+    gap: 4px;
+    align-content: end;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .combo-finder .market-controls .combo-assessment-control,
+  .combo-finder .market-controls > button {
+    grid-column: 1 / -1;
+  }
+  .combo-finder .market-controls select,
+  .combo-finder .market-controls input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .combo-finder .market-controls > button {
+    min-height: 48px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--gradient-ink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .combo-finder .market-controls > button:disabled {
+    opacity: 0.55;
   }
 }

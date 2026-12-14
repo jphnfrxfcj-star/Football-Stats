@@ -23,6 +23,7 @@ import {
   TrendingUp,
   Database,
   Check,
+  Layers3,
 } from 'lucide-react';
 import { api, isDemo } from '../api';
 import type { Fixture } from '../domain/models';
@@ -393,7 +394,10 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
             return (
               <FixtureRow key={f.id} fixture={f} navigate={navigate} now={now}>
                 {showOdds && (
-                  <span className="fixture-odds" aria-label={t('Wedstrijdodds')}>
+                  <span
+                    className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
+                    aria-label={t('Wedstrijdodds')}
+                  >
                     {(['home', 'draw', 'away'] as const).map((market, i) => (
                       <span
                         className="fixture-odd"
@@ -428,18 +432,32 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         )}
       {!loading && (!error || loadedDate.current === date) && <DayRecap fixtures={filtered} />}
       {date >= today() && (
-        <ComboFinder
-          key={date}
-          date={date}
-          navigate={navigate}
-          onSave={archive.add}
-          onRemove={archive.remove}
-          storageError={archive.error}
-          savedCombos={archive.combos}
-        />
+        <button className="combi-teaser" onClick={() => navigate('/combis')}>
+          <span className="combi-teaser-icon" aria-hidden="true">
+            <Layers3 size={18} />
+          </span>
+          <span>
+            <strong>{t('Combivoorstellen')}</strong>
+            <small>{t('Doelodd 2.00–3.00 · één bookmaker')}</small>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
       )}
       {date >= today() && (
-        <button className="text-button" onClick={() => navigate('/combis')}>
+        <div className="dashboard-combi">
+          <ComboFinder
+            key={date}
+            date={date}
+            navigate={navigate}
+            onSave={archive.add}
+            onRemove={archive.remove}
+            storageError={archive.error}
+            savedCombos={archive.combos}
+          />
+        </div>
+      )}
+      {date >= today() && (
+        <button className="text-button dashboard-combi" onClick={() => navigate('/combis')}>
           {t('Meer combivoorstellen en variatie →')}
         </button>
       )}

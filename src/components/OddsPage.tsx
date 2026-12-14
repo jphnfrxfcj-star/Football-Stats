@@ -359,7 +359,10 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                     <span>{t('Voordeel')}</span>
                   </div>
                   <ul className="petrol-odds-rows">
-                    {rows.map((row) => {
+                    {rows.map((row, index) => {
+                      const newLeague =
+                        index === 0 ||
+                        rows[index - 1].fixture.league.name !== row.fixture.league.name;
                       const isActive = active?.fixture.id === row.fixture.id;
                       const positive = row.edge !== null && row.edge > 0;
                       return (
@@ -387,7 +390,9 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                           >
                             <span className="petrol-time">{time(row.fixture.kickoff)}</span>
                             <span className="petrol-teams">
-                              <small>{t(row.fixture.league.name)}</small>
+                              <small className={newLeague ? undefined : 'petrol-league-repeat'}>
+                                {t(row.fixture.league.name)}
+                              </small>
                               <span>
                                 <Badge team={row.fixture.home} size="small" />
                                 {t(row.fixture.home.name)}
@@ -406,7 +411,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                                 <span style={{ width: `${row.probability ?? 0}%` }} />
                               </span>
                             </span>
-                            <span className="petrol-odd">
+                            <span className={`petrol-odd${row.quote ? '' : ' missing'}`}>
                               {row.quote ? decimal(row.quote.decimal) : '—'}
                               {row.quote && !row.recent && (
                                 <small className="petrol-snapshot">{t('momentopname')}</small>

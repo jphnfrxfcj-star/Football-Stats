@@ -25,10 +25,12 @@ export default function ModelSwitch() {
         aria-checked={choice === 'v2'}
         className={choice === 'v2' ? 'active' : undefined}
         disabled={isDemo}
+        aria-label={t('Model 2.0 (proef)')}
         title={isDemo ? t('Model 2.0 draait alleen met echte gegevens.') : undefined}
         onClick={() => setModelChoice('v2')}
       >
-        {t('Model 2.0')}
+        <span className="model-switch-word">{t('Model ')}</span>
+        {t('2.0')}
         <span className="model-switch-tag">{t('proef')}</span>
       </button>
     </div>

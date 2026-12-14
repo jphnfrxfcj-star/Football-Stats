@@ -466,3 +466,13 @@
   font-weight: 600;
   color: #6b4e17;
 }
+.petrol-odd.missing {
+  background: none;
+  color: var(--color-text-soft);
+  font-weight: 400;
+}
+@media (max-width: 720px) {
+  .petrol-league-repeat {
+    display: none;
+  }
+}

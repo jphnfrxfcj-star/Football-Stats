@@ -97,10 +97,18 @@ test('spotlight links to its analysis and enrichment is clearly labelled in demo
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('program shows 1X2 prices without the old historical combo section', async ({ page }) => {
+test('program shows 1X2 prices without the old historical combo section', async ({
+  page,
+}, info) => {
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Odds en combibouwer' })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Combi x2 tot x3' })).toBeVisible();
+  if (info.project.name === 'mobile') {
+    // On phones the finder lives on the combi page; the programme links to it.
+    await expect(page.getByRole('region', { name: 'Combi x2 tot x3' })).toBeHidden();
+    await expect(page.locator('.combi-teaser')).toBeVisible();
+  } else {
+    await expect(page.getByRole('region', { name: 'Combi x2 tot x3' })).toBeVisible();
+  }
   const row = page.locator('.fixture-row').first();
   await expect(row.locator('.fixture-odd')).toHaveCount(3);
   await expect(row.locator('.fixture-odd small')).toHaveText(['1', 'X', '2']);
@@ -119,21 +127,33 @@ test('past programs show results without prematch price cells', async ({ page })
 
 test('Unibet analysis compares prices and builds a joint-history concept without multiplying odds', async ({
   page,
-}) => {
+}, info) => {
   await page.goto('/match/demo-2026-09-14-0');
   const work = page.getByLabel('Odds versus statistiek');
   await expect(work.getByLabel('Analysebookmaker')).toHaveValue('Unibet België');
   await expect(work.locator('input')).toHaveCount(0);
-  const row = work
-    .locator('tbody tr')
-    .filter({ has: page.getByLabel('Over 2.5 goals odd', { exact: true }) });
-  await expect(row.getByLabel('Over 2.5 goals odd', { exact: true })).toHaveText('Geen prijs');
-  await row.getByRole('button', { name: 'Toevoegen' }).click();
-  await work
-    .locator('tbody tr')
-    .filter({ has: page.getByLabel('Beide teams scoren odd', { exact: true }) })
-    .getByRole('button', { name: 'Toevoegen' })
-    .click();
+  if (info.project.name === 'mobile') {
+    // Phones show one compact market list; details and the builder action open on tap.
+    await expect(work.locator('.player-table-scroll')).toBeHidden();
+    for (const market of ['Over 2.5 goals', 'Beide teams scoren']) {
+      const item = work.locator('.market-item').filter({ hasText: market });
+      await expect(item.locator('.market-item-odd')).toHaveText('—');
+      await item.locator('summary').first().click();
+      await expect(item).toContainText('Geen prijs');
+      await item.getByRole('button', { name: 'Toevoegen aan builder' }).click();
+    }
+  } else {
+    const row = work
+      .locator('tbody tr')
+      .filter({ has: page.getByLabel('Over 2.5 goals odd', { exact: true }) });
+    await expect(row.getByLabel('Over 2.5 goals odd', { exact: true })).toHaveText('Geen prijs');
+    await row.getByRole('button', { name: 'Toevoegen' }).click();
+    await work
+      .locator('tbody tr')
+      .filter({ has: page.getByLabel('Beide teams scoren odd', { exact: true }) })
+      .getByRole('button', { name: 'Toevoegen' })
+      .click();
+  }
   const slip = work.getByLabel('Betbuilder concept');
   await expect(slip).toContainText('Gecombineerde prijs nog niet bevestigd');
   await slip.getByText('Bookmakerprijs toevoegen (optioneel)', { exact: true }).click();
@@ -156,7 +176,8 @@ test('past dates and past match pages do not display odds or a builder', async (
   await expect(page.getByLabel('Betbuilder concept')).toHaveCount(0);
 });
 
-test('multi-day x2-x3 finder remains visible on an empty program date', async ({ page }) => {
+test('multi-day x2-x3 finder remains visible on an empty program date', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'On phones the finder lives on the combi page');
   let apiPath = '';
   page.on('request', (request) => {
     if (/\/src\/api\.ts(?:\?|$)/.test(request.url())) apiPath = request.url();
