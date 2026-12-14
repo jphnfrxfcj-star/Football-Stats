@@ -195,11 +195,16 @@ export default function BetWorkbench({
                     <small>
                       {t(
                         quote
-                          ? quote.updatedAt
-                            ? tr('Bijgewerkt {0}', [
-                                new Date(quote.updatedAt).toLocaleString(locale()),
+                          ? quote.observedAt &&
+                            Date.now() - Date.parse(quote.observedAt) > 15 * 60000
+                            ? tr('Eerder opgehaald {0} · controleer de prijs', [
+                                new Date(quote.observedAt).toLocaleString(locale()),
                               ])
-                            : 'Momentopname · tijdstip onbekend'
+                            : quote.updatedAt
+                              ? tr('Bijgewerkt {0}', [
+                                  new Date(quote.updatedAt).toLocaleString(locale()),
+                                ])
+                              : 'Momentopname · tijdstip onbekend'
                           : 'Niet aangeboden in deze feed',
                       )}
                     </small>

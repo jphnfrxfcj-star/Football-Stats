@@ -26,7 +26,11 @@ export function programPrices(fixture: Fixture, report: OddsSnapshot | null, now
       quotes[market] = q;
   }
   const selected = Object.values(quotes);
-  const snapshot = selected.some((q) => !q.updatedAt);
+  // A price without its own change time, or one observed more than 15 minutes ago (the last
+  // good copy of a failing feed), is shown as a snapshot.
+  const snapshot = selected.some(
+    (q) => !q.updatedAt || now - Date.parse(q.observedAt ?? '') > 15 * 60000,
+  );
   const detail = selected
     .map(
       (q) =>

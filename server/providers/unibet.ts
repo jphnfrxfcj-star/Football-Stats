@@ -131,6 +131,8 @@ async function read(path: string) {
   }
 }
 
+/** How long the last successful Unibet read may stand in for a failing feed. */
+export const LAST_GOOD_SECONDS = 6 * 3600;
 // Log only reviewed codes. Never forward provider payloads, URLs or cache errors.
 async function cachedFeed<T>(
   service: FootballService,
@@ -140,9 +142,23 @@ async function cachedFeed<T>(
   load: () => Promise<T>,
   knownMiss = false,
 ) {
+  // Every successful source read also refreshes a longer-lived copy. When the feed refuses
+  // (for example HTTP 410) or another instance holds the lock, that copy is served instead.
+  // Quotes keep their original observation time, so the app can label them as older.
+  const lastGood = `${key}:last-good`;
+  const remember = async () => {
+    const data = await load();
+    await service.repo?.cache?.(lastGood, data, LAST_GOOD_SECONDS).catch(() => undefined);
+    return data;
+  };
   try {
-    return await service.cached(key, 300, load, 'provider_cache', knownMiss);
+    return await service.cached(key, 300, remember, 'provider_cache', knownMiss);
   } catch (error) {
+    const stale = await service.repo?.cached?.<T>(lastGood).catch(() => null);
+    if (stale != null) {
+      console.warn('Unibet served last good copy', { division, stage });
+      return stale;
+    }
     const reason =
       error instanceof FeedError
         ? error.reason
@@ -316,6 +332,13 @@ async function boardQuotes(
   return { quotes: results.flat(), failed };
 }
 
+// Prices observed more than ten minutes ago come from the last good copy of a failing feed.
+function olderNote(quotes: OddsQuote[], now = Date.now()) {
+  const oldest = Math.min(...quotes.map((q) => Date.parse(q.observedAt ?? '') || now));
+  return now - oldest > 600000
+    ? ` Unibet antwoordt tijdelijk niet; een deel van de prijzen is eerder opgehaald (oudste ${new Date(oldest).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' })}).`
+    : '';
+}
 export async function unibetOdds(
   service: FootballService,
   fixtures?: Fixture[],
@@ -356,7 +379,7 @@ export async function unibetOdds(
       kind: 'feed',
       fetchedAt: new Date().toISOString(),
       quotes: [...listed, ...quotes],
-      message: `Unibet België: beschikbare pre-matchprijzen voor de komende acht dagen, maximaal elke vijf minuten opgehaald. Quoteringstijdstip is de laatste prijswijziging. Geen automatische betbuilderprijs.${failed || failedLists ? ' Sommige wedstrijden konden niet worden opgehaald.' : ''}`,
+      message: `Unibet België: beschikbare pre-matchprijzen voor de komende acht dagen, maximaal elke vijf minuten opgehaald. Quoteringstijdstip is de laatste prijswijziging. Geen automatische betbuilderprijs.${failed || failedLists ? ' Sommige wedstrijden konden niet worden opgehaald.' : ''}${olderNote([...listed, ...quotes])}`,
     };
   };
   return fixtures || mode === 'program' ? load() : service.cached('odds:unibet-be:v4', 300, load);
