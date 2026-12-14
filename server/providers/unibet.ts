@@ -1,3 +1,4 @@
+import { isUpcoming } from '../../src/analysis/recap';
 import { measurePhase } from '../timing';
 import { BusyError } from '../errors';
 import {
@@ -226,20 +227,51 @@ export async function storedListPrices(service: FootballService, fixtures: Fixtu
   return { quotes, complete: upcoming.length > 0 && covered === upcoming.length };
 }
 
-function leagueEvents(service: FootballService, division: Division) {
+function leagueEvents(service: FootballService, division: Division, knownMiss = false) {
   const { unibet: path, group } = competitions[division];
-  return cachedFeed(service, division, 'list', listKey(division), async () => {
-    const { events } = z
-      .object({ events: z.array(z.unknown()) })
-      .parse(await read(`listView/${path}/all/matches.json`));
-    return validRows(
-      events,
-      z.object({ event: eventSchema, betOffers: z.unknown().optional() }),
-      'list',
-    )
-      .filter(({ event }) => event.groupId === group && event.sport === 'FOOTBALL')
-      .map(({ event, betOffers }) => ({ ...event, prices: listPrices(event, betOffers) }));
-  });
+  return cachedFeed(
+    service,
+    division,
+    'list',
+    listKey(division),
+    async () => {
+      const { events } = z
+        .object({ events: z.array(z.unknown()) })
+        .parse(await read(`listView/${path}/all/matches.json`));
+      return validRows(
+        events,
+        z.object({ event: eventSchema, betOffers: z.unknown().optional() }),
+        'list',
+      )
+        .filter(({ event }) => event.groupId === group && event.sport === 'FOOTBALL')
+        .map(({ event, betOffers }) => ({ ...event, prices: listPrices(event, betOffers) }));
+    },
+    knownMiss,
+  );
+}
+
+/** A league list covers multiple dates. Warm it once without requesting individual markets. */
+export async function prepareListOdds(service: FootballService, fixtures: Fixture[]) {
+  const now = Date.now();
+  const requested = [...new Set(fixtures.filter((f) => isUpcoming(f, now)).map(fixtureDivision))];
+  let misses: Set<string> | undefined;
+  if (requested.length > 1) {
+    try {
+      misses = await service.repo?.preloadProviderCache?.(requested.map(listKey));
+    } catch {
+      console.warn('Unibet bulk cache read failed');
+    }
+  }
+  let failed = 0;
+  for (let i = 0; i < requested.length; i += 2) {
+    const results = await Promise.allSettled(
+      requested
+        .slice(i, i + 2)
+        .map((division) => leagueEvents(service, division, misses?.has(listKey(division)))),
+    );
+    failed += results.filter((result) => result.status === 'rejected').length;
+  }
+  return { lists: requested.length, failed };
 }
 
 type Event = z.infer<typeof eventSchema>;

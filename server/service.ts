@@ -121,6 +121,24 @@ export class FootballService {
       await this.maintenance('unlock', () => this.repo.unlock(preparationKey));
     }
   }
+  async prepareFuturePrograms(dates: string[], load: (dates: string[]) => Promise<Fixture[]>) {
+    const lock = 'program-prewarm:week:' + this.scope();
+    if (!(await this.repo.lock(lock))) return null;
+    try {
+      await this.repo.extendLock(lock, 16 * 60);
+      const fixtures = await this.repo.saveFixtures(await load(dates));
+      await this.repo.cachePrograms(
+        dates.map((date) => ({
+          key: `${this.scope()}:fixtures:${date}`,
+          fixtures: fixtures.filter((f) => f.sourceDate === date),
+        })),
+        300,
+      );
+      return fixtures;
+    } finally {
+      await this.maintenance('unlock', () => this.repo.unlock(lock));
+    }
+  }
   async fixture(id: string) {
     const saved = await this.repo.fixture(id);
     if (saved && !saved.refs.some((r) => r.provider === this.provider.name)) return null;

@@ -30,7 +30,8 @@ export class MultiLeagueProvider implements FootballDataProvider {
   async leagues() {
     return (await Promise.all(this.providers.map((p) => p.leagues()))).flat();
   }
-  async fixtures(date: string) {
+  async fixtures(date: string | readonly string[]) {
+    if (Array.isArray(date) && !date.length) return [];
     return (await Promise.all(this.providers.map((p) => p.fixtures(date))))
       .flat()
       .sort((a, b) => a.kickoff.localeCompare(b.kickoff));

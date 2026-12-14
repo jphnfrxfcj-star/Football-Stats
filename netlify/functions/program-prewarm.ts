@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions';
 import { refreshToken } from '../../server/nightly-refresh';
 import { programPrewarmEnabled } from '../../server/program-prewarm';
 
-/** Keep the current Brussels day ready using existing source TTLs and locks. */
+/** Keep the current Brussels day and the next seven days ready using existing source TTLs and locks. */
 export const config: Config = { schedule: '*/5 * * * *' };
 export default async () => {
   if (!programPrewarmEnabled()) return;
