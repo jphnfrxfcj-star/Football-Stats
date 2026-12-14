@@ -156,16 +156,38 @@ async function cachedFeed<T>(
   }
 }
 
+// List responses already contain the match result market for many future dates.
+// Capture observation time on the source read, never when serving the cache.
+function listPrices(event: Event, offers: unknown): OddsQuote[] {
+  if (!Array.isArray(offers)) return [];
+  for (const raw of offers) {
+    const parsed = offerSchema.safeParse(raw);
+    if (
+      !parsed.success ||
+      parsed.data.eventId !== event.id ||
+      parsed.data.criterion.id !== 1001159858
+    )
+      continue;
+    const quotes = normalizeUnibet({ events: [event], betOffers: [parsed.data] });
+    if (quotes.length === 3 && new Set(quotes.map((q) => q.market)).size === 3) return quotes;
+  }
+  return [];
+}
+
 function leagueEvents(service: FootballService, division: Division) {
   const { unibet: path, group } = competitions[division];
-  return cachedFeed(service, division, 'list', `odds:unibet-be:list:v1:${path}`, async () => {
+  return cachedFeed(service, division, 'list', `odds:unibet-be:list:v2:${path}`, async () => {
     const { events } = z
       .object({ events: z.array(z.unknown()) })
       .parse(await read(`listView/${path}/all/matches.json`));
-    return validRows(events, z.object({ event: eventSchema }), 'list');
-  }).then((rows) =>
-    rows.map((row) => row.event).filter((e) => e.groupId === group && e.sport === 'FOOTBALL'),
-  );
+    return validRows(
+      events,
+      z.object({ event: eventSchema, betOffers: z.unknown().optional() }),
+      'list',
+    )
+      .filter(({ event }) => event.groupId === group && event.sport === 'FOOTBALL')
+      .map(({ event, betOffers }) => ({ ...event, prices: listPrices(event, betOffers) }));
+  });
 }
 
 type Event = z.infer<typeof eventSchema>;
@@ -261,6 +283,7 @@ async function boardQuotes(
 export async function unibetOdds(
   service: FootballService,
   fixtures?: Fixture[],
+  mode: 'full' | 'program' = 'full',
 ): Promise<OddsSnapshot> {
   const load = async (): Promise<OddsSnapshot> => {
     const now = Date.now();
@@ -287,17 +310,20 @@ export async function unibetOdds(
       .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
       .sort((a, b) => Date.parse(a.event.start) - Date.parse(b.event.start))
       .slice(0, fixtures ? fixtures.length : 24);
-    const { quotes, failed } = await boardQuotes(service, upcoming);
+    const listed = mode === 'program' ? upcoming.flatMap(({ event }) => event.prices) : [];
+    const missing =
+      mode === 'program' ? upcoming.filter(({ event }) => !event.prices.length) : upcoming;
+    const { quotes, failed } = await boardQuotes(service, missing);
     if (upcoming.length && failed === upcoming.length) throw new Error('Unibet events unavailable');
     return {
       source: 'Unibet België · openbare sportsbookfeed',
       kind: 'feed',
       fetchedAt: new Date().toISOString(),
-      quotes,
+      quotes: [...listed, ...quotes],
       message: `Unibet België: beschikbare pre-matchprijzen voor de komende acht dagen, maximaal elke vijf minuten opgehaald. Quoteringstijdstip is de laatste prijswijziging. Geen automatische betbuilderprijs.${failed || failedLists ? ' Sommige wedstrijden konden niet worden opgehaald.' : ''}`,
     };
   };
-  return fixtures ? load() : service.cached('odds:unibet-be:v4', 300, load);
+  return fixtures || mode === 'program' ? load() : service.cached('odds:unibet-be:v4', 300, load);
 }
 
 /** Fetch only the opened match; unrelated event failures must not remove its odds. */

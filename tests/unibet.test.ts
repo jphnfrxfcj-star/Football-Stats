@@ -296,3 +296,86 @@ it('does not turn a malformed league list into a cached empty success', async ()
     warn.mockRestore();
   }
 });
+
+const resultOffer = {
+  eventId: event.id,
+  criterion: { id: 1001159858 },
+  outcomes: ['OT_ONE', 'OT_CROSS', 'OT_TWO'].map((type, index) => ({
+    type,
+    id: index + 10,
+    status: 'OPEN',
+    odds: 2100 + index * 100,
+    changedDate: '2026-09-13T09:00:00Z',
+  })),
+};
+
+async function programFeed(raw: unknown) {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  const { demoFixtures } = await import('../src/demo/data');
+  const base = demoFixtures('2026-09-14')[0];
+  const fixture = {
+    ...base,
+    kickoff: event.start,
+    home: { ...base.home, name: 'Leeds' },
+    away: { ...base.away, name: 'Newcastle' },
+  };
+  const fetcher = vi.fn<typeof fetch>(async (url) =>
+    String(url).includes('listView')
+      ? Response.json({ events: [{ event, betOffers: raw }] })
+      : Response.json({ events: [event], betOffers: [offer, resultOffer] }),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  const cache = new Map<string, unknown>();
+  const service = {
+    cached: async (key: string, _ttl: number, loader: () => Promise<unknown>) => {
+      if (!cache.has(key)) cache.set(key, await loader());
+      return cache.get(key);
+    },
+  };
+  return {
+    fetcher,
+    fixture,
+    load: (mode: 'program' | 'full' = 'program', f = fixture) =>
+      unibetOdds(service as never, [f], mode),
+  };
+}
+
+it('uses one complete listed 1X2 without an event read, preserves observation time and keeps full markets independent', async () => {
+  const { fetcher, load, fixture } = await programFeed([resultOffer]);
+  const first = await load();
+  expect(first.quotes.map((q) => q.market)).toEqual(['home', 'draw', 'away']);
+  vi.advanceTimersByTime(60000);
+  expect((await load()).quotes).toEqual(first.quotes);
+  expect((await load('program', { ...fixture, kickoff: '2026-09-14T20:00:00Z' })).quotes).toEqual(
+    [],
+  );
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect((await load('full')).quotes.map((q) => q.market)).toContain('over15');
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  { offers: [{ ...resultOffer, eventId: 99 }] },
+  { offers: [{ ...resultOffer, outcomes: resultOffer.outcomes.slice(1) }] },
+  {
+    offers: [
+      {
+        ...resultOffer,
+        outcomes: resultOffer.outcomes.map((o) => ({ ...o, status: 'SUSPENDED' })),
+      },
+    ],
+  },
+  { offers: [{ ...resultOffer, criterion: { id: 5 } }] },
+  { offers: [null] },
+  { offers: undefined },
+])(
+  'falls back to the event when the list cannot supply the entire market ($#)',
+  async ({ offers }) => {
+    const { fetcher, load } = await programFeed(offers);
+    expect(
+      (await load()).quotes.filter((q) => ['home', 'draw', 'away'].includes(q.market)),
+    ).toHaveLength(3);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  },
+);

@@ -181,9 +181,10 @@ export async function getOdds(
   service: FootballService,
   fixture?: Fixture,
   fixtures?: Fixture[],
+  mode: 'full' | 'program' = 'full',
 ): Promise<OddsSnapshot> {
   const [unibet, comparison] = await Promise.allSettled([
-    fixture ? unibetMatchOdds(service, fixture) : unibetOdds(service, fixtures),
+    fixture ? unibetMatchOdds(service, fixture) : unibetOdds(service, fixtures, mode),
     comparisonOdds(service),
   ]);
   if (unibet.status === 'fulfilled')

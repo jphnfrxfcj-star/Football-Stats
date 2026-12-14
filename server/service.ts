@@ -254,7 +254,7 @@ export class FootballService {
         quotes: [],
         message: 'Geen komende wedstrijden.',
       };
-    const report = await getOdds(this, undefined, fixtures);
+    const report = await getOdds(this, undefined, fixtures, 'program');
     return {
       ...report,
       quotes: fixtures
