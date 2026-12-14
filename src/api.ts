@@ -1,4 +1,4 @@
-import { cachedRead } from './lib/read-cache';
+import { cachedRead, seedRead } from './lib/read-cache';
 import type { ShadowReport } from '../server/model-v2/report';
 import type { ModelV2Estimates } from '../server/model-v2/estimates';
 import type { ComboResult } from './domain/combo-history';
@@ -19,7 +19,31 @@ export interface AnalysisResponse {
   analysis: Analysis;
   probabilities: Probability[];
 }
+export interface ProgramResponse {
+  fixtures: Fixture[];
+  /** Stored 1/X/2 list prices; null when none were ready within the server's short budget. */
+  prices: { complete: boolean; report: OddsSnapshot } | null;
+}
 export const api = {
+  /** Fixtures for a day plus already stored prices. Shares the fixture list with Analyse. */
+  program: async (
+    date: string,
+    signal?: AbortSignal,
+    refresh = false,
+  ): Promise<ProgramResponse> => {
+    if (isDemo) return { fixtures: await api.fixtures(date, signal, refresh), prices: null };
+    const raw = await cachedRead<ProgramResponse | Fixture[]>(
+      `program?date=${date}`,
+      signal,
+      refresh,
+    );
+    // A plain list (an older server) is the fixtures without stored prices.
+    const result: ProgramResponse = Array.isArray(raw)
+      ? { fixtures: raw, prices: null }
+      : { fixtures: Array.isArray(raw?.fixtures) ? raw.fixtures : [], prices: raw?.prices ?? null };
+    seedRead(`fixtures?date=${date}`, result.fixtures);
+    return result;
+  },
   modelV2Report: (signal?: AbortSignal): Promise<ShadowReport> => get('model-v2/report', signal),
   modelV2Estimates: (date: string, signal?: AbortSignal): Promise<ModelV2Estimates> =>
     get(`model-v2/estimates?date=${encodeURIComponent(date)}`, signal),

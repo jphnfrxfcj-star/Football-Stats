@@ -18,12 +18,10 @@ for (const width of [360, 390])
     );
     await firstRow.hover();
     await expect(firstRow).toHaveCSS('background-color', restingBackground);
-    // Rows without prices hide their empty odds strip; check the layout on a priced row.
-    await expect(page.locator('.fixture-odds.no-odds').first()).toBeHidden();
+    // Rows without prices keep their odds strip (calm, empty) so nothing shifts later.
+    await expect(page.locator('.fixture-odds.no-odds').first()).toBeVisible();
     const programRow = page.locator('.fixture-row').first();
     const programLayout = await programRow.evaluate((row) => {
-      // Demo data has no prices; show the strip to measure the priced layout.
-      row.querySelector('.fixture-odds')?.classList.remove('no-odds');
       const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
       const home = box('.fixture-team.home .team-badge');
       const away = box('.fixture-team.away .team-badge');

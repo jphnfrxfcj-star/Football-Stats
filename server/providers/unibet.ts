@@ -174,9 +174,45 @@ function listPrices(event: Event, offers: unknown): OddsQuote[] {
   return [];
 }
 
+const listKey = (division: Division) => `odds:unibet-be:list:v2:${competitions[division].unibet}`;
+
+/**
+ * Program prices from league lists that are already stored and still valid. One cache read,
+ * never a lock, a wait or a bookmaker request. A missing, expired or unreadable list simply
+ * leaves those fixtures without stored prices; the regular odds request covers them.
+ */
+export async function storedListPrices(service: FootballService, fixtures: Fixture[]) {
+  const now = Date.now();
+  const upcoming = fixtures.filter((f) => f.kickoffKnown !== false && Date.parse(f.kickoff) > now);
+  const divisions = [...new Set(upcoming.map(fixtureDivision))];
+  const keys = divisions.map(listKey);
+  if (service.repo?.preloadProviderCache && keys.length > 1)
+    await service.repo.preloadProviderCache(keys);
+  const lists = await Promise.all(
+    divisions.map(async (division) => {
+      const events = await service.repo.cached<(Event & { prices: OddsQuote[] })[]>(
+        listKey(division),
+      );
+      return events ?? [];
+    }),
+  );
+  const events = lists.flat().filter((e) => e.state === 'NOT_STARTED' && Date.parse(e.start) > now);
+  const quotes: OddsQuote[] = [];
+  let covered = 0;
+  for (const fixture of upcoming) {
+    const event = events.find((e) => matchesFixture(e, fixture));
+    // Only a complete 1/X/2 set from the list counts; listPrices already enforces this.
+    if (event?.prices?.length === 3) {
+      quotes.push(...event.prices);
+      covered++;
+    }
+  }
+  return { quotes, complete: upcoming.length > 0 && covered === upcoming.length };
+}
+
 function leagueEvents(service: FootballService, division: Division) {
   const { unibet: path, group } = competitions[division];
-  return cachedFeed(service, division, 'list', `odds:unibet-be:list:v2:${path}`, async () => {
+  return cachedFeed(service, division, 'list', listKey(division), async () => {
     const { events } = z
       .object({ events: z.array(z.unknown()) })
       .parse(await read(`listView/${path}/all/matches.json`));

@@ -3,7 +3,7 @@ import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
 import FixtureRow from './FixtureRow';
 import EmptyFixtures from './EmptyFixtures';
-import { t, locale } from '../i18n';
+import { t, locale, tr } from '../i18n';
 import ComboHistory from './ComboHistory';
 import { useComboHistory } from './useComboHistory';
 import { programPrices } from '../analysis/program-prices';
@@ -51,11 +51,20 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     setRefreshing(true);
     setError('');
     api
-      .fixtures(date, controller.signal, retry > 0)
-      .then((f) => {
+      .program(date, controller.signal, retry > 0)
+      .then(({ fixtures: f, prices }) => {
         if (!controller.signal.aborted) {
           loadedDate.current = date;
           setFixtures(f);
+          // Stored prices arrive with the list. A complete set needs no separate odds request.
+          if (prices) {
+            setOdds((current) =>
+              current?.date === date && !current.stored
+                ? current
+                : { date, report: prices.report, stored: true },
+            );
+            setStoredComplete(prices.complete ? date : '');
+          } else setStoredComplete('');
         }
       })
       .catch((e) => {
@@ -92,7 +101,12 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
   const leagues = [...new Map(fixtures.map((f) => [f.league.id, f.league])).values()].sort((a, b) =>
     a.name.localeCompare(b.name, locale()),
   );
-  const [odds, setOdds] = useState<{ date: string; report: OddsSnapshot } | null>(null),
+  const [odds, setOdds] = useState<{
+      date: string;
+      report: OddsSnapshot;
+      stored?: boolean;
+    } | null>(null),
+    [storedComplete, setStoredComplete] = useState(''),
     [oddsLoading, setOddsLoading] = useState(false),
     [oddsError, setOddsError] = useState(''),
     [oddsRetry, setOddsRetry] = useState(0);
@@ -106,11 +120,23 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     setOddsError('');
     setOddsLoading(false);
     if (!hasUpcoming) return () => c.abort();
+    // Complete stored prices came with the list; a manual odds refresh still asks again.
+    if (storedComplete === date && oddsRetry === 0) return () => c.abort();
     setOddsLoading(true);
     api
       .programOdds(date, c.signal)
       .then((report) => {
-        if (!c.signal.aborted) setOdds({ date, report });
+        if (!c.signal.aborted)
+          // Keep stored list prices alongside the fresh response. Price selection takes the
+          // newest quote per market, so an older stored price never replaces a newer one.
+          setOdds((current) =>
+            current?.date === date && current.stored
+              ? {
+                  date,
+                  report: { ...report, quotes: [...report.quotes, ...current.report.quotes] },
+                }
+              : { date, report },
+          );
       })
       .catch((e) => {
         if (!c.signal.aborted) setOddsError(e.message);
@@ -119,7 +145,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         if (!c.signal.aborted) setOddsLoading(false);
       });
     return () => c.abort();
-  }, [date, hasUpcoming, oddsRetry]);
+  }, [date, hasUpcoming, oddsRetry, storedComplete]);
   const [recoveredDate, setRecoveredDate] = useState('');
   useEffect(() => {
     if (!hasUpcoming || oddsLoading || recoveredDate === date) return;
@@ -145,9 +171,18 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     .map((f, i) => ({ f, i }))
     .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
     .map(({ f }) => f);
+  // Upcoming rows on this day that still have no complete price set, once loading settled.
+  const missingPrices =
+    hasUpcoming && !oddsLoading && odds?.date === date
+      ? filtered.filter((f) => isUpcoming(f, now) && !programPrices(f, odds.report, now).bookmaker)
+          .length
+      : 0;
   const changeDate = (next: string) => {
     if (!next || next === date) return;
     setDate(next);
+    // A manual refresh applies to its own day only; other days reuse valid cached lists.
+    setRetry(0);
+    setOddsRetry(0);
     setFixtures([]);
     setLoading(true);
     setLeague('all');
@@ -317,15 +352,27 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         onTeamChange={setTeam}
       />
       {hasUpcoming && (
-        <p className="program-odds-note">
-          {t('Thuis · Gelijk · Uit. Voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.')}
-          {oddsError ? (
-            <>
-              <span role="status">{t(' Odds tijdelijk niet beschikbaar.')}</span>{' '}
-            </>
-          ) : (
-            t(' Open een wedstrijd voor de volledige analyse.')
-          )}{' '}
+        // One bar with a fixed footprint from the first render: only its text changes, so the
+        // rows below never move when prices load, stay missing or recover.
+        <p className={`program-odds-note${oddsError || missingPrices ? ' attention' : ''}`}>
+          <span className="program-odds-status">
+            {oddsError ? (
+              <span role="status">{t('Odds tijdelijk niet beschikbaar.')}</span>
+            ) : oddsLoading ? (
+              t('Odds laden…')
+            ) : missingPrices ? (
+              t(
+                tr(
+                  missingPrices === 1
+                    ? 'Nog geen odds voor {0} wedstrijd.'
+                    : 'Nog geen odds voor {0} wedstrijden.',
+                  [missingPrices],
+                ),
+              )
+            ) : (
+              t('1 · X · 2 met voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.')
+            )}
+          </span>
           <button
             className="text-button"
             disabled={oddsLoading}

@@ -8,6 +8,7 @@ import { ServiceError, BusyError, sourceUnavailable } from './errors';
 export { BusyError } from './errors';
 import { buildSpotlight } from '../src/analysis/spotlight';
 import { getOdds } from './providers/odds';
+import { storedListPrices } from './providers/unibet';
 import type { Fixture, MatchData, Team } from '../src/domain/models';
 import { before } from '../src/domain/models';
 import { analyze } from '../src/analysis/engine';
@@ -243,6 +244,38 @@ export class FootballService {
       },
       'analysis_results',
     );
+  }
+  /**
+   * The day's fixtures plus 1/X/2 prices that are already stored. The list never waits on
+   * prices: a slow or failing price read is dropped after a short budget. Prices stay out
+   * of the fixtures cache; their observation times are the original source reads.
+   */
+  async program(date: string, priceBudgetMs = 300) {
+    const fixtures = await this.fixtures(date);
+    const upcoming = fixtures.filter((f) => isUpcoming(f));
+    if (!upcoming.length) return { fixtures, prices: null };
+    const read = measurePhase('cache_read', () => storedListPrices(this, upcoming)).catch(
+      () => null,
+    );
+    const budget = new Promise<null>((resolve) => setTimeout(() => resolve(null), priceBudgetMs));
+    const stored = await Promise.race([read, budget]);
+    if (!stored?.quotes.length) return { fixtures, prices: null };
+    return {
+      fixtures,
+      prices: {
+        complete: stored.complete,
+        report: {
+          source: 'Unibet België · openbare sportsbookfeed',
+          kind: 'feed' as const,
+          fetchedAt: new Date().toISOString(),
+          quotes: upcoming
+            .flatMap((f) => fixtureQuotes(f, { quotes: stored.quotes } as never))
+            .filter((q) => ['home', 'draw', 'away'].includes(q.market)),
+          message:
+            'Unibet België: opgeslagen pre-matchprijzen uit de competitielijsten, maximaal vijf minuten oud. Quoteringstijdstip is de laatste prijswijziging.',
+        },
+      },
+    };
   }
   async programOdds(date: string) {
     const fixtures = (await this.fixtures(date)).filter((f) => isUpcoming(f));

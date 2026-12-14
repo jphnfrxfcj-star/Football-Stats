@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { prefetchScreen } from '../lib/prefetch';
 
 // Keep the overview screens and at most five recent match screens in this tab.
 export function usePageNavigation() {
@@ -48,6 +49,9 @@ export function usePageNavigation() {
 
   const navigate = (path: string) => {
     if (path === route) return;
+    // First visit to a screen: start its data now, in parallel with its lazily loaded code.
+    // Kept screens already hold their data, filters and scroll position.
+    if (!pages.includes(path)) prefetchScreen(path);
     positions.current.set(entry.current, window.scrollY);
     if (path.startsWith('/match/')) {
       origins.current.delete(path);

@@ -326,3 +326,54 @@ describe('kickoff placeholders and empty times', () => {
     expect(merged.kickoffKnown).toBe(false);
   });
 });
+
+describe('londonKickoff with reused time-zone formatters', () => {
+  // Reference: the previous implementation, which built a new formatter for every kickoff.
+  const reference = (date: string, time: string, timeZone: string) => {
+    const desired = Date.parse(`${date}T${time}:00Z`);
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    let guess = desired;
+    for (let i = 0; i < 2; i++) {
+      const p = Object.fromEntries(
+        formatter.formatToParts(new Date(guess)).map((part) => [part.type, part.value]),
+      );
+      guess +=
+        desired - Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
+    }
+    return new Date(guess).toISOString();
+  };
+  it('matches the per-call formatter for every league zone across a season and DST changes', () => {
+    const zones = [
+      'Europe/London',
+      'Europe/Madrid',
+      'Europe/Rome',
+      'Europe/Paris',
+      'Europe/Berlin',
+    ];
+    const days: string[] = [];
+    for (let d = Date.parse('2025-08-01'); d <= Date.parse('2026-05-31'); d += 86400000)
+      days.push(new Date(d).toISOString().slice(0, 10));
+    // Includes the changeover days themselves and the hour that does not or twice exists.
+    days.push('2025-10-26', '2026-03-29');
+    for (const zone of zones)
+      for (const day of days)
+        for (const time of ['00:30', '01:30', '02:30', '12:30', '20:45'])
+          expect(londonKickoff(day, time, zone).kickoff).toBe(reference(day, time, zone));
+  });
+  it('keeps unknown kickoffs and validation unchanged', () => {
+    expect(londonKickoff('2026-03-29', undefined, 'Europe/Rome')).toEqual({
+      kickoff: '2026-03-29T00:00:00.000Z',
+      kickoffKnown: false,
+    });
+    expect(() => londonKickoff('2026-03-29', '24:00', 'Europe/Rome')).toThrow();
+  });
+});
