@@ -570,7 +570,7 @@ export class FreeFootballProvider implements FootballDataProvider {
       this.division,
     );
   }
-  async seasonFixtures(date?: string) {
+  async seasonFixtures(date?: string | readonly string[]) {
     this.recentResultChecksFailed = 0;
     const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[this.division].file}.1.json`;
     const fixtureUrl = 'https://www.football-data.co.uk/fixtures.csv';
@@ -586,7 +586,10 @@ export class FreeFootballProvider implements FootballDataProvider {
     if (this.org && rows.some((f) => f.status === 'scheduled' && f.kickoffKnown === false))
       rows = fillKickoffs(rows, await this.org(this.division).catch(() => []));
     // A program request needs only its day; historical repair remains in full-season callers.
-    if (date) rows = rows.filter((f) => f.sourceDate === date);
+    if (date) {
+      const days = new Set(typeof date === 'string' ? [date] : date);
+      rows = rows.filter((f) => f.sourceDate && days.has(f.sourceDate));
+    }
     // Recent final scores may reach ESPN before the periodic CSV. Never query bookmaker odds here.
     const now = Date.now();
     const dates = [
@@ -653,7 +656,7 @@ export class FreeFootballProvider implements FootballDataProvider {
   async leagues() {
     return [competitionLeague(this.division)];
   }
-  async fixtures(date: string) {
+  async fixtures(date: string | readonly string[]) {
     return this.seasonFixtures(date);
   }
   async fixture(id: string) {

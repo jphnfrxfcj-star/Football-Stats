@@ -116,6 +116,18 @@ export class Repository {
     this.assert(error);
     this.memory.set(localKey, data, expires);
   }
+  /** Publish all prepared days in one transaction, including empty schedules. */
+  async cachePrograms(entries: { key: string; fixtures: Fixture[] }[], ttl: number) {
+    const expires = Date.now() + ttl * 1000;
+    const rows = entries.map(({ key, fixtures }) => ({
+      cache_key: key,
+      data: fixtures,
+      expires_at: new Date(expires).toISOString(),
+    }));
+    const { error } = await this.db.from('provider_cache').upsert(rows);
+    this.assert(error);
+    for (const row of rows) this.memory.set('provider_cache:' + row.cache_key, row.data, expires);
+  }
   async lock(key: string) {
     const { data, error } = await this.db.rpc('acquire_sync_lock', { lock_key: key });
     this.assert(error);

@@ -1,6 +1,6 @@
 import { orgSeasonReader } from './providers/football-data-org';
 import { isUpcoming } from '../src/analysis/recap';
-import { unibetOdds } from './providers/unibet';
+import { prepareListOdds, unibetOdds } from './providers/unibet';
 import { serverConfig } from './config';
 import { Repository } from './repositories/supabase';
 import { MultiLeagueProvider } from './providers/multi-league';
@@ -38,9 +38,10 @@ export async function runProgramPrewarm() {
     (key, ttl, load) => service.cached(key, ttl, load),
     () => repo.rateLimit('provider:football-data-org', 9, 60),
   );
+  const primary = new MultiLeagueProvider(config.season, read, org);
   const provider = new ResilientFootballProvider(
     config.season,
-    new MultiLeagueProvider(config.season, read, org),
+    primary,
     repo,
     read,
     (key, ttl, loader) => service.cached(key, ttl, loader),
@@ -49,12 +50,45 @@ export async function runProgramPrewarm() {
   service = new FootballService(provider, repo);
   const date = programDate();
   const program = await service.prepareProgram(date);
-  if (program.skipped || !program.fixtures) return { date, ...program };
-  const [odds, previews] = await Promise.all([
-    process.env.ODDS_PREWARM_ENABLED === 'false' ? undefined : prepareDayOdds(service, date),
-    process.env.PREVIEW_PREWARM_ENABLED === 'false' ? undefined : prepareDayPreviews(service, date),
-  ]);
-  return { date, ...program, odds, previews };
+  if (program.skipped) return { date, ...program };
+  const [odds, previews] = program.fixtures
+    ? await Promise.all([
+        process.env.ODDS_PREWARM_ENABLED === 'false' ? undefined : prepareDayOdds(service, date),
+        process.env.PREVIEW_PREWARM_ENABLED === 'false'
+          ? undefined
+          : prepareDayPreviews(service, date),
+      ])
+    : [];
+  const week = await prepareWeek(service, primary, date);
+  return { date, ...program, odds, previews, week };
+}
+
+// Advance the Brussels calendar label, independently of 23/25-hour local days.
+export function futureProgramDates(date: string) {
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.parse(date) + (i + 1) * 86400000).toISOString().slice(0, 10),
+  );
+}
+
+export async function prepareWeek(
+  service: FootballService,
+  primary: Pick<MultiLeagueProvider, 'fixtures'>,
+  date: string,
+) {
+  if (process.env.WEEK_PREWARM_ENABLED === 'false') return { skipped: true };
+  try {
+    const dates = futureProgramDates(date);
+    const fixtures = await service.prepareFuturePrograms(dates, (days) => primary.fixtures(days));
+    if (!fixtures) return { skipped: true };
+    const odds =
+      process.env.ODDS_PREWARM_ENABLED === 'false'
+        ? undefined
+        : await prepareListOdds(service, fixtures);
+    return { days: dates.length, fixtures: fixtures.length, odds };
+  } catch {
+    console.warn('Week preparation unavailable');
+    return { unavailable: true };
+  }
 }
 
 export async function prepareDayPreviews(service: FootballService, date: string) {
