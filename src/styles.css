@@ -5028,10 +5028,11 @@ p[role='status'] {
   font-weight: 700;
   color: var(--color-text-muted);
 }
+/* Every row shows its kickoff with the status below it, so the columns line up. */
 .fixture-row.status-finished .fixture-time strong,
 .fixture-row.status-postponed .fixture-time strong,
 .fixture-row.status-cancelled .fixture-time strong {
-  display: none;
+  color: var(--color-text-soft);
 }
 .fixture-row.status-live .fixture-short {
   color: var(--color-primary);
@@ -5980,7 +5981,7 @@ details[open] > summary::after {
     min-width: 24px;
   }
   .fixture-row {
-    grid-template-columns: 64px minmax(220px, 340px) minmax(0, 1fr) 16px;
+    grid-template-columns: 64px minmax(200px, 280px) minmax(0, 1fr) 16px;
   }
   .fixture-row .fixture-odds {
     width: 300px;

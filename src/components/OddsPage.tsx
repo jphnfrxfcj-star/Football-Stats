@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Clock3, ListFilter } from 'lucide-react';
+import { CalendarDays, ChevronRight, Clock3, ListFilter } from 'lucide-react';
 import { api, isDemo } from '../api';
 import type { OddsBoardMarket, OddsBoardReport } from '../analysis/odds-board';
 import { pricedMarkets, type PricedMarket } from '../analysis/bet-evidence';
@@ -198,7 +198,16 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
     : [];
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
 
-  const days = [0, 1, 2].map((n) => addDays(start, n));
+  // Three days from today; a later date from the calendar shows its neighbours instead.
+  const first = date > addDays(start, 2) ? addDays(date, -1) : start;
+  const days = [0, 1, 2].map((n) => addDays(first, n));
+  const pick = (day: string) => {
+    if (!day || day === date) return;
+    setDate(day);
+    setRetry(0);
+    setLeague('all');
+    setSelected(null);
+  };
 
   return (
     <div className="odds-page petrol-odds">
@@ -225,19 +234,23 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                 type="button"
                 aria-pressed={date === day}
                 className={date === day ? 'active' : undefined}
-                onClick={() => {
-                  if (day !== date) {
-                    setDate(day);
-                    setRetry(0);
-                    setLeague('all');
-                    setSelected(null);
-                  }
-                }}
+                onClick={() => pick(day)}
               >
                 {dayLabel(day)}
               </button>
             ))}
           </div>
+          <label className="petrol-calendar" title={t('Kies een andere dag')}>
+            <CalendarDays size={18} aria-hidden="true" />
+            <input
+              type="date"
+              aria-label={t('Kies een andere dag')}
+              min={start}
+              max={addDays(start, 13)}
+              value={date}
+              onChange={(e) => pick(e.target.value)}
+            />
+          </label>
           <RefreshButton
             label="Odds en kansen bijwerken"
             loading={loading}

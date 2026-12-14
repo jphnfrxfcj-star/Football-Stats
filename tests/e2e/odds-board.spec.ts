@@ -104,3 +104,24 @@ api.oddsBoard = async (...args) => {
     await expect(page.getByRole('option', { name: 'Advantage' })).toBeAttached();
   });
 }
+
+test('the calendar reaches days beyond the three day buttons', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-09-12T08:00:00Z'));
+  await page.goto('/odds');
+  const days = page.getByRole('group', { name: 'Dag' }).getByRole('button');
+  await expect(days).toHaveCount(3);
+  const calendar = page.getByLabel('Kies een andere dag');
+  await expect(calendar).toBeVisible();
+  await expect(calendar).toHaveAttribute('min', '2026-09-12');
+  await expect(calendar).toHaveAttribute('max', '2026-09-25');
+  await calendar.fill('2026-09-17');
+  // A later date shows its neighbours, with the chosen day selected.
+  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(days.nth(1)).toContainText('17');
+  await expect(days.nth(0)).toContainText('16');
+  await expect(page.locator('.petrol-odds-row').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await days.nth(0).click();
+  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(days.nth(1)).toContainText('16');
+});
