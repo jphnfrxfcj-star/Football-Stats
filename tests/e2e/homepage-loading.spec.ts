@@ -145,3 +145,38 @@ test('records one browser metric when the home document opens', async ({ page })
     ),
   ).toBe(1);
 });
+
+test('a manual refresh applies to its own day; later date changes reuse ordinary loading', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-09-12T08:00:00Z'));
+  await page.route('**/src/api.ts*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: `${await response.text()}
+const countedFixtures = api.fixtures;
+window.fixtureCalls = [];
+api.fixtures = (date, signal, refresh) => {
+  window.fixtureCalls.push({ date, refresh: Boolean(refresh) });
+  return countedFixtures(date, signal, refresh);
+};
+`,
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('.fixture-row').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Programma bijwerken', exact: true }).click();
+  await expect(page.locator('.fixture-row').first()).toBeVisible();
+  const strip = page.getByRole('group', { name: 'Kies een dag' });
+  await strip.getByRole('button').nth(2).click();
+  await expect(page.locator('.fixture-row').first()).toBeVisible();
+  await strip.getByRole('button').nth(0).click();
+  await expect(page.locator('.fixture-row').first()).toBeVisible();
+  const calls: { date: string; refresh: boolean }[] = await page.evaluate(
+    () => (window as any).fixtureCalls,
+  );
+  // Exactly one explicit refresh (the click); both date changes use the normal cached path.
+  expect(calls.filter((call) => call.refresh)).toEqual([{ date: '2026-09-12', refresh: true }]);
+  expect(calls.slice(-2).map((call) => call.refresh)).toEqual([false, false]);
+});

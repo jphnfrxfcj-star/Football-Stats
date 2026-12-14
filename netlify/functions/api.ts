@@ -287,6 +287,10 @@ async function route(request: Request, context: Context) {
         : await svc!.repo.results([...new Set(ids)]);
       return json({ checkedAt: new Date().toISOString(), results });
     }
+    if (path[0] === 'program' && path.length === 1) {
+      const date = dateSchema.parse(url.searchParams.get('date') ?? today());
+      return json(demo ? { fixtures: demoFixtures(date), prices: null } : await svc!.program(date));
+    }
     if (path[0] === 'fixtures' && path.length === 1) {
       const date = dateSchema.parse(url.searchParams.get('date') ?? today());
       return json(demo ? demoFixtures(date) : await svc!.fixtures(date));

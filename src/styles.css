@@ -5125,9 +5125,6 @@ p[role='status'] {
   margin-top: 4px;
   justify-content: stretch;
 }
-.fixture-row .fixture-odds.no-odds {
-  display: none;
-}
 .fixture-row .fixture-odd {
   display: flex;
   justify-content: space-between;
@@ -5180,12 +5177,6 @@ p[role='status'] {
 }
 #program + .section-title {
   margin-top: 0;
-}
-.program-odds-note {
-  display: none;
-}
-.program-odds-note:has([role='status']) {
-  display: block;
 }
 
 /* ── Mobile v2: analysis page ── */
@@ -6344,5 +6335,55 @@ details[open] > summary::after {
   .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
   .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
     grid-column: auto;
+  }
+}
+
+/* ── D5: odds strip keeps its height; a missing price set is calm, not hidden ── */
+.fixture-odds.no-odds .fixture-odd {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  background-image: none;
+}
+.fixture-odds.no-odds .fixture-odd strong {
+  color: var(--color-text-soft);
+  font-weight: 600;
+}
+.program-odds-note {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 46px;
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+.program-odds-status {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.program-odds-note .text-button {
+  flex: 0 0 auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.program-odds-note.attention .program-odds-status {
+  color: var(--color-text);
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  /* Two short lines at most on phones, whatever the state. */
+  .program-odds-note {
+    min-height: 58px;
+  }
+  .program-odds-status {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }

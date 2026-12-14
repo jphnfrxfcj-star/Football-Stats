@@ -104,6 +104,26 @@ const isoDay = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d);
+// Creating an Intl formatter is expensive; one per time zone with fixed options is reused.
+// The offset is still derived per date from formatToParts, so summer/winter time stays exact.
+const zoneFormatters = new Map<string, Intl.DateTimeFormat>();
+function zoneFormatter(timeZone: string) {
+  let formatter = zoneFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    zoneFormatters.set(timeZone, formatter);
+  }
+  return formatter;
+}
 /** Both feeds publish English fixtures in UK local time. Date-only fixtures retain unknown time. */
 export function londonKickoff(
   date: string,
@@ -115,16 +135,7 @@ export function londonKickoff(
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
     throw new ServiceError('SOURCE_FORMAT_CHANGED', 'Een bron bevat een ongeldige aftraptijd.');
   const desired = Date.parse(`${date}T${time}:00Z`);
-  const formatter = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  });
+  const formatter = zoneFormatter(timeZone);
   let guess = desired;
   for (let i = 0; i < 2; i++) {
     const p = Object.fromEntries(

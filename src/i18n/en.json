@@ -771,5 +771,8 @@
   "huidig": "current",
   "Modelkansen en odds": "Model probabilities and odds",
   "wedstrijd": "match",
-  "Competities": "Competitions"
+  "Competities": "Competitions",
+  "Nog geen odds voor {0} wedstrijd.": "No odds yet for {0} match.",
+  "Nog geen odds voor {0} wedstrijden.": "No odds yet for {0} matches.",
+  "1 · X · 2 met voorkeur voor Unibet; de bookmaker staat bij elke wedstrijd.": "1 · X · 2 with Unibet preferred; the bookmaker is shown for every match."
 }

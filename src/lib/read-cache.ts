@@ -34,3 +34,11 @@ export async function cachedRead<T>(
   signal?.throwIfAborted();
   return value as T;
 }
+
+/** Store a value another read already delivered, so screens that share it skip a request. */
+export function seedRead(path: string, value: unknown, ttlMs = 5 * 60000) {
+  if (pending.has(path)) return;
+  values.delete(path);
+  values.set(path, { value, expires: Date.now() + ttlMs });
+  while (values.size > limit) values.delete(values.keys().next().value!);
+}
