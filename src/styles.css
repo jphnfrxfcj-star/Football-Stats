@@ -6710,3 +6710,41 @@ details[open] > summary::after {
     margin-top: 4px;
   }
 }
+
+/* Match picker while probabilities and prices load: same cells, soft placeholders. */
+.match-insight .insight-skeleton {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 0%,
+    var(--color-canvas) 50%,
+    var(--color-line) 100%
+  );
+  background-size: 200% 100%;
+  animation: insight-shimmer 1.2s ease-in-out infinite;
+}
+.match-insight .insight-skeleton {
+  /* Placeholder text gives the exact line height of the real numbers. */
+  color: transparent;
+  user-select: none;
+}
+@keyframes insight-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-insight .insight-skeleton {
+    animation: none;
+  }
+}
+/* Phones show the quiet match list without cells, so no price status either. */
+@media (max-width: 720px) {
+  .picker-odds-note {
+    display: none;
+  }
+}
