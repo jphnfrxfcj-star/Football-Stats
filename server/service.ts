@@ -334,32 +334,71 @@ export class FootballService {
       if (await this.repo.cacheReadyThrough([market, spotlight], Date.now() + 330000))
         return { skipped: true };
       const rows = await this.provider.previewData(date);
-      // Saved fixtures can have a canonical id different from the source id.
-      const identity = (f: Fixture) =>
-        f.refs.find((r) => r.provider === this.provider.name)?.externalId ?? f.id;
-      const ids = new Set(
-        rows.filter((r) => isUpcoming(r.fixture)).map((r) => identity(r.fixture)),
-      );
-      // Never replace a complete day with a degraded fallback or a missing league.
-      if (
-        upcoming.some((f) => isUpcoming(f) && !ids.has(identity(f))) ||
-        !ids.size ||
-        rows.some((r) =>
-          [r.availability, r.fixture.availability].some(
-            (a) => a?.status === 'partial' || a?.status === 'stale',
-          ),
-        )
-      )
-        return { incomplete: true };
-      const models = spotlightModels(rows);
-      const history = packMarketHistory(rows);
-      await this.repo.cache(market, history, previewTTL);
-      await this.repo.cache(spotlight, models, previewTTL);
-      return { fixtures: ids.size };
+      return await this.savePreviews(date, upcoming, rows);
     } finally {
       await this.maintenance('unlock', () => this.repo.unlock(lock));
     }
   }
+
+  /** Reuse one range read for the seven consecutive program dates, skipping empty days. */
+  async prepareWeekPreviews(dates: string[], fixtures: Fixture[]) {
+    if (!this.provider.previewRange) return { skipped: true };
+    const active = dates
+      .map((date) => ({
+        date,
+        upcoming: fixtures.filter((f) => f.sourceDate === date && isUpcoming(f)),
+      }))
+      .filter((day) => day.upcoming.length);
+    if (!active.length) return { skipped: true };
+    const lock = 'program-prewarm:week-previews:' + this.scope();
+    if (!(await this.repo.lock(lock))) return { skipped: true };
+    try {
+      await this.repo.extendLock(lock, 16 * 60);
+      const keys = active.flatMap(({ date }) => [this.marketKey(date, 1), this.spotlightKey(date)]);
+      if (await this.repo.cacheReadyThrough(keys, Date.now() + 330000)) return { skipped: true };
+      const rows = await this.provider.previewRange(dates[0], dates.length);
+      const report = { days: 0, fixtures: 0, incomplete: 0 };
+      for (const { date, upcoming } of active) {
+        const saved = await this.savePreviews(
+          date,
+          upcoming,
+          rows.filter((r) => r.fixture.sourceDate === date),
+        );
+        if (saved.incomplete) report.incomplete++;
+        else {
+          report.days++;
+          report.fixtures += saved.fixtures;
+        }
+      }
+      return report;
+    } finally {
+      await this.maintenance('unlock', () => this.repo.unlock(lock));
+    }
+  }
+
+  private async savePreviews(date: string, upcoming: Fixture[], rows: MatchData[]) {
+    // Saved fixtures can have a canonical id different from the source id.
+    const identity = (f: Fixture) =>
+      f.refs.find((r) => r.provider === this.provider.name)?.externalId ?? f.id;
+    const ids = new Set(rows.filter((r) => isUpcoming(r.fixture)).map((r) => identity(r.fixture)));
+    // Never replace a complete day with a degraded fallback or a missing league.
+    if (
+      upcoming.some((f) => isUpcoming(f) && !ids.has(identity(f))) ||
+      !ids.size ||
+      rows.some((r) =>
+        [r.availability, r.fixture.availability].some(
+          (a) => a?.status === 'partial' || a?.status === 'stale',
+        ),
+      )
+    )
+      return { incomplete: true as const };
+    const models = spotlightModels(rows);
+    const history = packMarketHistory(rows);
+    await this.repo.cache(this.marketKey(date, 1), history, previewTTL);
+    await this.repo.cache(this.spotlightKey(date), models, previewTTL);
+    return { fixtures: ids.size };
+  }
+
   private async marketsData(date: string, days: number) {
     const packed = await this.cached(this.marketKey(date, days), previewTTL, async () => {
       if (days > 1) {
@@ -407,30 +446,74 @@ export class FootballService {
     }));
     return buildMarkets(matches, odds, window, Date.now(), minimumRate);
   }
+  // A prepared fixture list lets the price request run alongside the history read.
+  // Never start paid comparison reads speculatively or load missing fixtures here.
+  private async previewWithOdds<T extends { fixture: Fixture }>(
+    date: string,
+    days: number,
+    history: Promise<T[]>,
+  ) {
+    const upcoming = (rows: Fixture[]) => rows.filter((f) => isUpcoming(f));
+    const prices = (rows: Fixture[]) => getOdds(this, undefined, rows).catch(() => null);
+    let settled = false;
+    let started: { fixtures: Fixture[]; odds: ReturnType<typeof prices> } | undefined;
+    if (days === 1 && !process.env.ODDS_API_KEY?.trim() && this.repo.cached) {
+      void this.repo
+        .cached<Fixture[]>(`${this.scope()}:fixtures:${date}`)
+        .then((rows) => {
+          if (settled || !rows) return;
+          const fixtures = upcoming(rows);
+          if (fixtures.length) started = { fixtures, odds: prices(fixtures) };
+        })
+        .catch(() => undefined);
+    }
+    // A slow optional cache read must never hold up a warm history hit.
+    const matches = await history.finally(() => {
+      settled = true;
+    });
+    const fixtures = upcoming(matches.map((m) => m.fixture));
+    if (!fixtures.length)
+      return {
+        matches,
+        odds: {
+          source: 'Geen pre-matchodds nodig',
+          kind: 'snapshot' as const,
+          fetchedAt: new Date().toISOString(),
+          quotes: [],
+          message: 'Geen komende wedstrijden.',
+        },
+      };
+    const early = started;
+    const same =
+      early &&
+      fixtures.length === early.fixtures.length &&
+      fixtures.every((f) =>
+        early.fixtures.some(
+          (other) =>
+            f.kickoff === other.kickoff &&
+            f.home.name === other.home.name &&
+            f.away.name === other.away.name &&
+            f.league.name === other.league.name,
+        ),
+      );
+    const odds = await (same ? early.odds : prices(fixtures));
+    return {
+      matches,
+      odds: odds ?? {
+        source: 'Geen odds beschikbaar',
+        kind: 'snapshot' as const,
+        fetchedAt: new Date().toISOString(),
+        quotes: [],
+        message: 'Bookmakerodds zijn tijdelijk niet beschikbaar. Modelkansen blijven zichtbaar.',
+      },
+    };
+  }
   async oddsBoard(date: string, days = 1) {
-    const matches = await this.marketsData(date, days);
-    const upcoming = matches.map((match) => match.fixture).filter((fixture) => isUpcoming(fixture));
-    const odds = await (
-      upcoming.length
-        ? getOdds(this, undefined, upcoming)
-        : Promise.resolve({
-            source: 'Geen pre-matchodds nodig',
-            kind: 'snapshot' as const,
-            fetchedAt: new Date().toISOString(),
-            quotes: [],
-            message: 'Geen komende wedstrijden.',
-          })
-    ).catch(() => ({
-      source: 'Geen odds beschikbaar',
-      kind: 'snapshot' as const,
-      fetchedAt: new Date().toISOString(),
-      quotes: [],
-      message: 'Bookmakerodds zijn tijdelijk niet beschikbaar. Modelkansen blijven zichtbaar.',
-    }));
+    const { matches, odds } = await this.previewWithOdds(date, days, this.marketsData(date, days));
     return buildOddsBoard(matches, odds);
   }
   async spotlight(date: string) {
-    const matches = await this.cached(this.spotlightKey(date), previewTTL, async () => {
+    const history = this.cached(this.spotlightKey(date), previewTTL, async () => {
       if (this.provider.previewData) return spotlightModels(await this.provider.previewData(date));
       const results = [];
       for (const fixture of (await this.fixtures(date)).slice(0, 10)) {
@@ -445,27 +528,7 @@ export class FootballService {
       }
       return results;
     });
-    const odds = await (
-      matches.some((m) => isUpcoming(m.fixture))
-        ? getOdds(
-            this,
-            undefined,
-            matches.map((m) => m.fixture).filter((f) => isUpcoming(f)),
-          )
-        : Promise.resolve({
-            source: 'Geen pre-matchodds nodig',
-            kind: 'snapshot' as const,
-            fetchedAt: new Date().toISOString(),
-            quotes: [],
-            message: 'Geen komende wedstrijden.',
-          })
-    ).catch(() => ({
-      source: 'Geen odds beschikbaar',
-      kind: 'snapshot' as const,
-      fetchedAt: new Date().toISOString(),
-      quotes: [],
-      message: 'Bookmakerodds zijn tijdelijk niet beschikbaar. De modelkansen blijven zichtbaar.',
-    }));
+    const { matches, odds } = await this.previewWithOdds(date, 1, history);
     return buildSpotlight(matches, odds);
   }
   async sync(id: string) {

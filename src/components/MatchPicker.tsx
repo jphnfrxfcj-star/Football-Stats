@@ -1,3 +1,4 @@
+import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
@@ -72,8 +73,15 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
     .map(({ f }) => f);
   const insights = new Map(board?.matches.map((m) => [m.fixture.id, m.markets]) ?? []);
+  useResultTiming('picker', date, !loading && !error);
+  useResultTiming(
+    'picker-board',
+    date,
+    !loading && !error && filtered.some((f) => f.status === 'scheduled' && insights.has(f.id)),
+  );
   const changeDate = (next: string) => {
     if (!next || next === date) return;
+    startScreenTiming();
     setDate(next);
     setRetry(0);
     setFixtures([]);

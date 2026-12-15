@@ -24,6 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 function setup() {
   const fixtures = demoFixtures(date);
@@ -97,4 +98,38 @@ it('checks expiry of both entries without loading their payloads', async () => {
   const url = new URL(String(read.mock.calls[0][0]));
   expect(url.searchParams.get('select')).toBe('cache_key');
   expect(url.searchParams.get('expires_at')).toBe('gt.' + new Date().toISOString());
+});
+
+it.each(['oddsBoard', 'spotlight'] as const)(
+  'starts free prices while %s history is pending',
+  async (method) => {
+    vi.stubEnv('ODDS_API_KEY', '');
+    const { service, repo, rows, previewData } = setup();
+    Object.assign(repo, { log: vi.fn(async () => {}) });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    previewData.mockImplementation(async () => {
+      await gate;
+      return rows;
+    });
+    const response = service()[method](date);
+    await vi.waitFor(() => expect(getOdds).toHaveBeenCalledOnce());
+    release();
+    await response;
+    expect(getOdds).toHaveBeenCalledOnce();
+    vi.unstubAllEnvs();
+  },
+);
+
+it('does not wait for a slow optional fixture read when history is ready', async () => {
+  const { service, repo } = setup();
+  await prepareDayPreviews(service(), date);
+  const svc = service();
+  const original = repo.cached.getMockImplementation()!;
+  repo.cached.mockImplementation((key) =>
+    key.includes('fixtures:') ? new Promise(() => {}) : original(key),
+  );
+  expect((await svc.oddsBoard(date)).matches).toHaveLength(4);
 });

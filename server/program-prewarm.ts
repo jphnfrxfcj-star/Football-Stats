@@ -80,11 +80,25 @@ export async function prepareWeek(
     const dates = futureProgramDates(date);
     const fixtures = await service.prepareFuturePrograms(dates, (days) => primary.fixtures(days));
     if (!fixtures) return { skipped: true };
-    const odds =
+    const [odds, previews] = await Promise.all([
       process.env.ODDS_PREWARM_ENABLED === 'false'
         ? undefined
-        : await prepareListOdds(service, fixtures);
-    return { days: dates.length, fixtures: fixtures.length, odds };
+        : prepareListOdds(
+            service,
+            fixtures,
+            process.env.WEEK_DETAIL_ODDS_ENABLED !== 'false',
+          ).catch(() => {
+            console.warn('Week odds preparation unavailable');
+            return { unavailable: true };
+          }),
+      process.env.PREVIEW_PREWARM_ENABLED === 'false'
+        ? undefined
+        : service.prepareWeekPreviews(dates, fixtures).catch(() => {
+            console.warn('Week preview preparation unavailable');
+            return { unavailable: true };
+          }),
+    ]);
+    return { days: dates.length, fixtures: fixtures.length, odds, previews };
   } catch {
     console.warn('Week preparation unavailable');
     return { unavailable: true };

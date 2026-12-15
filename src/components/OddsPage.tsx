@@ -1,3 +1,4 @@
+import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Clock3, ListFilter } from 'lucide-react';
 import { api, isDemo } from '../api';
@@ -192,8 +193,10 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
     : [];
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
 
+  useResultTiming('odds-board', date, !!report && !error);
   const pick = (day: string) => {
     if (!day || day === date) return;
+    startScreenTiming();
     setDate(day);
     setRetry(0);
     setLeague('all');
