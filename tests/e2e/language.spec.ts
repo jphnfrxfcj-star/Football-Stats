@@ -22,11 +22,15 @@ test('switches language without resetting filters and persists it across pages a
   await expect(page.getByRole('heading', { name: 'Every match. More insight.' })).toBeVisible();
   await page.locator('.fixture-row').click();
   await expect(page.getByRole('heading', { name: 'Bookmaker odds', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sources and notes' }).click();
   await expect(
-    page.getByText(
-      'Sample data: matches and statistics are synthetic and unsuitable for real predictions.',
-    ),
+    page
+      .getByRole('dialog', { name: 'Sources and notes' })
+      .getByText(
+        'Sample data: matches and statistics are synthetic and unsuitable for real predictions.',
+      ),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByLabel('Odds versus statistics')).not.toContainText('Geen model');
   await expect(page.getByLabel('Analysis bookmaker')).toHaveValue('Unibet België');
   await expect(page.getByLabel('Analysis bookmaker')).toContainText('Unibet Belgium');

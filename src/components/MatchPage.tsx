@@ -1,5 +1,6 @@
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
+import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { MatchRecap } from './Recap';
 import { isUpcoming } from '../analysis/recap';
@@ -201,6 +202,41 @@ export default function MatchPage({
           <span>{'•'}</span>
           <Clock3 size={13} />
           {t('90 minuten · reguliere speeltijd')}
+          {(data.sourceLabel || data.warnings.length > 0) && (
+            <>
+              <span>{'•'}</span>
+              <InfoSheet label={t('Bronnen en opmerkingen')} className="match-sources-trigger">
+                <div className="match-sources">
+                  {data.sourceLabel && (
+                    <p>
+                      <Database size={15} aria-hidden="true" />
+                      <span>
+                        {t('Bronnen: ')}
+                        {t(data.sourceLabel)}
+                        {'.'}
+                      </span>
+                    </p>
+                  )}
+                  {f.provenance?.sources.map((source) => (
+                    <p key={source.url} className="match-source-time">
+                      <span>
+                        {t(source.name)}
+                        {t(': opgehaald ')}
+                        {t(new Date(source.fetchedAt).toLocaleString(locale()))}
+                        {'.'}
+                      </span>
+                    </p>
+                  ))}
+                  {data.warnings.map((w) => (
+                    <p key={w}>
+                      <Info size={15} aria-hidden="true" />
+                      <span>{t(w)}</span>
+                    </p>
+                  ))}
+                </div>
+              </InfoSheet>
+            </>
+          )}
         </div>
       </div>
       <div className="match-tabs">
@@ -238,30 +274,6 @@ export default function MatchPage({
         </a>
       </div>
       <DataNotice items={[data.availability, data.fixture.availability]} />
-      {data.sourceLabel && (
-        <div className="demo-note">
-          <Database size={15} />
-          <span>
-            {t('Bronnen: ')}
-            {t(data.sourceLabel)}
-            {'.'}{' '}
-            {f.provenance?.sources.map((source) => (
-              <span key={source.url}>
-                {t(source.name)}
-                {t(': opgehaald ')}
-                {t(new Date(source.fetchedAt).toLocaleString(locale()))}
-                {'.'}{' '}
-              </span>
-            ))}
-          </span>
-        </div>
-      )}
-      {data.warnings.map((w) => (
-        <div className="demo-note" key={w}>
-          <Info size={15} />
-          <span>{t(w)}</span>
-        </div>
-      ))}
       {isUpcoming(f, now) && (
         <OddsComparison
           key={`odds-${id}`}

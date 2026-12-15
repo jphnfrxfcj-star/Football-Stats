@@ -6671,3 +6671,42 @@ details[open] > summary::after {
 .team-filter-options {
   overscroll-behavior: contain;
 }
+
+/* Sources and source notes of a match analysis, behind one ⓘ button. */
+.match-sources {
+  display: grid;
+  gap: 12px;
+}
+.match-sources p {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+.match-sources p svg {
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+.match-sources .match-source-time {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.match-sources .match-source-time span {
+  grid-column: 2;
+}
+.match-venue .match-sources-trigger {
+  font-size: inherit;
+}
+@media (max-width: 720px) {
+  .match-venue {
+    justify-items: start;
+  }
+  .match-venue .match-sources-trigger {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 4px;
+  }
+}

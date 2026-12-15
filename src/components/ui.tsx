@@ -37,9 +37,12 @@ export function Badge({
           onError={() => setFailedLogo(logo)}
         />
       ) : (
-        <ShieldCheck size={size === 'large' ? 36 : 21} />
+        <>
+          <ShieldCheck size={size === 'large' ? 36 : 21} />
+          {/* Without a crest the short name tells the teams apart. */}
+          <span>{t(team.shortName)}</span>
+        </>
       )}
-      <span>{t(team.shortName)}</span>
     </span>
   );
 }
