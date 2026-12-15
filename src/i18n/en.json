@@ -791,5 +791,8 @@
   "Gestart en afgelopen": "Started and finished",
   "Combi {0} · historie en onderbouwing": "Combination {0} · history and reasoning",
   "Kies een andere dag": "Choose another day",
-  "Bronnen en opmerkingen": "Sources and notes"
+  "Bronnen en opmerkingen": "Sources and notes",
+  "Kansen en odds tijdelijk niet beschikbaar.": "Probabilities and odds temporarily unavailable.",
+  "Kansen en odds laden…": "Loading probabilities and odds…",
+  "Modelkans met de Unibet-prijs eronder.": "Model probability with the Unibet price below."
 }

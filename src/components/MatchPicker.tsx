@@ -4,7 +4,7 @@ import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
 import FixtureRow from './FixtureRow';
 import EmptyFixtures from './EmptyFixtures';
-import { t, locale } from '../i18n';
+import { t, tr, locale } from '../i18n';
 import { Fragment, useEffect, useState } from 'react';
 import type { OddsBoardReport } from '../analysis/odds-board';
 import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
@@ -13,6 +13,7 @@ import { api } from '../api';
 import { today } from '../demo/data';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import type { Fixture } from '../domain/models';
+import { isUpcoming } from '../analysis/recap';
 import { Loading } from './ui';
 export default function MatchPicker({ navigate }: { navigate: (path: string) => void }) {
   const [date, setDate] = useState(sharedDate),
@@ -24,18 +25,25 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     [error, setError] = useState('');
   const model = useModelChoice();
   const [board, setBoard] = useState<OddsBoardReport | null>(null);
+  const [boardState, setBoardState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [oddsRetry, setOddsRetry] = useState(0);
   const [estimates, setEstimates] = useState<ModelV2Estimates | null>(null);
   useEffect(() => {
     // Model probabilities and prices per upcoming match; the list works without them.
     setBoard(null);
     if (date < today()) return;
+    setBoardState('loading');
     const c = new AbortController();
     api
-      .oddsBoard(date, 1, c.signal, retry > 0)
-      .then((report) => !c.signal.aborted && setBoard(report))
-      .catch(() => undefined);
+      .oddsBoard(date, 1, c.signal, retry > 0 || oddsRetry > 0)
+      .then((report) => {
+        if (c.signal.aborted) return;
+        setBoard(report);
+        setBoardState('ready');
+      })
+      .catch(() => !c.signal.aborted && setBoardState('failed'));
     return () => c.abort();
-  }, [date, retry]);
+  }, [date, retry, oddsRetry]);
   useEffect(() => {
     let active = true;
     setEstimates(null);
@@ -74,6 +82,14 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
     .map(({ f }) => f);
   const insights = new Map(board?.matches.map((m) => [m.fixture.id, m.markets]) ?? []);
+  // Matches still to play get the probability and price cells.
+  const insightRow = (f: Fixture) => f.status === 'scheduled' && isUpcoming(f, Date.now());
+  const missingOdds =
+    boardState === 'ready'
+      ? filtered.filter(
+          (f) => insightRow(f) && !insights.get(f.id)?.some((m) => m.quotes.length > 0),
+        ).length
+      : 0;
   useResultTiming('picker', date, !loading && !error);
   useResultTiming(
     'picker-board',
@@ -84,6 +100,7 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     if (!next || next === date) return;
     setDate(next);
     setRetry(0);
+    setOddsRetry(0);
     setFixtures([]);
     setLoading(true);
     setLeague('');
@@ -131,6 +148,38 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
           {t(error)} {t('De eerder geladen gegevens blijven zichtbaar.')}
         </p>
       )}
+      {filtered.some(insightRow) && (
+        // Same fixed-footprint bar as on Wedstrijden: only its text changes.
+        <p
+          className={`program-odds-note picker-odds-note${boardState === 'failed' || missingOdds ? ' attention' : ''}`}
+        >
+          <span className="program-odds-status">
+            {boardState === 'failed' ? (
+              <span role="status">{t('Kansen en odds tijdelijk niet beschikbaar.')}</span>
+            ) : boardState === 'loading' ? (
+              t('Kansen en odds laden…')
+            ) : missingOdds ? (
+              t(
+                tr(
+                  missingOdds === 1
+                    ? 'Nog geen odds voor {0} wedstrijd.'
+                    : 'Nog geen odds voor {0} wedstrijden.',
+                  [missingOdds],
+                ),
+              )
+            ) : (
+              t('Modelkans met de Unibet-prijs eronder.')
+            )}
+          </span>
+          <button
+            className="text-button"
+            disabled={boardState === 'loading'}
+            onClick={() => setOddsRetry((n) => n + 1)}
+          >
+            {t(boardState === 'loading' ? 'Odds laden…' : 'Odds opnieuw laden')}
+          </button>
+        </p>
+      )}
       {!loading && !error && <DataNotice items={filtered.map((f) => f.availability)} />}
       {loading && !fixtures.length ? (
         <Loading />
@@ -159,9 +208,11 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
                       </div>
                     )}
                   <FixtureRow fixture={f} navigate={navigate} className="match-picker-row">
-                    {markets && f.status === 'scheduled' && (
+                    {insightRow(f) && (
+                      // The cells keep their place while the prices load or stay missing.
                       <MatchInsights
-                        markets={markets}
+                        markets={markets ?? []}
+                        loading={boardState === 'loading'}
                         v2={model === 'v2' ? estimates?.fixtures[f.id] : undefined}
                       />
                     )}
@@ -196,9 +247,11 @@ const insightMarkets = [
 /** Model probability with the bookmaker price underneath, per key market. */
 function MatchInsights({
   markets,
+  loading = false,
   v2,
 }: {
   markets: OddsBoardReport['matches'][number]['markets'];
+  loading?: boolean;
   v2?: ModelV2Estimates['fixtures'][string];
 }) {
   const result = (['home', 'draw', 'away'] as const).map(
@@ -208,7 +261,11 @@ function MatchInsights({
     ? -1
     : result.indexOf(Math.max(...result.map((value) => value ?? -1)));
   return (
-    <span className="match-insights" aria-label={t('Modelkansen en odds')}>
+    <span
+      className={`match-insights${loading ? ' is-loading' : ''}`}
+      aria-label={t('Modelkansen en odds')}
+      aria-busy={loading || undefined}
+    >
       {insightMarkets.map(([key, label], index) => {
         const market = markets.find((m) => m.key === key);
         const estimate = key === 'over25' || key === 'btts' ? v2?.[key]?.probability : undefined;
@@ -218,17 +275,30 @@ function MatchInsights({
         return (
           <span className={`match-insight${index === favourite ? ' lead' : ''}`} key={key}>
             <small>{t(label)}</small>
-            <strong>{t(probability === null ? '—' : `${probability.toFixed(0)}%`)}</strong>
-            <em>
-              {t(
-                quote
-                  ? quote.decimal.toLocaleString(locale(), {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })
-                  : '—',
-              )}
-            </em>
+            {loading ? (
+              <>
+                <strong className="insight-skeleton" aria-hidden="true">
+                  00%
+                </strong>
+                <em className="insight-skeleton" aria-hidden="true">
+                  0.00
+                </em>
+              </>
+            ) : (
+              <>
+                <strong>{t(probability === null ? '—' : `${probability.toFixed(0)}%`)}</strong>
+                <em>
+                  {t(
+                    quote
+                      ? quote.decimal.toLocaleString(locale(), {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })
+                      : '—',
+                  )}
+                </em>
+              </>
+            )}
           </span>
         );
       })}
