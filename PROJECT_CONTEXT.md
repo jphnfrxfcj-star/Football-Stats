@@ -5,7 +5,11 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
-Zie de [G0-analyse van capaciteit en laadtijden](docs/g0/README.md) voor de voorgestelde Champions League-uitbreiding. G0 verandert de livecompetities niet.
+## G1 · Champions League
+
+Goedgekeurde uitrol na de [G0-analyse](docs/g0/README.md) en budgetcontrole. Onder Wedstrijden verschijnt op speeldagen een apart kalenderblok met competitiefilter, programma en uitslagen. Geen kwalificaties, clubkoppeling met nationale teams, voorspellingen of odds. De vijf nationale competities, wedstrijdanalyse en Model 2.0 blijven gescheiden.
+
+De bestaande achtergrondtaak voor het programma leest na het nationale werk Football-Data.org v4 CL met de bestaande sleutel en het ingestelde seizoen. Dagelijks, op speeldagen ongeveer elk halfuur. De gegevens zijn geen liveverslag. Eén versie met Brusselse dagindex in provider_cache, geen migratie. Bij uitval blijft de laatste geldige versie tijdelijk zichtbaar met waarschuwing. GET /api/champions-league?date=YYYY-MM-DD leest alleen de gevraagde dag, met twee minuten CDN-cache bij succes. Zonder sleutel, in demo of met CHAMPIONS_LEAGUE_ENABLED=false staat de uitbreiding uit. Herdeploy na een wijziging. Controleer bij problemen de achtergrondlog op 'Champions League prepared' of 'Champions League refresh unavailable'. De ligafase moet 36 clubs met elk acht wedstrijden bevatten. Nieuwe knock-outduels verschijnen zodra beide clubs bekend zijn.
 
 ## Onderzoek Model 2.0
 

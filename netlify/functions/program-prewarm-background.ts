@@ -1,5 +1,14 @@
+import { championsEnabled, refreshChampions } from '../../server/champions';
+import { fetchChampions } from '../../server/providers/champions';
+import { Repository } from '../../server/repositories/supabase';
+import { serverConfig } from '../../server/config';
+
 import { validRefreshToken } from '../../server/nightly-refresh';
-import { programPrewarmEnabled, runProgramPrewarm } from '../../server/program-prewarm';
+import {
+  programDate,
+  programPrewarmEnabled,
+  runProgramPrewarm,
+} from '../../server/program-prewarm';
 
 export default async (request: Request) => {
   if (
@@ -13,6 +22,23 @@ export default async (request: Request) => {
     return;
   }
   if (!programPrewarmEnabled()) return;
-  const report = await runProgramPrewarm();
-  console.log('Program preparation complete', report);
+  try {
+    const report = await runProgramPrewarm();
+    console.log('Program preparation complete', report);
+  } finally {
+    if (championsEnabled()) {
+      try {
+        const { supabaseUrl, supabaseKey, season } = serverConfig();
+        const result = await refreshChampions(
+          new Repository(supabaseUrl, supabaseKey),
+          season,
+          programDate(),
+          () => fetchChampions(season, process.env.FOOTBALL_DATA_ORG_KEY!.trim()),
+        );
+        if (result) console.log('Champions League prepared', result);
+      } catch {
+        console.warn('Champions League cache unavailable');
+      }
+    }
+  }
 };
