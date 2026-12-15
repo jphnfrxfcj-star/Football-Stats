@@ -29,12 +29,13 @@ import {
 import { api, isDemo } from '../api';
 import type { Fixture } from '../domain/models';
 import { today } from '../demo/data';
+import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import { SectionTitle, ErrorBox, dateLabel } from './ui';
 export default function Dashboard({ navigate }: { navigate: (s: string) => void }) {
   const archive = useComboHistory();
   const loadedDate = useRef('');
   const [refreshing, setRefreshing] = useState(false);
-  const [date, setDate] = useState(today()),
+  const [date, setDate] = useState(sharedDate),
     [team, setTeam] = useState(''),
     [league, setLeague] = useState('all');
   const [fixtures, setFixtures] = useState<Fixture[]>([]),
@@ -234,9 +235,8 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
       odds?.date === date &&
       filtered.some((f) => isUpcoming(f, now) && !!programPrices(f, odds.report, now).bookmaker),
   );
-  const changeDate = (next: string) => {
+  const applyDate = (next: string) => {
     if (!next || next === date) return;
-    startScreenTiming();
     setDate(next);
     // A manual refresh applies to its own day only; other days reuse valid cached lists.
     setRetry(0);
@@ -246,6 +246,18 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     setLeague('all');
     setTeam('');
   };
+  const changeDate = (next: string) => {
+    if (!next || next === date) return;
+    startScreenTiming();
+    applyDate(next);
+    setSharedDate(next);
+  };
+  // A day chosen on Matchanalyse or Odds & kansen is followed here too.
+  const shared = useSharedDate();
+  useEffect(() => {
+    applyDate(shared);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared]);
   return (
     <>
       <div className="page-heading dashboard-heading">
