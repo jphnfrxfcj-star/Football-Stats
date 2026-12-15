@@ -6725,9 +6725,15 @@ details[open] > summary::after {
   animation: insight-shimmer 1.2s ease-in-out infinite;
 }
 .match-insight .insight-skeleton {
-  /* Placeholder text gives the exact line height of the real numbers. */
-  color: transparent;
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  width: 70%;
+  max-width: 48px;
   user-select: none;
+}
+.match-insight .insight-skeleton > * {
+  color: transparent;
 }
 @keyframes insight-shimmer {
   from {

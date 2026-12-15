@@ -277,12 +277,11 @@ function MatchInsights({
             <small>{t(label)}</small>
             {loading ? (
               <>
-                <strong className="insight-skeleton" aria-hidden="true">
-                  00%
-                </strong>
-                <em className="insight-skeleton" aria-hidden="true">
-                  0.00
-                </em>
+                <span className="insight-skeleton" aria-hidden="true">
+                  {/* Hidden numbers give one block the exact height of both lines. */}
+                  <strong>00%</strong>
+                  <em>0.00</em>
+                </span>
               </>
             ) : (
               <>
