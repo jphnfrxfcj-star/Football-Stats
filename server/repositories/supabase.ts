@@ -18,7 +18,11 @@ async function runFixtureBatch(jobs: BatchJob[]) {
 export class Repository {
   readonly db: SupabaseClient;
   private memory = new MemoryCache();
-  constructor(url: string, key: string) {
+  constructor(
+    url: string,
+    key: string,
+    private readonly preparingOdds = false,
+  ) {
     this.db = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { retry: false },
@@ -55,6 +59,16 @@ export class Repository {
       'Het ophalen of opslaan van de gegevens is niet gelukt. Probeer het opnieuw.',
     );
   }
+  // The five-minute worker must not skip a refresh because an entry has a few
+  // seconds left. Apply a shorter read window only in its private repository.
+  // Visitor expiry and stored observation times stay untouched, even on failure.
+  private readExpiry(key: string, expires: number) {
+    return this.preparingOdds &&
+      /^odds:unibet-be:(list|event):/.test(key) &&
+      !key.endsWith(':last-good')
+      ? expires - 255000
+      : expires;
+  }
   /** Prime existing provider entries in one read. Misses still require a locked recheck. */
   async preloadProviderCache(keys: string[]) {
     const pending = [...new Set(keys)].filter(
@@ -72,7 +86,11 @@ export class Repository {
       for (const row of data ?? []) {
         const key = 'provider_cache:' + row.cache_key;
         if (this.memory.get(key) === null)
-          this.memory.set(key, row.data, Date.parse(row.expires_at));
+          this.memory.set(
+            key,
+            row.data,
+            this.readExpiry(row.cache_key, Date.parse(row.expires_at)),
+          );
       }
       for (const key of batch)
         if (this.memory.get('provider_cache:' + key) === null) missing.add(key);
@@ -100,8 +118,10 @@ export class Repository {
       .gt('expires_at', new Date().toISOString())
       .maybeSingle();
     this.assert(error);
-    if (!data || Date.parse(data.expires_at) <= Date.now()) return null;
-    this.memory.set(localKey, data.data, Date.parse(data.expires_at));
+    if (!data) return null;
+    const expires = this.readExpiry(key, Date.parse(data.expires_at));
+    if (expires <= Date.now()) return null;
+    this.memory.set(localKey, data.data, expires);
     return data.data as T;
   }
   async cache(key: string, data: unknown, ttl: number, table = 'provider_cache') {
@@ -114,7 +134,7 @@ export class Repository {
       expires_at: new Date(expires).toISOString(),
     });
     this.assert(error);
-    this.memory.set(localKey, data, expires);
+    this.memory.set(localKey, data, this.readExpiry(key, expires));
   }
   /** Publish all prepared days in one transaction, including empty schedules. */
   async cachePrograms(entries: { key: string; fixtures: Fixture[] }[], ttl: number) {

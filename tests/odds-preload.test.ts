@@ -48,3 +48,31 @@ it('only prepares future known kickoffs and isolates a provider outage', async (
   expect(await prepareDayOdds(svc, '2026-09-12')).toEqual({ unavailable: true });
   expect(cached).toHaveBeenCalledOnce();
 });
+
+it('renews expiring week prices under the worker lock while visitors retain the original copy', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  const now = Date.now();
+  const key = 'odds:unibet-be:event:v3:42';
+  const list = 'odds:unibet-be:list:v2:league';
+  const row = (cache_key: string, ttl: number) => ({
+    cache_key,
+    data: [{ observedAt: now - 200000 }],
+    expires_at: new Date(now + ttl).toISOString(),
+  });
+  vi.stubGlobal('fetch', async (url: string) => {
+    const filter = new URL(url).searchParams.get('cache_key')!;
+    return Response.json(
+      filter.startsWith('in.')
+        ? [row(key, 100000), row(list, 290000)]
+        : row(filter.slice(3), 100000),
+    );
+  });
+  const worker = new Repository('https://test.supabase.co', 'test', true);
+  const visitor = new Repository('https://test.supabase.co', 'test');
+  expect(await worker.preloadProviderCache([key, list])).toEqual(new Set([key]));
+  expect(await worker.cached(key)).toBeNull();
+  expect(await worker.cached(list)).toEqual(row(list, 0).data);
+  expect(await worker.cached(key + ':last-good')).toEqual(row(key, 0).data);
+  expect(await worker.cached('fixtures')).toEqual(row(key, 0).data);
+  expect(await visitor.cached(key)).toEqual(row(key, 0).data);
+});
