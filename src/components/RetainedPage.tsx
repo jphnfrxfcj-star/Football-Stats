@@ -1,5 +1,18 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
+
+const PageActive = createContext(true);
+
+export function usePageActive() {
+  return useContext(PageActive);
+}
 
 /** Retain React and native details state without duplicate IDs in the document. */
 export default function RetainedPage({
@@ -18,7 +31,10 @@ export default function RetainedPage({
   return (
     <>
       <div ref={host} hidden={!active} />
-      {createPortal(children, container)}
+      {createPortal(
+        <PageActive.Provider value={active}>{children}</PageActive.Provider>,
+        container,
+      )}
     </>
   );
 }
