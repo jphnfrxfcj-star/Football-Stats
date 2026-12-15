@@ -8,7 +8,9 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  flex-wrap: wrap;
+}
+.petrol-heading > div:first-child {
+  min-width: 0;
 }
 .petrol-heading h1 {
   margin: 0;
@@ -405,9 +407,6 @@
   .petrol-heading h1 {
     font-size: 26px;
   }
-  .petrol-heading-actions {
-    width: 100%;
-  }
   .petrol-segment {
     flex: 1;
   }
@@ -592,40 +591,7 @@
   margin-top: 1px;
 }
 
-/* Calendar for days beyond the three chips; the real date input covers the icon. */
-.petrol-calendar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--color-line);
-  color: var(--color-ink);
-  overflow: hidden;
-  cursor: pointer;
-}
-.petrol-calendar input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  opacity: 0;
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  cursor: pointer;
-}
-.petrol-calendar input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-.petrol-calendar:focus-within {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/* The shared day strip (as on Wedstrijden and Matchanalyse) below the heading. */
+.odds-days {
+  margin: 0 0 16px;
 }

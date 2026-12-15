@@ -195,7 +195,7 @@ wijzigt de selectie- en kwalificatieregels van de combizoeker niet.
 
 - Programma toont compacte 1/X/2-prijzen, zonder prijstegels, onder de teams.
 - Gestarte en afgelopen wedstrijden staan onder ‘Gestart en afgelopen’, na de nog te spelen wedstrijden, zonder prijzen. Ze tonen Live/Einde met de (eind)stand; zonder livefeed heet een wedstrijd tot twee uur na de aftrap ‘Bezig’, daarna ‘Uitslag volgt’.
-- Odds & kansen: drie dagknoppen vanaf vandaag plus een kalender tot 13 dagen vooruit; een latere dag toont zijn buren als knoppen.
+- Odds & kansen gebruikt dezelfde dagstrook als Wedstrijden en Matchanalyse (gekozen dag met buren plus kalender), zonder dagen vóór vandaag en tot 13 dagen vooruit.
 - In combivoorstellen staan historie en onderbouwing per selectie achter een ⓘ-knop (sheet op mobiel, dialoog op desktop).
 - Gebruik één bookmaker per wedstrijdregel; geen mix van prijzen tussen bookmakers.
   Een volledige reeks heeft voorrang op een onvolledige; bij gelijke dekking heeft

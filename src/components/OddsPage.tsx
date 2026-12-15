@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronRight, Clock3, ListFilter } from 'lucide-react';
+import { ChevronRight, Clock3, ListFilter } from 'lucide-react';
 import { api, isDemo } from '../api';
 import type { OddsBoardMarket, OddsBoardReport } from '../analysis/odds-board';
 import { pricedMarkets, type PricedMarket } from '../analysis/bet-evidence';
@@ -10,6 +10,7 @@ import { t, tr, locale } from '../i18n';
 import { modelV2Estimates, MODEL_V2_MARKETS, useModelChoice } from '../lib/model-choice';
 import DataNotice from './DataNotice';
 import RefreshButton from './RefreshButton';
+import DayPicker from './DayPicker';
 import { Badge, ErrorBox, Loading, time } from './ui';
 import './OddsPage.css';
 
@@ -24,13 +25,6 @@ function newestQuote(quotes: OddsQuote[], bookmaker: string) {
 }
 const addDays = (day: string, n: number) =>
   new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-const dayLabel = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
 const decimal = (value: number) =>
   value.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 type Sort = 'edge' | 'probability' | 'kickoff';
@@ -198,9 +192,6 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
     : [];
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
 
-  // Three days from today; a later date from the calendar shows its neighbours instead.
-  const first = date > addDays(start, 2) ? addDays(date, -1) : start;
-  const days = [0, 1, 2].map((n) => addDays(first, n));
   const pick = (day: string) => {
     if (!day || day === date) return;
     setDate(day);
@@ -227,36 +218,21 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
           </p>
         </div>
         <div className="petrol-heading-actions">
-          <div className="petrol-segment" role="group" aria-label={t('Dag')}>
-            {days.map((day) => (
-              <button
-                key={day}
-                type="button"
-                aria-pressed={date === day}
-                className={date === day ? 'active' : undefined}
-                onClick={() => pick(day)}
-              >
-                {dayLabel(day)}
-              </button>
-            ))}
-          </div>
-          <label className="petrol-calendar" title={t('Kies een andere dag')}>
-            <CalendarDays size={18} aria-hidden="true" />
-            <input
-              type="date"
-              aria-label={t('Kies een andere dag')}
-              min={start}
-              max={addDays(start, 13)}
-              value={date}
-              onChange={(e) => pick(e.target.value)}
-            />
-          </label>
           <RefreshButton
             label="Odds en kansen bijwerken"
             loading={loading}
             onClick={() => setRetry((n) => n + 1)}
           />
         </div>
+      </div>
+      <div className="filters odds-days">
+        <DayPicker
+          date={date}
+          label={t('Kies een andere dag')}
+          min={start}
+          max={addDays(start, 13)}
+          onChange={pick}
+        />
       </div>
 
       {leagues.length > 1 && (
