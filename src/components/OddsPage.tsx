@@ -11,6 +11,7 @@ import { t, tr, locale } from '../i18n';
 import { modelV2Estimates, MODEL_V2_MARKETS, useModelChoice } from '../lib/model-choice';
 import DataNotice from './DataNotice';
 import RefreshButton from './RefreshButton';
+import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import DayPicker from './DayPicker';
 import { Badge, ErrorBox, Loading, time } from './ui';
 import './OddsPage.css';
@@ -108,7 +109,10 @@ const edgeText = (edge: number | null) =>
 
 export default function OddsPage({ navigate }: { navigate: (path: string) => void }) {
   const start = today();
-  const [date, setDate] = useState(start);
+  const last = addDays(start, 13);
+  // The shared day, kept within the days that can have prices.
+  const fit = (day: string) => (day < start ? start : day > last ? last : day);
+  const [date, setDate] = useState(() => fit(sharedDate()));
   const [market, setMarket] = useState<PricedMarket>('over25');
   const [sort, setSort] = useState<Sort>('edge');
   const [league, setLeague] = useState('all');
@@ -194,14 +198,26 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
 
   useResultTiming('odds-board', date, !!report && !error);
-  const pick = (day: string) => {
+  const applyDate = (day: string) => {
     if (!day || day === date) return;
-    startScreenTiming();
     setDate(day);
     setRetry(0);
     setLeague('all');
     setSelected(null);
   };
+  const pick = (day: string) => {
+    if (!day || day === date) return;
+    startScreenTiming();
+    applyDate(day);
+    setSharedDate(day);
+  };
+  // A day chosen on Wedstrijden or Matchanalyse is followed here too; a past day
+  // shows today, without changing the day on the other pages.
+  const shared = useSharedDate();
+  useEffect(() => {
+    applyDate(fit(shared));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared]);
 
   return (
     <div className="odds-page petrol-odds">
@@ -233,7 +249,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
           date={date}
           label={t('Kies een andere dag')}
           min={start}
-          max={addDays(start, 13)}
+          max={last}
           onChange={pick}
         />
       </div>

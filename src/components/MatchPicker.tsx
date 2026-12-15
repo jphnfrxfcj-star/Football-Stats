@@ -11,10 +11,11 @@ import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
 import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 import { api } from '../api';
 import { today } from '../demo/data';
+import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import type { Fixture } from '../domain/models';
 import { Loading } from './ui';
 export default function MatchPicker({ navigate }: { navigate: (path: string) => void }) {
-  const [date, setDate] = useState(today()),
+  const [date, setDate] = useState(sharedDate),
     [league, setLeague] = useState(''),
     [team, setTeam] = useState(''),
     [retry, setRetry] = useState(0);
@@ -79,9 +80,8 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     date,
     !loading && !error && filtered.some((f) => f.status === 'scheduled' && insights.has(f.id)),
   );
-  const changeDate = (next: string) => {
+  const applyDate = (next: string) => {
     if (!next || next === date) return;
-    startScreenTiming();
     setDate(next);
     setRetry(0);
     setFixtures([]);
@@ -89,6 +89,18 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     setLeague('');
     setTeam('');
   };
+  const changeDate = (next: string) => {
+    if (!next || next === date) return;
+    startScreenTiming();
+    applyDate(next);
+    setSharedDate(next);
+  };
+  // A day chosen on Wedstrijden or Odds & kansen is followed here too.
+  const shared = useSharedDate();
+  useEffect(() => {
+    applyDate(shared);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared]);
   return (
     <section aria-label={t('Wedstrijd kiezen voor analyse')}>
       <div className="page-heading">
