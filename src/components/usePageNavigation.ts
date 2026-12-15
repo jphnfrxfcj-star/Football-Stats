@@ -1,3 +1,4 @@
+import { startScreenTiming } from '../lib/screen-timing';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { prefetchScreen } from '../lib/prefetch';
 
@@ -33,6 +34,7 @@ export function usePageNavigation() {
       window.history.replaceState({ ...window.history.state, matchdayEntry: entry.current }, '');
       destination.current =
         positions.current.get(entry.current) ?? (window.location.hash ? null : 0);
+      startScreenTiming();
       show(window.location.pathname);
     };
     window.addEventListener('popstate', pop);
@@ -51,6 +53,7 @@ export function usePageNavigation() {
     if (path === route) return;
     // First visit to a screen: start its data now, in parallel with its lazily loaded code.
     // Kept screens already hold their data, filters and scroll position.
+    startScreenTiming();
     if (!pages.includes(path)) prefetchScreen(path);
     positions.current.set(entry.current, window.scrollY);
     if (path.startsWith('/match/')) {

@@ -1,3 +1,4 @@
+import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
@@ -224,8 +225,18 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
       ? filtered.filter((f) => isUpcoming(f, now) && !programPrices(f, odds.report, now).bookmaker)
           .length
       : 0;
+  const ready = !loading && !error && loadedDate.current === date;
+  useResultTiming('program', date, ready);
+  useResultTiming(
+    'program-odds',
+    date,
+    ready &&
+      odds?.date === date &&
+      filtered.some((f) => isUpcoming(f, now) && !!programPrices(f, odds.report, now).bookmaker),
+  );
   const changeDate = (next: string) => {
     if (!next || next === date) return;
+    startScreenTiming();
     setDate(next);
     // A manual refresh applies to its own day only; other days reuse valid cached lists.
     setRetry(0);

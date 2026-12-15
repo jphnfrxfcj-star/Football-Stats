@@ -250,10 +250,16 @@ function leagueEvents(service: FootballService, division: Division, knownMiss = 
   );
 }
 
-/** A league list covers multiple dates. Warm it once without requesting individual markets. */
-export async function prepareListOdds(service: FootballService, fixtures: Fixture[]) {
+/** A league list covers multiple dates. Reuse each list for optional detail warming. */
+export async function prepareListOdds(
+  service: FootballService,
+  fixtures: Fixture[],
+  details = false,
+) {
   const now = Date.now();
-  const requested = [...new Set(fixtures.filter((f) => isUpcoming(f, now)).map(fixtureDivision))];
+  const eligible = fixtures.filter((f) => isUpcoming(f, now));
+  const requested = [...new Set(eligible.map(fixtureDivision))];
+  const events = new Map<Division, Event[]>();
   let misses: Set<string> | undefined;
   if (requested.length > 1) {
     try {
@@ -269,9 +275,34 @@ export async function prepareListOdds(service: FootballService, fixtures: Fixtur
         .slice(i, i + 2)
         .map((division) => leagueEvents(service, division, misses?.has(listKey(division)))),
     );
-    failed += results.filter((result) => result.status === 'rejected').length;
+    results.forEach((result, index) => {
+      if (result.status === 'rejected') failed++;
+      else if (details) events.set(requested[i + index], result.value);
+    });
   }
-  return { lists: requested.length, failed };
+  const summary = { lists: requested.length, failed };
+  if (!details) return summary;
+  // Limit provider work even if a busy week contains rescheduled fixtures or duplicate rows.
+  const selected = new Map<number, { division: Division; event: Event }>();
+  const cutoff = Date.now();
+  for (const fixture of eligible.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))) {
+    const division = fixtureDivision(fixture);
+    const event = events
+      .get(division)
+      ?.find(
+        (e) =>
+          e.state === 'NOT_STARTED' && Date.parse(e.start) > cutoff && matchesFixture(e, fixture),
+      );
+    if (event) selected.set(event.id, { division, event });
+    if (selected.size === 60) break;
+  }
+  const result = await boardQuotes(service, [...selected.values()]);
+  return {
+    ...summary,
+    events: selected.size,
+    failedEvents: result.failed,
+    quotes: result.quotes.length,
+  };
 }
 
 type Event = z.infer<typeof eventSchema>;

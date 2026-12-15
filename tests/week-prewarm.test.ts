@@ -94,6 +94,7 @@ it('can independently disable the week or just the prices', async () => {
       days: 7,
       fixtures: 1,
       odds: undefined,
+      previews: { skipped: true },
     });
     expect(primary.fixtures).toHaveBeenCalledExactlyOnceWith(futureProgramDates('2026-12-14'));
   } finally {
