@@ -1,5 +1,5 @@
 import { cachedRead } from './lib/read-cache';
-import { readProgram } from './lib/program-read';
+import { readFixtures, readProgram } from './lib/program-read';
 import type { ShadowReport } from '../server/model-v2/report';
 import type { ModelV2Estimates } from '../server/model-v2/estimates';
 import type { ComboResult } from './domain/combo-history';
@@ -162,9 +162,7 @@ export const api = {
     );
   },
   fixtures: (date: string, signal?: AbortSignal, refresh = false): Promise<Fixture[]> =>
-    isDemo
-      ? Promise.resolve(demoFixtures(date))
-      : cachedRead(`fixtures?date=${date}`, signal, refresh),
+    isDemo ? Promise.resolve(demoFixtures(date)) : readFixtures(date, signal, refresh),
   leagues: (signal?: AbortSignal): Promise<League[]> =>
     isDemo ? Promise.resolve([demoLeague]) : get('leagues', signal),
   analysis: (id: string, signal?: AbortSignal, refresh = false): Promise<AnalysisResponse> => {

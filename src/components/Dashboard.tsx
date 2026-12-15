@@ -1,3 +1,4 @@
+import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
@@ -32,6 +33,7 @@ import { today } from '../demo/data';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import { SectionTitle, ErrorBox, dateLabel, Shimmer, SkeletonFixtureRow } from './ui';
 export default function Dashboard({ navigate }: { navigate: (s: string) => void }) {
+  const pageActive = usePageActive();
   const archive = useComboHistory();
   const loadedDate = useRef('');
   const [refreshing, setRefreshing] = useState(false);
@@ -150,7 +152,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
   }, [date, hasUpcoming, oddsRetry, storedComplete]);
   const [recoveredDate, setRecoveredDate] = useState('');
   useEffect(() => {
-    if (!hasUpcoming || oddsLoading || recoveredDate === date) return;
+    if (!pageActive || !hasUpcoming || oddsLoading || recoveredDate === date) return;
     const missing =
       oddsError ||
       (odds?.date === date &&
@@ -164,7 +166,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
       setOddsRetry((n) => n + 1);
     }, 65000);
     return () => clearTimeout(timer);
-  }, [hasUpcoming, oddsLoading, recoveredDate, date, oddsError, odds, fixtures]);
+  }, [pageActive, hasUpcoming, oddsLoading, recoveredDate, date, oddsError, odds, fixtures]);
   const leagueFixtures = fixtures.filter((f) => league === 'all' || f.league.id === league);
   const order = new Map(leagues.map((l, i) => [l.id, i]));
   // Group by competition (in the competition order); the source order stays within a group.
@@ -258,12 +260,10 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     applyDate(next);
     setSharedDate(next);
   };
-  // A day chosen on Matchanalyse or Odds & kansen is followed here too.
+  // Keep the old day while detached. Reset local filters and loading state
+  // before committing the newly active page, so no previous day flashes.
   const shared = useSharedDate();
-  useEffect(() => {
-    applyDate(shared);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shared]);
+  if (pageActive) applyDate(shared);
   return (
     <>
       <div className="page-heading dashboard-heading">

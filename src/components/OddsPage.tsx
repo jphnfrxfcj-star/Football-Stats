@@ -1,3 +1,4 @@
+import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Clock3, ListFilter } from 'lucide-react';
@@ -108,6 +109,7 @@ const edgeText = (edge: number | null) =>
   edge === null ? '—' : `${edge >= 0 ? '+' : '−'}${Math.abs(edge * 100).toFixed(0)}%`;
 
 export default function OddsPage({ navigate }: { navigate: (path: string) => void }) {
+  const pageActive = usePageActive();
   const start = today();
   const last = addDays(start, 13);
   // The shared day, kept within the days that can have prices.
@@ -211,14 +213,10 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
     applyDate(day);
     setSharedDate(day);
   };
-  // A day chosen on Wedstrijden or Matchanalyse is followed here too; a past day
-  // shows today, without changing the day on the other pages.
+  // Keep the old day while detached. Reset local filters and loading state
+  // before committing the newly active page, so no previous day flashes.
   const shared = useSharedDate();
-  useEffect(() => {
-    applyDate(fit(shared));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shared]);
-
+  if (pageActive) applyDate(fit(shared));
   return (
     <div className="odds-page petrol-odds">
       <div className="petrol-heading">

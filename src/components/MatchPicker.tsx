@@ -1,3 +1,4 @@
+import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
@@ -16,6 +17,7 @@ import type { Fixture } from '../domain/models';
 import { isUpcoming } from '../analysis/recap';
 import { SkeletonFixtureRow } from './ui';
 export default function MatchPicker({ navigate }: { navigate: (path: string) => void }) {
+  const pageActive = usePageActive();
   const [date, setDate] = useState(sharedDate),
     [league, setLeague] = useState(''),
     [team, setTeam] = useState(''),
@@ -112,12 +114,10 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     applyDate(next);
     setSharedDate(next);
   };
-  // A day chosen on Wedstrijden or Odds & kansen is followed here too.
+  // Keep the old day while detached. Reset local filters and loading state
+  // before committing the newly active page, so no previous day flashes.
   const shared = useSharedDate();
-  useEffect(() => {
-    applyDate(shared);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shared]);
+  if (pageActive) applyDate(shared);
   return (
     <section aria-label={t('Wedstrijd kiezen voor analyse')}>
       <div className="page-heading">

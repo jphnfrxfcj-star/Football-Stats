@@ -4,6 +4,13 @@ const values = new Map<string, { value: unknown; expires: number }>();
 const pending = new Map<string, Promise<unknown>>();
 const limit = 32;
 
+/** Prefer the requested resource when available. Only join an alternative in flight. */
+export function pendingAlternative(path: string, alternative: string) {
+  const cached = values.get(path);
+  if (pending.has(path) || (cached && cached.expires > Date.now())) return;
+  return pending.get(alternative);
+}
+
 /** Tab-local successful reads; caller cancellation does not cancel other readers. */
 export async function cachedRead<T>(
   path: string,
