@@ -14,7 +14,7 @@ import { today } from '../demo/data';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import type { Fixture } from '../domain/models';
 import { isUpcoming } from '../analysis/recap';
-import { Loading } from './ui';
+import { SkeletonFixtureRow } from './ui';
 export default function MatchPicker({ navigate }: { navigate: (path: string) => void }) {
   const [date, setDate] = useState(sharedDate),
     [league, setLeague] = useState(''),
@@ -182,7 +182,17 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
       )}
       {!loading && !error && <DataNotice items={filtered.map((f) => f.availability)} />}
       {loading && !fixtures.length ? (
-        <Loading />
+        <div
+          className="match-picker-list fixture-group"
+          role="status"
+          aria-label={t('Wedstrijden laden…')}
+        >
+          {[0, 1, 2, 3].map((row) => (
+            <SkeletonFixtureRow key={row} className="match-picker-row">
+              {date >= today() && <MatchInsights markets={[]} loading />}
+            </SkeletonFixtureRow>
+          ))}
+        </div>
       ) : error && !fixtures.length ? (
         <p role="alert">
           {t(error)}{' '}
@@ -277,12 +287,11 @@ function MatchInsights({
             <small>{t(label)}</small>
             {loading ? (
               <>
-                <strong className="insight-skeleton" aria-hidden="true">
-                  00%
-                </strong>
-                <em className="insight-skeleton" aria-hidden="true">
-                  0.00
-                </em>
+                <span className="insight-skeleton" aria-hidden="true">
+                  {/* Hidden numbers give one block the exact height of both lines. */}
+                  <strong>00%</strong>
+                  <em>0.00</em>
+                </span>
               </>
             ) : (
               <>

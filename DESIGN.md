@@ -77,6 +77,7 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 - **Grote donkere vlakken** gebruiken altijd `--gradient-ink`, nooit een vlakke donkere kleur. Mobiel blijft licht; alleen de tabbalk is donker.
 - **Wedstrijdrij**: status · ploegen onder elkaar met score per ploeg · (desktop) feiten of odds · chevron. Per competitie gegroepeerd onder een kleine tussenkop.
 - **Uitklappen**: chevron rechts die draait, nooit het browserdriehoekje. Uitleg via een ⓘ-knop die een onderblad (telefoon) of venster (desktop) opent.
+- **Laden** gebeurt met shimmer-placeholders in de vorm van de echte inhoud (`Shimmer`, `SkeletonFixtureRow` in `src/components/ui.tsx`): programmarijen met odds-strook, analyse- en odds-rijen, de wedstrijdkop met kanskaarten, spotlight- en combikaarten. Eén animatie, stil bij ‘minder beweging’. Knoppen houden hun tekst.
 - **Onderbladen** sluiten met ✕, Escape, een tik op de achtergrond of door ze naar beneden te vegen; een gescrolde inhoud scrolt eerst terug naar boven. Zolang een onderblad of venster open is, staat de pagina erachter vast.
 - **Hover** alleen binnen `@media (hover: hover)`; touchschermen krijgen geen hover-staat.
 - **Formulieren**: labels boven de velden, velden even hoog (44 px), in een witte kaart; op telefoons 16 px tekst in velden tegen inzoomen op iOS.

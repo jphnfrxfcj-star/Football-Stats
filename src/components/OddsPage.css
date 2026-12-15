@@ -281,19 +281,35 @@
 .petrol-detail-teams {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 8px;
+  justify-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
   text-align: center;
 }
-.petrol-detail-teams > span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+.petrol-detail-team {
+  display: contents;
+}
+.petrol-detail-team .team-badge {
+  grid-row: 1;
+}
+.petrol-detail-team .petrol-detail-name {
+  grid-row: 2;
+  align-self: start;
   font-size: 14px;
   font-weight: 700;
+  min-width: 0;
+}
+.petrol-detail-team.home > * {
+  grid-column: 1;
+}
+.petrol-detail-team.away > * {
+  grid-column: 3;
 }
 .petrol-detail-teams strong {
+  grid-column: 2;
+  grid-row: 1;
   font-size: 22px;
   font-weight: 800;
 }

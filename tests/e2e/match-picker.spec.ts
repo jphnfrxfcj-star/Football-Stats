@@ -112,7 +112,7 @@ test('picker cells keep their place while probabilities and prices load', async 
   const note = page.locator('.picker-odds-note');
   await expect(note).toContainText('Kansen en odds laden…');
   await expect(rows.first().locator('.match-insight')).toHaveCount(5);
-  await expect(rows.first().locator('.insight-skeleton')).toHaveCount(10);
+  await expect(rows.first().locator('.insight-skeleton')).toHaveCount(5);
   const before = await rows.evaluateAll((els) =>
     els.map((el) => el.getBoundingClientRect().height),
   );

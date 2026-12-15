@@ -40,7 +40,9 @@ for (const narrow of [false, true]) {
     await holdHomepageSources(page);
     await page.goto('/');
     await expect(page.getByRole('status', { name: 'Programma laden…' })).toBeVisible();
-    await expect(page.locator('.fixture-row')).toHaveCount(0);
+    await expect(page.locator('.fixture-row:not(.skeleton-row)')).toHaveCount(0);
+    // The placeholder rows already have the shape of real match rows.
+    await expect(page.locator('.skeleton-row .fixture-odds')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -51,15 +53,17 @@ for (const narrow of [false, true]) {
     await expect(row).toBeVisible();
     await expect(page.getByRole('status', { name: 'Programma laden…' })).toHaveCount(0);
     await expect(page.getByLabel('Filter op competitie').locator('option')).toHaveCount(2);
-    await expect(page.getByRole('region', { name: 'Spotlight' })).toContainText(
-      'Spotlight wordt berekend',
-    );
+    await expect(
+      page.getByRole('region', { name: 'Spotlight' }).getByRole('status', {
+        name: 'Spotlight wordt berekend…',
+      }),
+    ).toBeVisible();
     expect(await page.evaluate(() => (window as any).homepageSources.metadataCalls)).toBe(0);
     const top = await row.evaluate((el) => el.getBoundingClientRect().top + scrollY);
     await page.evaluate(() =>
       (window as any).homepageSources.spotlightResolvers.forEach((resolve: any) => resolve()),
     );
-    await expect(page.locator('.spotlight-card').first()).toBeVisible();
+    await expect(page.locator('.spotlight-card:not(.skeleton-card)').first()).toBeVisible();
     expect(await row.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBe(top);
     await page.evaluate(() => {
       (window as any).homepageSources.failRefresh = true;

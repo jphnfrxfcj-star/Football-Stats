@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, Clock3 } from 'lucide-react';
 import { api, isDemo } from '../api';
 import type { SpotlightReport } from '../domain/spotlight';
-import { Badge, SectionTitle, pct, dateLabel } from './ui';
+import { Badge, SectionTitle, Shimmer, pct, dateLabel } from './ui';
 export default function Spotlight({
   date,
   league = 'all',
@@ -65,9 +65,39 @@ export default function Spotlight({
         )}
       </p>
       {!report && !error && (
-        <div className="spotlight-placeholder" role="status">
-          <Sparkles size={18} />
-          {t(' Spotlight wordt berekend… De wedstrijdlijst kun je alvast gebruiken.')}
+        // Three cards in their final shape; the match list above already works.
+        <div className="spotlight-grid" role="status" aria-label={t('Spotlight wordt berekend…')}>
+          {[0, 1, 2].map((card) => (
+            <article className="spotlight-card skeleton-card" key={card} aria-hidden="true">
+              <div className="spotlight-top">
+                <Shimmer text="Mogelijke value" />
+                <Shimmer text="20 duels · hoog" />
+              </div>
+              <div className="spotlight-teams">
+                <span className="team-badge normal">
+                  <Shimmer className="shimmer-badge" />
+                </span>
+                <span>
+                  <Shimmer text="Manchester City" />
+                </span>
+                <span className="team-badge normal">
+                  <Shimmer className="shimmer-badge" />
+                </span>
+              </div>
+              <div className="spotlight-pick">
+                <h3>
+                  <Shimmer text="Over 2.5 goals" />
+                </h3>
+                <strong>
+                  <Shimmer text="00%" />
+                </strong>
+              </div>
+              <div className="spotlight-prices">
+                <Shimmer text="Modelquotering 0.00" />
+                <Shimmer text="Unibet 0.00" />
+              </div>
+            </article>
+          ))}
         </div>
       )}
       {error && (
