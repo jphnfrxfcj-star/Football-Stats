@@ -33,8 +33,8 @@ import {
   Form,
   SectionTitle,
   FrequencyCell,
-  Loading,
   ErrorBox,
+  Shimmer,
   pct,
   num,
   time,
@@ -101,7 +101,7 @@ export default function MatchPage({
       active = false;
     };
   }, [model, fixture]);
-  if (loading && !response) return <Loading />;
+  if (loading && !response) return <MatchSkeleton back={back} />;
   if (!response)
     return (
       <ErrorBox message={error || 'Wedstrijd niet gevonden'} retry={() => setRetry(retry + 1)} />
@@ -824,5 +824,80 @@ export default function MatchPage({
         <pre>{JSON.stringify({ home: h.fixtures, away: a.fixtures }, null, 2)}</pre>
       </details>
     </>
+  );
+}
+
+/** The match page in its final shape (header, tabs, five probability cards) while it loads. */
+function MatchSkeleton({ back }: { back: () => void }) {
+  return (
+    <div className="match-skeleton" role="status" aria-label={t('Wedstrijdgegevens laden…')}>
+      <div className="match-topline">
+        <button className="text-button" onClick={back}>
+          <ArrowLeft size={16} />
+          {t('Terug naar overzicht')}
+        </button>
+      </div>
+      <div className="match-hero" aria-hidden="true">
+        <div className="match-league">
+          <Shimmer text="Premier League · zaterdag 19 december" />
+        </div>
+        <div className="match-contest">
+          <div className="contender">
+            <span className="team-badge large">
+              <Shimmer className="shimmer-badge" />
+            </span>
+            <div>
+              <h1>
+                <Shimmer text="Manchester" />
+              </h1>
+              <span>{t('THUIS')}</span>
+            </div>
+          </div>
+          <div className="match-kickoff">
+            <strong>
+              <Shimmer text="00:00" />
+            </strong>
+            <span>{t('AFTRAP')}</span>
+          </div>
+          <div className="contender right">
+            <div>
+              <h1>
+                <Shimmer text="Brighton" />
+              </h1>
+              <span>{t('UIT')}</span>
+            </div>
+            <span className="team-badge large">
+              <Shimmer className="shimmer-badge" />
+            </span>
+          </div>
+        </div>
+        <div className="match-venue">
+          <Shimmer text="Stadion · 90 minuten · reguliere speeltijd" />
+        </div>
+      </div>
+      <div className="match-tabs" aria-hidden="true">
+        {['Overzicht', 'Recente vorm', 'Goals & BTTS', 'Head-to-head'].map((label) => (
+          <span key={label}>
+            <Shimmer text={label} />
+          </span>
+        ))}
+      </div>
+      <div className="probability-grid" aria-hidden="true">
+        {['1', 'X', '2', '2.5', 'BTTS'].map((label) => (
+          <div className="probability-card" key={label}>
+            <div className="probability-label">
+              <span>{t(label)}</span>
+            </div>
+            <strong>
+              <Shimmer text="00%" />
+            </strong>
+            <div className="probability-track" />
+            <div className="confidence">
+              <Shimmer text="Gemiddeld vertrouwen" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

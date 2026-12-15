@@ -6754,3 +6754,68 @@ details[open] > summary::after {
     display: none;
   }
 }
+
+/* ── Shimmer placeholders: one style for every loading list, card and page. ── */
+.shimmer {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 6px;
+  color: transparent !important;
+  line-height: inherit;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  /* Top alignment keeps the line box exactly as high as the real text. */
+  vertical-align: top;
+}
+.shimmer,
+.match-insight .insight-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 0%,
+    var(--color-canvas) 50%,
+    var(--color-line) 100%
+  );
+  background-size: 200% 100%;
+  animation: insight-shimmer 1.2s ease-in-out infinite;
+}
+.shimmer * {
+  color: transparent !important;
+}
+.shimmer-badge {
+  /* Badge spans hold the short name and are hidden in rows; this one must show. */
+  display: block !important;
+  width: 80%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.shimmer-block {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+/* Skeleton rows are not buttons: no pointer, hover or press feedback. */
+.skeleton-row {
+  cursor: default;
+  pointer-events: none;
+}
+.skeleton-row .team-badge {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.combo-legs-skeleton {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.match-skeleton .match-tabs > span {
+  padding: 10px 0;
+}

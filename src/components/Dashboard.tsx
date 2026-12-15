@@ -30,7 +30,7 @@ import { api, isDemo } from '../api';
 import type { Fixture } from '../domain/models';
 import { today } from '../demo/data';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
-import { SectionTitle, ErrorBox, dateLabel } from './ui';
+import { SectionTitle, ErrorBox, dateLabel, Shimmer, SkeletonFixtureRow } from './ui';
 export default function Dashboard({ navigate }: { navigate: (s: string) => void }) {
   const archive = useComboHistory();
   const loadedDate = useRef('');
@@ -195,7 +195,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           <FixtureRow fixture={f} navigate={navigate} now={now}>
             {showOdds && (
               <span
-                className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}`}
+                className={`fixture-odds${!prices.bookmaker && !oddsLoading ? ' no-odds' : ''}${!prices.bookmaker && oddsLoading ? ' is-loading' : ''}`}
                 aria-label={t('Wedstrijdodds')}
               >
                 {(['home', 'draw', 'away'] as const).map((market, i) => (
@@ -206,7 +206,13 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
                   >
                     <small>{t(['1', 'X', '2'][i])}</small>
                     <strong>
-                      {t(prices.quotes[market]?.decimal.toFixed(2) ?? (oddsLoading ? '…' : '—'))}
+                      {prices.quotes[market] ? (
+                        t(prices.quotes[market]!.decimal.toFixed(2))
+                      ) : oddsLoading ? (
+                        <Shimmer text="0.00" />
+                      ) : (
+                        t('—')
+                      )}
                     </strong>
                   </span>
                 ))}
@@ -474,12 +480,9 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           <div className="league-heading">{t('Programma laden…')}</div>
           <div aria-hidden="true">
             {[0, 1, 2].map((row) => (
-              <div className="program-skeleton-row" key={row}>
-                <span className="skeleton-time" />
-                <span className="skeleton-team" />
-                <span className="skeleton-score" />
-                <span className="skeleton-team" />
-              </div>
+              <SkeletonFixtureRow key={row}>
+                <OddsStripSkeleton />
+              </SkeletonFixtureRow>
             ))}
           </div>
         </div>
@@ -577,5 +580,24 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         </span>
       </div>
     </>
+  );
+}
+
+/** The 1 · X · 2 strip of a program row while the first prices load. */
+function OddsStripSkeleton() {
+  return (
+    <span className="fixture-odds is-loading">
+      {['1', 'X', '2'].map((label) => (
+        <span className="fixture-odd" key={label}>
+          <small>{t(label)}</small>
+          <strong>
+            <Shimmer text="0.00" />
+          </strong>
+        </span>
+      ))}
+      <span className="fixture-odds-caption">
+        <Shimmer text="Unibet België" />
+      </span>
+    </span>
   );
 }

@@ -16,7 +16,7 @@ import {
   type MarketsReport,
   type Combination,
 } from '../analysis/combinations';
-import { SectionTitle, Loading } from './ui';
+import { SectionTitle, Shimmer } from './ui';
 // Only problem sentences of a source message stay in view; the full text is in the details.
 function oddsWarning(message?: string) {
   return (message ?? '')
@@ -370,7 +370,7 @@ export default function ComboFinder({
         </p>
       ) : !report ? (
         error || searchError || !validTarget ? null : (
-          <Loading />
+          <ComboCardsSkeleton />
         )
       ) : (
         <>
@@ -779,5 +779,35 @@ function Evidence({
     >
       {children}
     </InfoSheet>
+  );
+}
+
+/** Two proposal cards in their final shape while the combinations are searched. */
+function ComboCardsSkeleton() {
+  return (
+    <div className="combo-grid" role="status" aria-label={t('Voorstellen zoeken…')}>
+      {[0, 1].map((card) => (
+        <article className="combo-card skeleton-card" key={card} aria-hidden="true">
+          <div className="combo-heading">
+            <strong>
+              <Shimmer text="Combi 1 · 3 wedstrijden" />
+            </strong>
+            <span className="combo-total">
+              <Shimmer text="×0.00" />
+            </span>
+          </div>
+          <p className="combo-calc">
+            <Shimmer text="Unibet België · 0.00 × 0.00 × 0.00 = 0.00" />
+          </p>
+          <ol className="combo-legs-skeleton">
+            {[0, 1, 2].map((leg) => (
+              <li key={leg}>
+                <Shimmer className="shimmer-block" text="Chelsea – Aston Villa · Over 2.5" />
+              </li>
+            ))}
+          </ol>
+        </article>
+      ))}
+    </div>
   );
 }

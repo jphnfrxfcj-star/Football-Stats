@@ -13,7 +13,7 @@ import DataNotice from './DataNotice';
 import RefreshButton from './RefreshButton';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import DayPicker from './DayPicker';
-import { Badge, ErrorBox, Loading, time } from './ui';
+import { Badge, ErrorBox, Shimmer, time } from './ui';
 import './OddsPage.css';
 
 function newestQuote(quotes: OddsQuote[], bookmaker: string) {
@@ -284,7 +284,11 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
         </p>
       )}
       {!report &&
-        (error ? <ErrorBox message={error} retry={() => setRetry((n) => n + 1)} /> : <Loading />)}
+        (error ? (
+          <ErrorBox message={error} retry={() => setRetry((n) => n + 1)} />
+        ) : (
+          <OddsRowsSkeleton />
+        ))}
       {report && (
         <>
           <DataNotice items={report.availability} />
@@ -515,14 +519,15 @@ function OddsDetail({
       <div className="petrol-detail-head">
         <span className="petrol-eyebrow">{t('WEDSTRIJDANALYSE')}</span>
         <div className="petrol-detail-teams">
-          <span>
+          {/* Logos share one row and names the next, so a long name never lifts a logo. */}
+          <span className="petrol-detail-team home">
             <Badge team={fixture.home} size="large" />
-            {t(fixture.home.name)}
+            <span className="petrol-detail-name">{t(fixture.home.name)}</span>
           </span>
           <strong>{time(fixture.kickoff)}</strong>
-          <span>
+          <span className="petrol-detail-team away">
             <Badge team={fixture.away} size="large" />
-            {t(fixture.away.name)}
+            <span className="petrol-detail-name">{t(fixture.away.name)}</span>
           </span>
         </div>
         <small>
@@ -603,5 +608,49 @@ function OddsDetail({
         </button>
       </div>
     </aside>
+  );
+}
+
+/** Odds rows in their final shape while the board loads. */
+function OddsRowsSkeleton() {
+  return (
+    <div className="petrol-odds-layout odds-skeleton" role="status" aria-label={t('Odds laden…')}>
+      <section className="petrol-card petrol-odds-list" aria-hidden="true">
+        <ul className="petrol-odds-rows">
+          {[0, 1, 2, 3, 4].map((row) => (
+            <li key={row}>
+              <div className="petrol-odds-row skeleton-row">
+                <span className="petrol-time">
+                  <Shimmer text="00:00" />
+                </span>
+                <span className="petrol-teams">
+                  <small>
+                    <Shimmer text="Premier League" />
+                  </small>
+                  <span>
+                    <Shimmer text="Manchester City" />
+                  </span>
+                  <span>
+                    <Shimmer text="Brighton" />
+                  </span>
+                </span>
+                <span className="petrol-prob">
+                  <strong>
+                    <Shimmer text="00%" />
+                  </strong>
+                  <span className="petrol-bar" />
+                </span>
+                <span className="petrol-odd">
+                  <Shimmer text="0.00" />
+                </span>
+                <span className="petrol-edge">
+                  <Shimmer text="+0.0%" />
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

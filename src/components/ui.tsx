@@ -118,3 +118,55 @@ export function ErrorBox({ message, retry }: { message: string; retry: () => voi
 }
 
 export const ratio = (f: Frequency) => (f.total ? `${f.successes}/${f.total}` : '—');
+
+/**
+ * A shimmering placeholder. The invisible `text` gives it the size of the content
+ * that will replace it, so nothing moves when the real data arrives.
+ */
+export function Shimmer({ text = ' ', className }: { text?: string; className?: string }) {
+  return (
+    <span className={`shimmer${className ? ` ${className}` : ''}`} aria-hidden="true">
+      {text}
+    </span>
+  );
+}
+
+/** A match row in the shape of FixtureRow, for lists that are still loading. */
+export function SkeletonFixtureRow({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`fixture-row skeleton-row${children ? ' has-odds' : ''}${className ? ` ${className}` : ''}`}
+      aria-hidden="true"
+    >
+      <div className="fixture-time">
+        <strong>
+          <Shimmer text="00:00" />
+        </strong>
+      </div>
+      <div className="fixture-team home">
+        <span>
+          <Shimmer text="Manchester City" />
+        </span>
+        <span className="team-badge normal">
+          <Shimmer className="shimmer-badge" />
+        </span>
+      </div>
+      <span className="fixture-vs" />
+      <div className="fixture-team away">
+        <span className="team-badge normal">
+          <Shimmer className="shimmer-badge" />
+        </span>
+        <span>
+          <Shimmer text="Brighton" />
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}

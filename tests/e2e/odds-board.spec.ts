@@ -129,3 +129,18 @@ test('odds use the same day strip as the programme, without past days', async ({
     .boundingBox();
   expect(Math.abs(refresh!.y - heading!.y)).toBeLessThan(24);
 });
+
+test('odds detail keeps both logos on one line with a long team name', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'the detail panel is shown from tablet width');
+  await page.goto('/odds');
+  const detail = page.locator('.petrol-detail');
+  await expect(detail).toBeVisible();
+  await detail
+    .locator('.petrol-detail-name')
+    .last()
+    .evaluate((el) => (el.textContent = 'Borussia Mönchengladbach Testnaam'));
+  const tops = await detail
+    .locator('.petrol-detail-teams .team-badge')
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(tops[0]).toBe(tops[1]);
+});
