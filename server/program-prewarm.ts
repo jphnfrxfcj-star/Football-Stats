@@ -28,7 +28,7 @@ export function programPrewarmEnabled(env = process.env) {
 export async function runProgramPrewarm() {
   if (!programPrewarmEnabled()) return { skipped: true };
   const config = serverConfig();
-  const repo = new Repository(config.supabaseUrl, config.supabaseKey);
+  const repo = new Repository(config.supabaseUrl, config.supabaseKey, true);
   let service: FootballService;
   const read = (url: string, ttl: number) =>
     service.cached(`free-football:source:v1:${url}`, ttl, () => downloadSource(url));
