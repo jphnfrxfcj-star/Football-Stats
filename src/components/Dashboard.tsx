@@ -4,6 +4,7 @@ import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
 import FixtureRow, { hasStarted } from './FixtureRow';
+import ChampionsCalendar, { championsLeague, useChampionsDay } from './ChampionsCalendar';
 import EmptyFixtures from './EmptyFixtures';
 import { t, locale, tr } from '../i18n';
 import ComboHistory from './ComboHistory';
@@ -82,6 +83,13 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
       });
     return () => controller.abort();
   }, [date, retry]);
+  const champions = useChampionsDay(date, !isDemo && pageActive, retry);
+  const championsOnly = league === championsLeague.id;
+  const showChampions = !team && (league === 'all' || championsOnly);
+  const hasChampions = !!champions?.matches.length && champions.status !== 'disabled';
+  useEffect(() => {
+    if (championsOnly && champions && !hasChampions) setLeague('all');
+  }, [championsOnly, champions, hasChampions]);
   const measuredProgram = useRef(false);
   useEffect(() => {
     if (loading || loadedDate.current !== date || measuredProgram.current) return;
@@ -175,6 +183,14 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
     .map((f, i) => ({ f, i }))
     .sort((a, b) => (order.get(a.f.league.id) ?? 0) - (order.get(b.f.league.id) ?? 0) || a.i - b.i)
     .map(({ f }) => f);
+  const calendarOnly =
+    showChampions &&
+    filtered.length === 0 &&
+    !isDemo &&
+    (!champions ||
+      hasChampions ||
+      champions.status === 'unavailable' ||
+      champions.status === 'stale');
   // Started and finished matches sit below the ones still to play (source order kept).
   const upcomingRows = filtered.filter((f) => !hasStarted(f, now));
   const startedRows = filtered.filter((f) => hasStarted(f, now));
@@ -420,14 +436,14 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         date={date}
         league={league}
         team={team}
-        leagues={leagues}
+        leagues={hasChampions ? [...leagues, championsLeague] : leagues}
         fixtures={leagueFixtures}
         disabled={loading || !!error}
         onDateChange={changeDate}
         onLeagueChange={setLeague}
         onTeamChange={setTeam}
       />
-      {hasUpcoming && (
+      {hasUpcoming && !championsOnly && (
         // One bar with a fixed footprint from the first render: only its text changes, so the
         // rows below never move when prices load, stay missing or recover.
         <p className={`program-odds-note${oddsError || missingPrices ? ' attention' : ''}`}>
@@ -471,7 +487,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           </span>
         </div>
       )}
-      {loading ? (
+      {championsOnly ? null : loading ? (
         <div
           className="program-skeleton fixture-group"
           role="status"
@@ -488,6 +504,10 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         </div>
       ) : error && loadedDate.current !== date ? (
         <ErrorBox message={error} retry={() => setRetry(retry + 1)} />
+      ) : calendarOnly ? (
+        champions ? null : (
+          <p role="status">{t('Europese kalender laden…')}</p>
+        )
       ) : filtered.length === 0 ? (
         <EmptyFixtures
           date={date}
@@ -506,7 +526,11 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
             </span>
             <strong>
               {t(
-                league === 'all' ? 'Alle competities' : leagues.find((l) => l.id === league)?.name,
+                league === 'all'
+                  ? hasChampions
+                    ? 'Nationale competities'
+                    : 'Alle competities'
+                  : leagues.find((l) => l.id === league)?.name,
               )}
             </strong>
             <span className="fixture-count">
@@ -524,6 +548,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           {renderRows(startedRows)}
         </div>
       )}
+      {showChampions && champions && <ChampionsCalendar day={champions} />}
       {!loading &&
         (!error || loadedDate.current === date) &&
         filtered.some((f) => isUpcoming(f, now)) && (

@@ -1,3 +1,4 @@
+import { championsEnabled, championsDay, emptyDay } from '../../server/champions';
 import {
   CLOSE,
   buildShadowExport,
@@ -129,6 +130,19 @@ async function route(request: Request, context: Context) {
       );
       if (allowed.some((value) => !value))
         return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+    }
+    if (path[0] === 'champions-league' && path.length === 1) {
+      const date = dateSchema.parse(url.searchParams.get('date'));
+      if (!svc || !championsEnabled()) return json(emptyDay('disabled'));
+      const day = await championsDay(svc.repo, serverConfig().season, date).catch(() =>
+        emptyDay('unavailable'),
+      );
+      const response = json(day);
+      if (day.status === 'ready') {
+        response.headers.set('Netlify-CDN-Cache-Control', 'public, s-maxage=120');
+        response.headers.set('Netlify-Vary', 'query=date');
+      }
+      return response;
     }
     if (path[0] === 'model-v2' && path.length === 2 && path[1] === 'estimates') {
       if (demo || !modelHistory)

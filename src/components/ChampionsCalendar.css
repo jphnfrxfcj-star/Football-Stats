@@ -1,0 +1,55 @@
+.champions-calendar {
+  margin-top: 16px;
+}
+.champions-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.champions-row > span:first-child {
+  text-align: right;
+}
+.champions-row strong {
+  text-align: center;
+  color: var(--dark);
+  max-width: 110px;
+}
+.champions-row small {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+.champions-calendar p {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.champions-calendar [role='status'] {
+  background: #fff6e6;
+  color: #72450a;
+}
+@media (max-width: 500px) {
+  .champions-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .champions-row > span:first-child {
+    text-align: left;
+  }
+  .champions-row strong {
+    grid-area: 1/2/3/3;
+  }
+}
+.champions-calendar p + p {
+  padding-top: 0;
+}
+.champions-calendar a {
+  color: var(--green);
+}
