@@ -37,12 +37,12 @@ test('odds page lists one market per match with a detail panel and opens the ana
   }
   await page.getByLabel('Oddsenmarkt').selectOption('home');
   await expect(page.locator('.petrol-odds-row')).toHaveCount(4);
-  await page.locator('.petrol-segment button').nth(1).click();
-  await expect(page.locator('.petrol-segment button').nth(1)).toHaveAttribute(
+  await page.locator('.odds-days .day-strip button').nth(1).click();
+  await expect(page.locator('.odds-days .day-strip button').nth(1)).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await page.locator('.petrol-segment button').first().click();
+  await page.locator('.odds-days .day-strip button').first().click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   if (mobile) await page.locator('.petrol-odds-row').first().click();
   else await page.getByRole('button', { name: 'Volledige analyse' }).click();
@@ -105,23 +105,27 @@ api.oddsBoard = async (...args) => {
   });
 }
 
-test('the calendar reaches days beyond the three day buttons', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-09-12T08:00:00Z'));
+test('odds use the same day strip as the programme, without past days', async ({ page }) => {
   await page.goto('/odds');
-  const days = page.getByRole('group', { name: 'Dag' }).getByRole('button');
-  await expect(days).toHaveCount(3);
+  const days = page.locator('.odds-days .day-strip button');
+  // Today first (no past days: they have no prices), then three days ahead.
+  await expect(days).toHaveCount(4);
+  await expect(days.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(days.nth(0)).toContainText('12');
   const calendar = page.getByLabel('Kies een andere dag');
-  await expect(calendar).toBeVisible();
   await expect(calendar).toHaveAttribute('min', '2026-09-12');
   await expect(calendar).toHaveAttribute('max', '2026-09-25');
   await calendar.fill('2026-09-17');
-  // A later date shows its neighbours, with the chosen day selected.
+  // A later day shows the day before it and two after, like Wedstrijden.
   await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(days.nth(1)).toContainText('17');
   await expect(days.nth(0)).toContainText('16');
   await expect(page.locator('.petrol-odds-row').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await days.nth(0).click();
-  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(days.nth(1)).toContainText('16');
+  // The refresh button stays in the heading row.
+  const heading = await page.locator('.petrol-heading h1').boundingBox();
+  const refresh = await page
+    .getByRole('button', { name: 'Odds en kansen bijwerken' })
+    .boundingBox();
+  expect(Math.abs(refresh!.y - heading!.y)).toBeLessThan(24);
 });
