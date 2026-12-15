@@ -5,6 +5,8 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
+Zie de [G0-analyse van capaciteit en laadtijden](docs/g0/README.md) voor de voorgestelde Champions League-uitbreiding. G0 verandert de livecompetities niet.
+
 ## Onderzoek Model 2.0
 
 Zie het [masterplan](docs/model-v2/00-masterplan.md) en de [taken per model](docs/model-v2/13-implementation-tracker.md). Fase 0 documenteert het ontwerp en de bestaande nulmeting. B1 voegt een offline gegevenscontract toe voor historische reconstructie. Zie de [gegevensspecificatie](docs/model-v2/03-data-model.md) voor de invoer en tijdsgrenzen. De [proefweergave](docs/model-v2/11-user-interface.md) toont bij inschakeling een afzonderlijk fictief voorbeeld onder de modelkansen op de wedstrijdpagina. De cijfers staan los van de geopende wedstrijd. De proef is standaard uit. Er is geen wijziging aan live voorspellingen, de combizoeker of prijsselectie. Het [V1-meetplan](docs/model-v2/decision.md) beschrijft de toekomstige formele meting (vanaf 1 juli 2027).
