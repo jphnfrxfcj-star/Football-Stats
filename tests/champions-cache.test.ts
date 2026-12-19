@@ -81,3 +81,41 @@ it('projects only the Brussels day, distinguishing missing, empty and stale data
     'matches:data->days->d20261209',
   );
 });
+
+it('preserves CL-specific CDN caching only for ready public days', async () => {
+  vi.stubEnv('DEMO_MODE', 'false');
+  vi.stubEnv('FOOTBALL_SEASON', '2026');
+  vi.stubEnv('FOOTBALL_DATA_ORG_KEY', 'test');
+  vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test');
+  let ready = true;
+  vi.stubGlobal('fetch', async (input: Request | string) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes('check_rate_limit')) return Response.json(true);
+    return Response.json(
+      ready
+        ? [
+            {
+              observed: new Date().toISOString(),
+              next: String(Date.now() + 60000),
+              failed: 'false',
+              matches: null,
+            },
+          ]
+        : [],
+    );
+  });
+  const read = (headers?: HeadersInit) =>
+    handler(
+      new Request('https://example.org/api/champions-league?date=' + date, { headers }),
+      {} as Context,
+    );
+  const response = await read();
+  expect(response.headers.get('netlify-cdn-cache-control')).toBe('public, durable, s-maxage=120');
+  expect(response.headers.get('netlify-vary')).toBe('query=date');
+  expect(
+    (await read({ authorization: 'Bearer test' })).headers.get('netlify-cdn-cache-control'),
+  ).toBeNull();
+  ready = false;
+  expect((await read()).headers.get('netlify-cdn-cache-control')).toBe('no-store');
+});
