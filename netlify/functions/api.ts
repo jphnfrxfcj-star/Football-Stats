@@ -133,14 +133,19 @@ async function route(request: Request, context: Context) {
     }
     if (path[0] === 'champions-league' && path.length === 1) {
       const date = dateSchema.parse(url.searchParams.get('date'));
-      if (!svc || !championsEnabled()) return json(emptyDay('disabled'));
-      const day = await championsDay(svc.repo, serverConfig().season, date).catch(() =>
-        emptyDay('unavailable'),
-      );
+      const day =
+        !svc || !championsEnabled()
+          ? emptyDay('disabled')
+          : await championsDay(svc.repo, serverConfig().season, date).catch(() =>
+              emptyDay('unavailable'),
+            );
       const response = json(day);
-      if (day.status === 'ready') {
-        response.headers.set('Netlify-CDN-Cache-Control', 'public, s-maxage=120');
+      if (day.status === 'ready' && !request.headers.has('authorization')) {
+        response.headers.set('Cache-Control', 'public, max-age=30');
+        response.headers.set('Netlify-CDN-Cache-Control', 'public, durable, s-maxage=120');
         response.headers.set('Netlify-Vary', 'query=date');
+      } else if (!request.headers.has('authorization')) {
+        response.headers.set('Netlify-CDN-Cache-Control', 'no-store');
       }
       return response;
     }
@@ -433,6 +438,7 @@ export default async function handler(request: Request, context: Context) {
     if (
       request.method === 'GET' &&
       response.status === 200 &&
+      !response.headers.has('Netlify-CDN-Cache-Control') &&
       !request.headers.has('authorization')
     ) {
       response.headers.set('Cache-Control', 'public, max-age=30');
