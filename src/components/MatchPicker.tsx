@@ -10,7 +10,12 @@ import { Fragment, useEffect, useState } from 'react';
 import type { OddsBoardReport } from '../analysis/odds-board';
 import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
 import type { ModelV2Estimates } from '../../server/model-v2/estimates';
-import { api } from '../api';
+import { api, isDemo } from '../api';
+import ChampionsCalendar, {
+  championsFilterTeams,
+  championsLeague,
+  useChampionsDay,
+} from './ChampionsCalendar';
 import { today } from '../demo/data';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import type { Fixture } from '../domain/models';
@@ -21,10 +26,35 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   const [date, setDate] = useState(sharedDate),
     [league, setLeague] = useState(''),
     [team, setTeam] = useState(''),
-    [retry, setRetry] = useState(0);
+    [retry, setRetry] = useState(0),
+    [calendarRetry, setCalendarRetry] = useState(0);
   const [fixtures, setFixtures] = useState<Fixture[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState('');
+  // The European calendar can render before, or independently of, domestic fixtures.
+  const champions = useChampionsDay(date, !isDemo && pageActive, calendarRetry);
+  const hasChampions = !!champions?.matches.length && champions.status !== 'disabled';
+  const championsOnly = league === championsLeague.id || team.startsWith('cl:');
+  const showChampions = championsOnly || (!team && !league);
+  const championsTeams =
+    !league || league === championsLeague.id ? championsFilterTeams(champions) : [];
+  useEffect(() => {
+    if (!championsOnly || !champions) return;
+    if (!hasChampions) setLeague('');
+    if (
+      team &&
+      !champions.matches.some((m) => team === 'cl:' + m.homeId || team === 'cl:' + m.awayId)
+    )
+      setTeam('');
+  }, [championsOnly, champions, hasChampions, team]);
+  // Update pre-match prices at kickoff without fetching new fixtures.
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!pageActive || !showChampions || !hasChampions) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [pageActive, showChampions, hasChampions]);
   const model = useModelChoice();
   const [board, setBoard] = useState<OddsBoardReport | null>(null);
   const [boardState, setBoardState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -75,6 +105,7 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   const leagues = [...new Map(fixtures.map((f) => [f.league.id, f.league])).values()].sort((a, b) =>
     a.name.localeCompare(b.name, locale()),
   );
+  if (hasChampions) leagues.push(championsLeague);
   const leagueFixtures = fixtures.filter((f) => !league || f.league.id === league);
   const order = new Map(leagues.map((l, i) => [l.id, i]));
   // Group by competition; the source order stays within a group.
@@ -102,6 +133,7 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
     if (!next || next === date) return;
     setDate(next);
     setRetry(0);
+    setCalendarRetry(0);
     setOddsRetry(0);
     setFixtures([]);
     setLoading(true);
@@ -127,8 +159,11 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
         </div>
         <RefreshButton
           label="Programma bijwerken"
-          loading={loading}
-          onClick={() => setRetry((n) => n + 1)}
+          loading={loading && !championsOnly}
+          onClick={() => {
+            if (!championsOnly) setRetry((n) => n + 1);
+            if (showChampions) setCalendarRetry((n) => n + 1);
+          }}
         />
       </div>
       <FixtureFilters
@@ -137,13 +172,13 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
         league={league}
         team={team}
         leagues={leagues}
-        fixtures={leagueFixtures}
-        disabled={loading || !!error}
+        fixtures={[...leagueFixtures, ...championsTeams]}
+        disabled={!hasChampions && (loading || !!error)}
         onDateChange={changeDate}
         onLeagueChange={setLeague}
         onTeamChange={setTeam}
       />
-      {error && fixtures.length > 0 && (
+      {!championsOnly && error && fixtures.length > 0 && (
         <p role="alert">
           {t(error)} {t('De eerder geladen gegevens blijven zichtbaar.')}
         </p>
@@ -181,7 +216,7 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
         </p>
       )}
       {!loading && !error && <DataNotice items={filtered.map((f) => f.availability)} />}
-      {loading && !fixtures.length ? (
+      {championsOnly ? null : loading && !fixtures.length ? (
         <div
           className="match-picker-list fixture-group"
           role="status"
@@ -230,7 +265,12 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
                 </Fragment>
               );
             })
-          ) : (
+          ) : showChampions && !isDemo && !champions ? (
+            <p role="status">{t('Europese kalender laden…')}</p>
+          ) : showChampions &&
+            (hasChampions ||
+              champions?.status === 'unavailable' ||
+              champions?.status === 'stale') ? null : (
             <EmptyFixtures
               date={date}
               hasFilters={!!team || !!league}
@@ -242,6 +282,15 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
             />
           )}
         </div>
+      )}
+      {pageActive && showChampions && champions && (
+        <ChampionsCalendar
+          day={champions}
+          date={date}
+          team={team}
+          now={now}
+          retry={calendarRetry}
+        />
       )}
     </section>
   );

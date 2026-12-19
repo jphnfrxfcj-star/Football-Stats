@@ -14,6 +14,7 @@ import DataNotice from './DataNotice';
 import RefreshButton from './RefreshButton';
 import { setSharedDate, sharedDate, useSharedDate } from '../lib/shared-date';
 import DayPicker from './DayPicker';
+import ChampionsCalendar, { championsLeague, useChampionsDay } from './ChampionsCalendar';
 import { Badge, ErrorBox, Shimmer, time } from './ui';
 import './OddsPage.css';
 
@@ -112,8 +113,8 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   const pageActive = usePageActive();
   const start = today();
   const last = addDays(start, 13);
-  // The shared day, kept within the days that can have prices.
-  const fit = (day: string) => (day < start ? start : day > last ? last : day);
+  // CL list prices can be posted weeks before kickoff. Keep the 14-day domestic limit.
+  const fit = (day: string) => (day < start ? start : isDemo && day > last ? last : day);
   const [date, setDate] = useState(() => fit(sharedDate()));
   const [market, setMarket] = useState<PricedMarket>('over25');
   const [sort, setSort] = useState<Sort>('edge');
@@ -130,11 +131,18 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   const model = useModelChoice();
   const v2Market = (MODEL_V2_MARKETS as readonly string[]).includes(market);
   const key = date;
+  const domesticRange = date <= last;
+  const champions = useChampionsDay(date, pageActive && !isDemo, retry);
+  const upcoming =
+    champions?.matches.filter(
+      (m) => m.status === 'scheduled' && m.kickoff && Date.parse(m.kickoff) > now,
+    ) ?? [];
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (!domesticRange) return;
     const controller = new AbortController();
     setLoading(true);
     setError('');
@@ -150,16 +158,16 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [date, retry, key]);
+  }, [date, retry, key, domesticRange]);
   useEffect(() => {
     let active = true;
     setEstimates(null);
-    if (model === 'v2' && v2Market)
+    if (domesticRange && model === 'v2' && v2Market)
       modelV2Estimates(date).then((value) => active && setEstimates(value));
     return () => {
       active = false;
     };
-  }, [model, date, v2Market]);
+  }, [model, date, v2Market, domesticRange]);
   const report = source?.key === key ? source.report : null;
   const books = useMemo(
     () =>
@@ -184,22 +192,36 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
         counts.set(fixture.league.name, (counts.get(fixture.league.name) ?? 0) + 1);
     return [...counts];
   }, [report, now]);
-  const rows = report
-    ? oddsRows(report, {
-        market,
-        book,
-        showMissing,
-        now,
-        model,
-        estimates,
-        league,
-        sort,
-        feed: report.odds.kind === 'feed',
-      })
-    : [];
+  const choices: [string, number][] = upcoming.length
+    ? [[championsLeague.name, upcoming.length], ...leagues]
+    : leagues;
+  const filter = choices.some(([name]) => name === league) ? league : 'all';
+  const showChampions = filter === 'all' || filter === championsLeague.name;
+  const showDomestic =
+    domesticRange &&
+    filter !== championsLeague.name &&
+    !(report && !leagues.length && upcoming.length);
+  const rows =
+    report && showDomestic
+      ? oddsRows(report, {
+          market,
+          book,
+          showMissing,
+          now,
+          model,
+          estimates,
+          league: filter,
+          sort,
+          feed: report.odds.kind === 'feed',
+        })
+      : [];
   const active = rows.find((row) => row.fixture.id === selected) ?? rows[0];
 
-  useResultTiming('odds-board', date, !!report && !error);
+  useResultTiming(
+    'odds-board',
+    date,
+    domesticRange ? !!report && !error : champions?.status === 'ready',
+  );
   const applyDate = (day: string) => {
     if (!day || day === date) return;
     setDate(day);
@@ -223,21 +245,25 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
         <div>
           <h1>{t('Odds & kansen')}</h1>
           <p>
-            {report
-              ? tr('{0} · prijzen opgehaald {1}', [
-                  t(book ?? report.odds.source),
-                  new Date(report.odds.fetchedAt).toLocaleString(locale(), {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  }),
-                ])
-              : t('Prijzen laden…')}
+            {!domesticRange
+              ? t('Vanaf 14 dagen vooruit tonen we alleen Champions League-prijzen.')
+              : !showDomestic
+                ? t('Unibet België · 1/X/2')
+                : report
+                  ? tr('{0} · prijzen opgehaald {1}', [
+                      t(book ?? report.odds.source),
+                      new Date(report.odds.fetchedAt).toLocaleString(locale(), {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      }),
+                    ])
+                  : t('Prijzen laden…')}
           </p>
         </div>
         <div className="petrol-heading-actions">
           <RefreshButton
             label="Odds en kansen bijwerken"
-            loading={loading}
+            loading={(showDomestic && loading) || (!domesticRange && !champions)}
             onClick={() => setRetry((n) => n + 1)}
           />
         </div>
@@ -247,27 +273,27 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
           date={date}
           label={t('Kies een andere dag')}
           min={start}
-          max={last}
+          max={isDemo ? last : undefined}
           onChange={pick}
         />
       </div>
 
-      {leagues.length > 1 && (
+      {choices.length > 1 && (
         <div className="petrol-chips" role="group" aria-label={t('Competitie')}>
           <button
             type="button"
-            aria-pressed={league === 'all'}
-            className={league === 'all' ? 'active' : undefined}
+            aria-pressed={filter === 'all'}
+            className={filter === 'all' ? 'active' : undefined}
             onClick={() => setLeague('all')}
           >
-            {t('Alle')} <span>{leagues.reduce((s, [, n]) => s + n, 0)}</span>
+            {t('Alle')} <span>{choices.reduce((s, [, n]) => s + n, 0)}</span>
           </button>
-          {leagues.map(([name, count]) => (
+          {choices.map(([name, count]) => (
             <button
               key={name}
               type="button"
-              aria-pressed={league === name}
-              className={league === name ? 'active' : undefined}
+              aria-pressed={filter === name}
+              className={filter === name ? 'active' : undefined}
               onClick={() => setLeague(name)}
             >
               {t(name)} <span>{count}</span>
@@ -276,18 +302,19 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
         </div>
       )}
 
-      {error && report && (
+      {showDomestic && error && report && (
         <p role="alert" className="odds-board-error">
           {t(error)} {t('De eerder geladen gegevens blijven zichtbaar.')}
         </p>
       )}
-      {!report &&
+      {showDomestic &&
+        !report &&
         (error ? (
           <ErrorBox message={error} retry={() => setRetry((n) => n + 1)} />
         ) : (
           <OddsRowsSkeleton />
         ))}
-      {report && (
+      {showDomestic && report && (
         <>
           <DataNotice items={report.availability} />
           {isDemo && (
@@ -486,6 +513,24 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
           </p>
         </>
       )}
+      {showChampions && champions && (
+        <ChampionsCalendar
+          day={{ ...champions, matches: upcoming }}
+          date={date}
+          team=""
+          now={now}
+          retry={retry}
+          initialTab="odds"
+        />
+      )}
+      {!domesticRange &&
+        (!champions ? (
+          <p role="status">{t('Europese kalender laden…')}</p>
+        ) : champions.status === 'disabled' ? (
+          <p role="status">{t('De Europese kalender is tijdelijk niet beschikbaar.')}</p>
+        ) : champions.status === 'ready' && !upcoming.length ? (
+          <p role="status">{t('Geen komende Champions League-wedstrijden op deze dag.')}</p>
+        ) : null)}
     </div>
   );
 }

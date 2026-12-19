@@ -16,7 +16,9 @@ export function prefetchScreen(path: string, selectedDate?: string) {
   if (path === '/odds') {
     // Match OddsPage's supported range, without loading its UI in the early entry.
     const last = new Date(Date.parse(today) + 13 * 86400000).toISOString().slice(0, 10);
-    date = date < today ? today : date > last ? last : date;
+    // Further ahead Odds displays only the separately loaded CL list.
+    if (date > last) return;
+    if (date < today) date = today;
   }
   if (path === '/') void readProgram(date).catch(() => {});
   if (path === '/analyse') void readFixtures(date).catch(() => {});

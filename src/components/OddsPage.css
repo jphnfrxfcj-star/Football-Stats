@@ -611,3 +611,8 @@
 .odds-days {
   margin: 0 0 16px;
 }
+
+.petrol-odds > .champions-calendar {
+  margin-top: 0;
+  min-width: 0;
+}
