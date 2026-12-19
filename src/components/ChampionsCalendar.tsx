@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Trophy } from 'lucide-react';
 import type { ChampionsDay, ChampionsMatch, ChampionsPrices } from '../domain/champions';
 import { locale, t, tr } from '../i18n';
@@ -256,7 +256,7 @@ export default function ChampionsCalendar({
             <p role="status">{t('De Europese kalender is mogelijk verouderd.')}</p>
           )}
           {matches.map((match, index) => (
-            <div key={match.id}>
+            <Fragment key={match.id}>
               {stage(match) && (index === 0 || stage(match) !== stage(matches[index - 1])) && (
                 <div className="league-subheading">
                   <span>{stage(match)}</span>
@@ -269,7 +269,7 @@ export default function ChampionsCalendar({
                 now={now}
                 showOdds={day.status === 'ready' && upcoming(match, now)}
               />
-            </div>
+            </Fragment>
           ))}
           {day.observedAt && (
             <p className="cl-credit">

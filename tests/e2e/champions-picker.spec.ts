@@ -58,6 +58,11 @@ test('Analyse selects CL clubs, opens the shared dialog and clears filters on a 
   const national = page.locator('.match-picker-row:not(.skeleton-row)');
   await expect(national).toHaveCount(4);
   await expect(cl.locator('.champions-row')).toHaveCount(2);
+  const border = (el: Element) => getComputedStyle(el).borderBottom;
+  const domesticBorder = await national.first().evaluate(border);
+  expect(domesticBorder).toMatch(/^1px solid /);
+  expect(await cl.locator('.champions-row').first().evaluate(border)).toBe(domesticBorder);
+
   await league.selectOption({ label: 'Champions League' });
   await expect(national).toHaveCount(0);
   await expect(page.locator('.match-insights')).toHaveCount(0);
