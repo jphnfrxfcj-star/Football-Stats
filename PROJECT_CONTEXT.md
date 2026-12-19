@@ -1,13 +1,17 @@
 # Matchday — projectcontext en AI-overdracht
 
-Laatst inhoudelijk bijgewerkt: 15 december 2026. Dit document beschrijft de
+Laatst inhoudelijk bijgewerkt: 19 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
-## G1 · Champions League
+## G1–G3 · Champions League
 
-Goedgekeurde uitrol na de [G0-analyse](docs/g0/README.md) en budgetcontrole. Onder Wedstrijden verschijnt op speeldagen een apart kalenderblok met competitiefilter, programma en uitslagen. Geen kwalificaties, clubkoppeling met nationale teams, voorspellingen of odds. De vijf nationale competities, wedstrijdanalyse en Model 2.0 blijven gescheiden.
+Goedgekeurde uitrol na de [G0-analyse](docs/g0/README.md) en budgetcontrole. Onder Wedstrijden verschijnt op speeldagen een apart kalenderblok met competitiefilter, programma en uitslagen. G2 en G3 zijn goedgekeurd voor Unibet-lijstprijzen, clubidentificatie, de ploegfilter en uitklapbare wedstrijdanalyse. Geen kwalificaties, Europese modelkansen of combi’s. De vijf nationale competities en Model 2.0 blijven gescheiden.
+
+GET /api/champions-odds?date=YYYY-MM-DD leest één gedeelde Unibet België-lijst op aanvraag voor toekomstige duels. Deze prijzen verschijnen op Wedstrijden. Controleer bij een seizoenswissel de 36 club-ID’s, namen, logo’s en Kambi-koppelingen. Alleen een unieke combinatie van deelnemers, thuisrol, aftrap en drie open prijzen telt. Geen individuele detailaanvragen. De lijst geldt vijf minuten, bij uitval blijft de laatste prijs tot zes uur beschikbaar met oorspronkelijk tijdstip en na vijftien minuten een waarschuwing. CHAMPIONS_ODDS_ENABLED=false schakelt die koppeling na herdeploy uit.
+
+GET /api/champions-analysis/{id} combineert bij het openen de [628 historische duels](docs/champions-history.md) met de huidige kalender. Alleen eerdere speeldagen tellen mee voor de laatste vijf CL-duels, doelpuntfrequenties en onderlinge ontmoetingen na 90 minuten. Geen extra databasekolommen of geplande taken. Controleer bij een volgend seizoen ook de archiefdekking.
 
 De bestaande achtergrondtaak voor het programma leest na het nationale werk Football-Data.org v4 CL met de bestaande sleutel en het ingestelde seizoen. Dagelijks, op speeldagen ongeveer elk halfuur. De gegevens zijn geen liveverslag. Eén versie met Brusselse dagindex in provider_cache, geen migratie. Bij uitval blijft de laatste geldige versie tijdelijk zichtbaar met waarschuwing. GET /api/champions-league?date=YYYY-MM-DD leest alleen de gevraagde dag, met twee minuten CDN-cache bij succes. Zonder sleutel, in demo of met CHAMPIONS_LEAGUE_ENABLED=false staat de uitbreiding uit. Herdeploy na een wijziging. Controleer bij problemen de achtergrondlog op 'Champions League prepared' of 'Champions League refresh unavailable'. De ligafase moet 36 clubs met elk acht wedstrijden bevatten. Nieuwe knock-outduels verschijnen zodra beide clubs bekend zijn.
 

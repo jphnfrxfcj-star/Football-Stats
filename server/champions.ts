@@ -8,7 +8,7 @@ export const champions = {
   timezone: 'Europe/Brussels',
   calendar: true,
   results: true,
-  odds: false,
+  odds: true,
   model: false,
 } as const;
 
@@ -27,13 +27,13 @@ export const emptyDay = (status: 'disabled' | 'unavailable'): ChampionsDay => ({
   matches: [],
 });
 
-type Snapshot = {
+export type Snapshot = {
   observedAt: string;
   next: number;
   failed: boolean;
   days: Record<string, ChampionsMatch[]>;
 };
-const cacheKey = (season: number) => 'calendar:org:' + champions.code + ':v1:' + season;
+export const cacheKey = (season: number) => 'calendar:org:' + champions.code + ':v1:' + season;
 
 // Read only one day's projection. A single JSONB row atomically moves postponed games.
 export async function championsDay(

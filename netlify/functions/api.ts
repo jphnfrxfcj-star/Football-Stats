@@ -1,3 +1,5 @@
+import { cacheKey as championsKey, type Snapshot } from '../../server/champions';
+import { championsPrices, reportFor } from '../../server/champions-detail';
 import { championsEnabled, championsDay, emptyDay } from '../../server/champions';
 import {
   CLOSE,
@@ -130,6 +132,28 @@ async function route(request: Request, context: Context) {
       );
       if (allowed.some((value) => !value))
         return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+    }
+    if (path[0] === 'champions-odds' && path.length === 1) {
+      const date = dateSchema.parse(url.searchParams.get('date'));
+      if (!svc || !championsEnabled() || process.env.CHAMPIONS_ODDS_ENABLED === 'false')
+        return json({});
+      const prices = await championsPrices(svc.repo, serverConfig().season, date, async (matches) =>
+        (await import('../../server/providers/champions-odds')).fetchChampionsOdds(matches),
+      );
+      return json(prices);
+    }
+    if (path[0] === 'champions-analysis' && path.length === 2) {
+      const id = z
+        .string()
+        .regex(/^\d{1,12}$/)
+        .parse(path[1]);
+      if (!svc || !championsEnabled()) return json({ error: 'Wedstrijd niet gevonden' }, 404);
+      const season = serverConfig().season;
+      const snapshot = await svc.repo.cached<Snapshot>(championsKey(season));
+      if (!snapshot) return json({ error: 'Kalender niet beschikbaar' }, 503);
+      const { history } = await import('../../server/champions-history');
+      const report = reportFor(snapshot, season, id, history);
+      return report ? json(report) : json({ error: 'Wedstrijd niet gevonden' }, 404);
     }
     if (path[0] === 'champions-league' && path.length === 1) {
       const date = dateSchema.parse(url.searchParams.get('date'));

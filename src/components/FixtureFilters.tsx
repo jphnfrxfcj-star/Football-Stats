@@ -21,7 +21,7 @@ export default function FixtureFilters({
   league: string;
   team: string;
   leagues: League[];
-  fixtures: Fixture[];
+  fixtures: Pick<Fixture, 'league' | 'home' | 'away'>[];
   disabled: boolean;
   onDateChange: (date: string) => void;
   onLeagueChange: (league: string) => void;

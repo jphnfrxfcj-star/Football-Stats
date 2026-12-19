@@ -1,0 +1,144 @@
+// Run only when updating the historical dataset. Never used by the app.
+import { writeFile } from 'node:fs/promises';
+import { format } from 'prettier';
+import assert from 'node:assert/strict';
+
+const revision = 'abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef';
+// Reviewed IDs from /api/champions-league?date=2027-01-27. No fuzzy matching.
+const clubIds = {
+  'AS Roma': '100',
+  'Arsenal FC': '57',
+  'Aston Villa FC': '58',
+  'Borussia Dortmund': '4',
+  'Club Atlético de Madrid': '78',
+  'Club Brugge KV': '851',
+  'Como 1907': '7397',
+  'FC Barcelona': '81',
+  'FC Bayern München': '5',
+  'FC Internazionale Milano': '108',
+  'FC Porto': '503',
+  'FK Bodø/Glimt': '5721',
+  'FK Shakhtar Donetsk': '1887',
+  'Fenerbahçe SK': '613',
+  'Feyenoord Rotterdam': '675',
+  'Galatasaray SK': '610',
+  'LASK Linz': '2016',
+  'Lille OSC': '521',
+  'Liverpool FC': '64',
+  'Manchester City FC': '65',
+  'Manchester United FC': '66',
+  'PAE AEK': '1899',
+  PSV: '674',
+  'Paris Saint-Germain FC': '524',
+  'RB Leipzig': '721',
+  'Racing Club de Lens': '546',
+  'Real Betis Balompié': '90',
+  'Real Madrid CF': '86',
+  'SK Slavia Praha': '930',
+  'SSC Napoli': '113',
+  'Sabah FK': '10233',
+  'Sporting Clube de Portugal': '498',
+  'VfB Stuttgart': '10',
+  'Viking FK': '5720',
+  'Villarreal CF': '94',
+  'ŠK Slovan Bratislava': '7509',
+};
+const aliases = new Map(
+  Object.entries({
+    'Atlético Madrid': 'Club Atlético de Madrid',
+    'Bayern München': 'FC Bayern München',
+    Inter: 'FC Internazionale Milano',
+    'Manchester City': 'Manchester City FC',
+    'Paris Saint-Germain': 'Paris Saint-Germain FC',
+    'Real Madrid': 'Real Madrid CF',
+    'Shakhtar Donetsk': 'FK Shakhtar Donetsk',
+    'Sporting CP': 'Sporting Clube de Portugal',
+    'Bayer Leverkusen': 'Bayer 04 Leverkusen',
+    'Dinamo Zagreb': 'GNK Dinamo Zagreb',
+    Juventus: 'Juventus FC',
+    'Olympique Marseille': 'Olympique de Marseille',
+    'RB Salzburg': 'FC Red Bull Salzburg',
+    'SL Benfica': 'Sport Lisboa e Benfica',
+    'Tottenham Hotspur': 'Tottenham Hotspur FC',
+  }),
+);
+const name = (club) => aliases.get(club) ?? club;
+const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const days = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
+const result = /^(?:\d+-\d+ pen\. )?(\d+-\d+)(?: a\.e\.t\. \((\d+-\d+), \d+-\d+\)| \(\d+-\d+\))?$/;
+// OpenFootball reported 120 minutes as full time for two matches. See docs/champions-history.md.
+const corrections = new Map([
+  ['2025-02-19|PSV|Juventus FC|3-1', '2-1'],
+  ['2025-05-06|FC Internazionale Milano|FC Barcelona|4-3', '3-3'],
+]);
+const names = [];
+function index(club) {
+  if (!names.includes(club)) names.push(club);
+  return names.indexOf(club);
+}
+
+async function season(year) {
+  const label = year + '-' + String(year + 1).slice(-2);
+  const response = await fetch(
+    `https://raw.githubusercontent.com/openfootball/champions-league/${revision}/${label}/cl.txt`,
+    { signal: AbortSignal.timeout(20000) },
+  );
+  assert(response.ok, 'Cannot read ' + label);
+  const matches = [];
+  const seen = new Set();
+  let date;
+  for (const line of (await response.text()).split(/\r?\n/)) {
+    if (!line.trim() || /^[=#▪]/.test(line)) continue;
+    const header = /^  (\w{3}) (\w{3}) (\d{1,2})(?: (\d{4}))?$/.exec(line);
+    if (header) {
+      const [, day, mon, d, y] = header;
+      const month = months.indexOf(mon);
+      assert(month >= 0);
+      const value = new Date(Date.UTC(year + Number(month < 6), month, Number(d)));
+      assert.equal(value.getUTCDate(), Number(d));
+      assert.equal(days[value.getUTCDay()], day);
+      if (y) assert.equal(value.getUTCFullYear(), Number(y));
+      date = value.toISOString().slice(0, 10);
+      continue;
+    }
+    const fixture = /^\s*(?:\d\d:\d\d  )?(.+?) \([A-Z]+\)\s+v (.+?) \([A-Z]+\)\s+(.+)$/.exec(line);
+    assert(date && fixture, 'Unknown row: ' + line);
+    const home = name(fixture[1]),
+      away = name(fixture[2]);
+    assert.notEqual(home, away);
+    const score = result.exec(fixture[3]);
+    assert(score, 'Unknown score: ' + line);
+    const key = [date, home, away, fixture[3].split(' ')[0]].join('|');
+    const regular = corrections.get(key) ?? score[2] ?? score[1];
+    corrections.delete(key);
+    for (const club of [home, away]) {
+      assert(!seen.has(date + club), 'Duplicate match: ' + line);
+      seen.add(date + club);
+    }
+    matches.push([date, index(home), index(away), ...regular.split('-').map(Number)]);
+  }
+  assert.equal(matches.length, year < 2024 ? 125 : 189);
+  return matches;
+}
+
+const rows = [];
+for (const year of [2022, 2023, 2024, 2025]) rows.push(...(await season(year)));
+assert.equal(corrections.size, 0);
+assert.equal(names.length, 66);
+assert.equal(new Set(Object.values(clubIds)).size, 36);
+rows.sort((a, b) => a[0].localeCompare(b[0]));
+const clubs = names.map((name) => [name, clubIds[name] ?? null]);
+const module = `// Generated by scripts/import-champions-history.mjs. See docs/champions-history.md.
+import type { HistoryMatch } from '../src/domain/champions';
+
+const clubs: [string,string | null][] = ${JSON.stringify(clubs)};
+const rows: [string,number,number,number,number][] = ${JSON.stringify(rows)};
+
+export const history: HistoryMatch[] = rows.map(([date,h,a,x,y])=>({
+ date,home:clubs[h][0],away:clubs[a][0],homeId:clubs[h][1],awayId:clubs[a][1],score:[x,y],
+}));
+`;
+await writeFile(
+  new URL('../server/champions-history.ts', import.meta.url),
+  await format(module, { parser: 'typescript', singleQuote: true, printWidth: 100 }),
+);
