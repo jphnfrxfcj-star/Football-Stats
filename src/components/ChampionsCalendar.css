@@ -44,9 +44,6 @@
 .champions-calendar .cl-credit a {
   color: var(--green);
 }
-.champions-calendar .champions-row {
-  border-bottom: 1px solid var(--border);
-}
 .champions-calendar .champions-row .fixture-odds-caption {
   white-space: normal;
 }
