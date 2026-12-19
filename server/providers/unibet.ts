@@ -470,3 +470,6 @@ export async function unibetMatchOdds(
       : 'Unibet levert momenteel geen gekoppelde pre-matchprijzen voor deze wedstrijd.',
   };
 }
+
+// Share transport bounds and event validation, not the domestic competition allowlist.
+export { read as readUnibetFeed, eventSchema as unibetEventSchema };

@@ -4,6 +4,7 @@ import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
 import FixtureRow, { hasStarted } from './FixtureRow';
+import { championTeam } from '../domain/champions-teams';
 import ChampionsCalendar, { championsLeague, useChampionsDay } from './ChampionsCalendar';
 import EmptyFixtures from './EmptyFixtures';
 import { t, locale, tr } from '../i18n';
@@ -85,11 +86,26 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
   }, [date, retry]);
   const champions = useChampionsDay(date, !isDemo && pageActive, retry);
   const championsOnly = league === championsLeague.id;
-  const showChampions = !team && (league === 'all' || championsOnly);
+  const championsTeam = team.startsWith('cl:');
+  const includeChampions = league === 'all' || championsOnly;
+  const showChampions = includeChampions && (!team || championsTeam);
+  const championsTeams = includeChampions
+    ? (champions?.matches.map((m) => ({
+        league: championsLeague,
+        home: championTeam(m.homeId, m.home),
+        away: championTeam(m.awayId, m.away),
+      })) ?? [])
+    : [];
   const hasChampions = !!champions?.matches.length && champions.status !== 'disabled';
   useEffect(() => {
     if (championsOnly && champions && !hasChampions) setLeague('all');
-  }, [championsOnly, champions, hasChampions]);
+    if (
+      championsTeam &&
+      champions &&
+      !champions.matches.some((m) => team === 'cl:' + m.homeId || team === 'cl:' + m.awayId)
+    )
+      setTeam('');
+  }, [championsOnly, champions, hasChampions, championsTeam, team]);
   const measuredProgram = useRef(false);
   useEffect(() => {
     if (loading || loadedDate.current !== date || measuredProgram.current) return;
@@ -437,13 +453,13 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         league={league}
         team={team}
         leagues={hasChampions ? [...leagues, championsLeague] : leagues}
-        fixtures={leagueFixtures}
-        disabled={loading || !!error}
+        fixtures={[...leagueFixtures, ...championsTeams]}
+        disabled={!championsTeams.length && (loading || !!error)}
         onDateChange={changeDate}
         onLeagueChange={setLeague}
         onTeamChange={setTeam}
       />
-      {hasUpcoming && !championsOnly && (
+      {hasUpcoming && !championsOnly && !championsTeam && (
         // One bar with a fixed footprint from the first render: only its text changes, so the
         // rows below never move when prices load, stay missing or recover.
         <p className={`program-odds-note${oddsError || missingPrices ? ' attention' : ''}`}>
@@ -487,7 +503,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           </span>
         </div>
       )}
-      {championsOnly ? null : loading ? (
+      {championsOnly || championsTeam ? null : loading ? (
         <div
           className="program-skeleton fixture-group"
           role="status"
@@ -548,7 +564,9 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           {renderRows(startedRows)}
         </div>
       )}
-      {showChampions && champions && <ChampionsCalendar day={champions} />}
+      {showChampions && champions && (
+        <ChampionsCalendar day={champions} date={date} team={team} now={now} retry={retry} />
+      )}
       {!loading &&
         (!error || loadedDate.current === date) &&
         filtered.some((f) => isUpcoming(f, now)) && (

@@ -13,7 +13,7 @@ export default function TeamFilter({
   disabled,
   label = t('Filter op ploeg'),
 }: {
-  fixtures: Fixture[];
+  fixtures: Pick<Fixture, 'league' | 'home' | 'away'>[];
   value: string;
   onChange: (id: string) => void;
   disabled: boolean;

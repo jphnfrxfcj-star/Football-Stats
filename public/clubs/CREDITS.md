@@ -7,3 +7,5 @@ De logo’s identificeren de clubs. Merken en auteursrechten blijven bij de rech
 La Liga: ESPN-teamlogo’s via de publieke `esp.1/teams`-feed, opgehaald op 13 september 2026. Bestanden `es-{ESPN-team-id}.v1.png`, bron `https://a.espncdn.com/i/teamlogos/soccer/500/{id}.png`. Dezelfde rechtenvermelding geldt voor deze identificatieafbeeldingen.
 
 Bundesliga: ESPN-teamlogo’s via de publieke `ger.1/teams`-feed, opgehaald op 21 september 2026. Bestanden `ger-{ESPN-team-id}.v1.png`, bron `https://a.espncdn.com/i/teamlogos/soccer/500/{id}.png`. Dezelfde rechtenvermelding geldt.
+
+Champions League 2026/27 — De aanvullende ESPN-teamlogo’s komen uit de publieke kalender `uefa.champions/scoreboard`. Opgehaald op 19 december 2026 via `https://a.espncdn.com/i/teamlogos/soccer/500/{id}.png` en bewaard als `cl-{ESPN-team-id}.v1.png`. Dezelfde rechtenvermelding geldt.

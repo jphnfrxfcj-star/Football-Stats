@@ -1,55 +1,55 @@
 .champions-calendar {
   margin-top: 16px;
 }
-.champions-row {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--border);
-  font-weight: 700;
+.champions-row .fixture-short {
+  white-space: normal;
   overflow-wrap: anywhere;
+  line-height: 1.2;
 }
-.champions-row > span:first-child {
-  text-align: right;
-}
-.champions-row strong {
-  text-align: center;
-  color: var(--dark);
-  max-width: 110px;
-}
-.champions-row small {
-  display: block;
+.champions-row .cl-outcome {
+  grid-column: 2/-1;
+  grid-row: 3;
+  font-size: 12px;
   color: var(--color-text-muted);
-  font-weight: 500;
+  text-align: left;
 }
-.champions-calendar p {
+.champions-row[aria-expanded='true'] .analyze-link svg {
+  transform: rotate(180deg);
+}
+.champions-calendar .champions-row .team-badge > svg {
+  display: none;
+}
+.champions-calendar .champions-row .team-badge > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--color-tint-row);
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.champions-calendar > .cl-credit,
+.champions-calendar > p[role='status'] {
   margin: 0;
   padding: 12px 16px;
   font-size: 12px;
   color: var(--color-text-muted);
 }
-.champions-calendar [role='status'] {
+.champions-calendar > p[role='status'] {
   background: #fff6e6;
   color: #72450a;
 }
-@media (max-width: 500px) {
-  .champions-row {
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-    font-size: 13px;
-  }
-  .champions-row > span:first-child {
-    text-align: left;
-  }
-  .champions-row strong {
-    grid-area: 1/2/3/3;
-  }
-}
-.champions-calendar p + p {
+.champions-calendar .cl-credit + .cl-credit {
   padding-top: 0;
 }
-.champions-calendar a {
+.champions-calendar .cl-credit a {
   color: var(--green);
+}
+.champions-calendar .champions-row {
+  border-bottom: 1px solid var(--border);
+}
+.champions-calendar .champions-row .fixture-odds-caption {
+  white-space: normal;
 }
