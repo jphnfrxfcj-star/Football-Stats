@@ -13,9 +13,6 @@
   color: var(--color-text-muted);
   text-align: left;
 }
-.champions-row[aria-expanded='true'] .analyze-link svg {
-  transform: rotate(180deg);
-}
 .champions-calendar .champions-row .team-badge > svg {
   display: none;
 }

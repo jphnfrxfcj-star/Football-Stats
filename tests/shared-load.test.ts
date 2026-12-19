@@ -49,6 +49,8 @@ it('bounds Odds dates while preserving past Analyse without an odds request', as
   prefetchScreen('/analyse', '2026-12-14');
   prefetchScreen('/odds', '2026-12-14');
   prefetchScreen('/odds', '2027-01-03');
+  expect(calls).toHaveLength(2);
+  prefetchScreen('/odds', '2026-12-28');
   expect(calls).toEqual([
     '/api/fixtures?date=2026-12-14',
     '/api/odds-board?date=2026-12-15&days=1',

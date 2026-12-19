@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     });
   });
 });
-test('European calendar does not delay domestic fixtures and stays outside analysis', async ({
+test('European calendar does not delay domestic fixtures and stays outside demo analysis', async ({
   page,
 }) => {
   let release!: () => void;
@@ -132,11 +132,33 @@ test('CL team filters, short names and independent price snapshots', async ({ pa
       },
     }),
   );
+  await matches.scrollIntoViewIfNeeded();
+  const top = await matches.evaluate((el) => el.getBoundingClientRect().top);
   await matches.click();
-  await expect(section.locator('.cl-analysis')).toBeVisible();
-  await section.locator('.cl-analysis summary').click();
-  await expect(section.locator('.cl-analysis li')).toContainText('2 – 1');
-  await expect(section.locator('.cl-analysis')).toContainText('Geen eerdere duels gevonden.');
+  const dialog = page.getByRole('dialog', { name: /Champions League/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Overzicht' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await dialog.locator('summary').first().click();
+  await expect(dialog.locator('li').first()).toContainText('2 – 1');
+  for (const name of ['Statistieken', 'Onderling', 'Odds']) {
+    const tab = dialog.getByRole('tab', { name, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await expect(dialog).toContainText('Unibet');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(matches).toBeFocused();
+  expect(
+    Math.abs(top - (await matches.evaluate((el) => el.getBoundingClientRect().top))),
+  ).toBeLessThan(3);
+  await matches.click();
+  await dialog.getByRole('button', { name: 'Sluiten' }).click();
+  await expect(dialog).toHaveCount(0);
   expect(await section.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(reads).toBe(1);
 });

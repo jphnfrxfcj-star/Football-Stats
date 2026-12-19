@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ChevronDown, Trophy } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ChevronRight, Trophy } from 'lucide-react';
 import type { ChampionsDay, ChampionsMatch, ChampionsPrices } from '../domain/champions';
 import { locale, t, tr } from '../i18n';
 import { cachedRead } from '../lib/read-cache';
+import { usePageActive } from './RetainedPage';
 import ChampionsAnalysis from './ChampionsAnalysis';
 import { Badge, Shimmer, time } from './ui';
 import { championTeam } from '../domain/champions-teams';
@@ -15,6 +16,16 @@ export const championsLeague = {
   logo: null,
   refs: [],
 };
+
+export function championsFilterTeams(day: ChampionsDay | undefined) {
+  return (
+    day?.matches.map((m) => ({
+      league: championsLeague,
+      home: championTeam(m.homeId, m.home),
+      away: championTeam(m.awayId, m.away),
+    })) ?? []
+  );
+}
 
 // A separate day read keeps European matches out of the analysis and odds caches.
 export function useChampionsDay(date: string, enabled: boolean, retry: number) {
@@ -93,13 +104,20 @@ function ChampionsRow({
   prices,
   now,
   showOdds,
+  initialTab,
 }: {
   match: ChampionsMatch;
   prices: Prices | undefined;
   now: number;
   showOdds: boolean;
+  initialTab: 'overview' | 'odds';
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const active = usePageActive();
+  useEffect(() => {
+    if (!active) setOpen(false);
+  }, [active]);
   const score = match.extraTime ?? match.score;
   const price = prices?.[match.id];
   const age = Math.max(Date.now(), now) - Date.parse(price?.observedAt ?? '');
@@ -117,8 +135,8 @@ function ChampionsRow({
       <button
         type="button"
         className={`fixture-row champions-row status-${match.status}${showOdds ? ' has-odds' : ''}${score ? ' has-score' : ''}`}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
       >
         <span className="fixture-time">
           <strong>{match.kickoff ? time(match.kickoff) : t('Tijd volgt')}</strong>
@@ -176,10 +194,17 @@ function ChampionsRow({
         )}
         <span className="analyze-link">
           {t('Analyse')}
-          <ChevronDown size={16} />
+          <ChevronRight size={16} />
         </span>
       </button>
-      {expanded && <ChampionsAnalysis match={match} />}
+      {open && active && (
+        <ChampionsAnalysis
+          match={match}
+          price={showOdds ? quote : undefined}
+          initialTab={initialTab}
+          onClose={close}
+        />
+      )}
     </>
   );
 }
@@ -190,19 +215,22 @@ export default function ChampionsCalendar({
   team,
   now,
   retry,
+  initialTab = 'overview',
 }: {
   day: ChampionsDay;
   date: string;
   team: string;
   now: number;
   retry: number;
+  initialTab?: 'overview' | 'odds';
 }) {
+  const active = usePageActive();
   const matches = day.matches.filter(
     (m) => !team || team === 'cl:' + m.homeId || team === 'cl:' + m.awayId,
   );
   const prices = useChampionsOdds(
     date,
-    day.status === 'ready' && day.matches.some((m) => upcoming(m, now)),
+    active && day.status === 'ready' && matches.some((m) => upcoming(m, now)),
     retry,
   );
   if (day.status === 'disabled' || (day.status === 'ready' && !matches.length)) return null;
@@ -236,6 +264,7 @@ export default function ChampionsCalendar({
               )}
               <ChampionsRow
                 match={match}
+                initialTab={initialTab}
                 prices={prices}
                 now={now}
                 showOdds={day.status === 'ready' && upcoming(match, now)}

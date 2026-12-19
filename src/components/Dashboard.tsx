@@ -4,8 +4,11 @@ import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import FixtureFilters from './FixtureFilters';
 import FixtureRow, { hasStarted } from './FixtureRow';
-import { championTeam } from '../domain/champions-teams';
-import ChampionsCalendar, { championsLeague, useChampionsDay } from './ChampionsCalendar';
+import ChampionsCalendar, {
+  championsLeague,
+  championsFilterTeams,
+  useChampionsDay,
+} from './ChampionsCalendar';
 import EmptyFixtures from './EmptyFixtures';
 import { t, locale, tr } from '../i18n';
 import ComboHistory from './ComboHistory';
@@ -89,13 +92,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
   const championsTeam = team.startsWith('cl:');
   const includeChampions = league === 'all' || championsOnly;
   const showChampions = includeChampions && (!team || championsTeam);
-  const championsTeams = includeChampions
-    ? (champions?.matches.map((m) => ({
-        league: championsLeague,
-        home: championTeam(m.homeId, m.home),
-        away: championTeam(m.awayId, m.away),
-      })) ?? [])
-    : [];
+  const championsTeams = includeChampions ? championsFilterTeams(champions) : [];
   const hasChampions = !!champions?.matches.length && champions.status !== 'disabled';
   useEffect(() => {
     if (championsOnly && champions && !hasChampions) setLeague('all');
