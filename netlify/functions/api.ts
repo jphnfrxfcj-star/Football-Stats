@@ -9,6 +9,7 @@ import {
 } from '../../server/model-v2/report';
 import { MODEL_HASH } from '../../server/model-v2/features';
 import { modelV2Estimates, HISTORY_FROM } from '../../server/model-v2/estimates';
+import { withProProbabilities } from '../../src/analysis/pro';
 import {
   downloadSource,
   FreeFootballProvider,
@@ -61,6 +62,13 @@ const json = (data: unknown, status = 200) =>
   });
 let service: FootballService | undefined;
 let modelHistory: ((division: Division) => Promise<Fixture[]>) | undefined;
+/** Pro estimates for one day (M2 for btts/over25, M3 for over15), cached for 30 minutes. */
+function proEstimates(date: string) {
+  const history = modelHistory!;
+  return getService().cached(`model-v2:estimates:v2:${date}`, 1800, async () =>
+    modelV2Estimates(await getService().fixtures(date), history),
+  );
+}
 function getService() {
   if (service) return service;
   const config = serverConfig();
@@ -177,13 +185,8 @@ async function route(request: Request, context: Context) {
       if (demo || !modelHistory)
         return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);
       const date = dateSchema.parse(url.searchParams.get('date') ?? today());
-      const history = modelHistory;
-      // Display only: estimates are cached briefly and never written to the measurement tables.
-      return json(
-        await svc!.cached(`model-v2:estimates:v1:${date}`, 1800, async () =>
-          modelV2Estimates(await svc!.fixtures(date), history),
-        ),
-      );
+      // Estimates are cached briefly and never written to the measurement tables.
+      return json(await proEstimates(date));
     }
     if (path[0] === 'model-v2' && path.length === 2 && ['report', 'export'].includes(path[1])) {
       if (demo) return json({ error: 'Model 2.0 draait alleen met echte gegevens.' }, 404);
@@ -277,7 +280,20 @@ async function route(request: Request, context: Context) {
     }
     if (path[0] === 'spotlight' && path.length === 1) {
       const date = dateSchema.parse(url.searchParams.get('date') ?? today());
-      if (!demo) return json(await svc!.spotlight(date));
+      // With ?model=pro the cards use Pro for BTTS, Over 1.5 and Over 2.5 (Basis elsewhere).
+      const pro = url.searchParams.get('model') === 'pro' && !!modelHistory;
+      if (!demo)
+        return json(
+          await svc!.spotlight(
+            date,
+            pro
+              ? async (matches) => {
+                  const estimates = await proEstimates(date).catch(() => null);
+                  return withProProbabilities(matches, estimates);
+                }
+              : undefined,
+          ),
+        );
       const matches = demoFixtures(date).map((fixture) => {
         const data = demoMatch(fixture.id)!;
         const analysis = analyze(data);

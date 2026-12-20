@@ -14,6 +14,11 @@ export const comboComparisonLabels = {
   'both-below': 'Beide modellen onder break-even bij deze prijs.',
   unavailable: 'Prijsbeoordeling niet beschikbaar.',
 };
+/** With Pro there is one estimate, so the models cannot disagree. */
+const proComparisonLabels: Record<string, string> = {
+  'both-above': 'Pro boven break-even; geen bewezen voordeel.',
+  'both-below': 'Pro onder break-even bij deze prijs.',
+};
 export default function ComboAssessment({
   selection,
   quote,
@@ -27,23 +32,46 @@ export default function ComboAssessment({
   const model = selection.model;
   const percentage = (p: number | null | undefined) =>
     p == null ? t('onbekend') : `${p.toFixed(1)}%`;
+  const pro = typeof model?.proProbability === 'number' ? model.proProbability : null;
+  const basis =
+    typeof model?.weightedProbability === 'number' && typeof model?.goalsProbability === 'number'
+      ? Math.min(model.weightedProbability, model.goalsProbability)
+      : null;
   return (
     <div className="combo-assessment">
       <small className="combo-assessment-verdict" data-comparison={assessment.comparison}>
-        {t(comboComparisonLabels[assessment.comparison])}
+        {t(
+          (pro !== null && proComparisonLabels[assessment.comparison]) ||
+            comboComparisonLabels[assessment.comparison],
+        )}
       </small>
       {assessment.comparison === 'unavailable' && (
         <small>{t(comboPriceLabels[assessment.status])}</small>
       )}
       <dl className="combo-assessment-figures">
-        <div>
-          <dt>{t('Gewogen model')}</dt>
-          <dd>{percentage(model?.weightedProbability)}</dd>
-        </div>
-        <div>
-          <dt>{t('Goalsmodel')}</dt>
-          <dd>{percentage(model?.goalsProbability)}</dd>
-        </div>
+        {pro !== null ? (
+          <>
+            <div>
+              <dt>{t('Pro')}</dt>
+              <dd>{percentage(pro)}</dd>
+            </div>
+            <div>
+              <dt>{t('Basis')}</dt>
+              <dd>{percentage(basis)}</dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <dt>{t('Gewogen model')}</dt>
+              <dd>{percentage(model?.weightedProbability)}</dd>
+            </div>
+            <div>
+              <dt>{t('Goalsmodel')}</dt>
+              <dd>{percentage(model?.goalsProbability)}</dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>{t('Break-even')}</dt>
           <dd>{percentage(assessment.implied)}</dd>

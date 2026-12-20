@@ -538,7 +538,16 @@ export class FootballService {
     );
     return buildOddsBoard(matches, odds);
   }
-  async spotlight(date: string) {
+  /**
+   * `adjust` may replace model probabilities before the cards are chosen (Pro). The
+   * cached match history itself is shared by both models.
+   */
+  async spotlight(
+    date: string,
+    adjust?: (
+      matches: Parameters<typeof buildSpotlight>[0],
+    ) => Promise<Parameters<typeof buildSpotlight>[0]>,
+  ) {
     const history = (knownMiss: boolean) =>
       this.cached(
         this.spotlightKey(date),
@@ -569,7 +578,7 @@ export class FootballService {
       history,
       (rows) => rows,
     );
-    return buildSpotlight(matches, odds);
+    return buildSpotlight(adjust ? await adjust(matches) : matches, odds);
   }
   async sync(id: string) {
     const f = await this.fixture(id);

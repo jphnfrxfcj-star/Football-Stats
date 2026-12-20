@@ -58,11 +58,8 @@ test('model choice is a display switch and stays on the current model in the dem
 }) => {
   await page.goto('/odds');
   const group = page.getByRole('radiogroup', { name: 'Model' });
-  await expect(group.getByRole('radio', { name: 'Huidig' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  await expect(group.getByRole('radio', { name: /Model 2\.0/ })).toBeDisabled();
+  await expect(group.getByRole('radio', { name: 'Basis' })).toHaveAttribute('aria-checked', 'true');
+  await expect(group.getByRole('radio', { name: 'Pro' })).toBeDisabled();
 });
 
 for (const kind of ['feed', 'snapshot'] as const) {

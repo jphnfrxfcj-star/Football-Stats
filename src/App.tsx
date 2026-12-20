@@ -228,7 +228,7 @@ export default function App() {
                     : route === '/odds'
                       ? 'Odds & kansen'
                       : route === '/model-v2'
-                        ? 'Model 2.0'
+                        ? 'Pro-meting'
                         : 'Wedstrijden',
               )}
             </strong>
@@ -305,7 +305,7 @@ export default function App() {
                 navigate('/model-v2');
               }}
             >
-              {t('Model 2.0 volgen')}
+              {t('Pro-meting volgen')}
             </a>
           </span>
         </footer>

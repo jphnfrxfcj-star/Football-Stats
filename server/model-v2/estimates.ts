@@ -2,6 +2,8 @@ import { divisions, fixtureDivision, type Division } from '../../src/domain/comp
 import type { Fixture } from '../../src/domain/models';
 import { shadowPredictions, MODEL_HASH, type ShadowMarket } from './features';
 import { HISTORY_FROM } from './shadow';
+import { predictM3 } from '../m3/predict';
+import { M3_VERSION } from '../m3/version';
 
 /** One Model 2.0 estimate for one market, as shown next to the current model. */
 export interface ModelV2Estimate {
@@ -14,12 +16,15 @@ export interface ModelV2Estimate {
   missing: string[];
   abstainReason: string | null;
 }
+/** Markets of the combined Pro model: M2 (M1 pipeline) for btts/over25, M3 for over15. */
+export type ProMarket = ShadowMarket | 'over15';
 export interface ModelV2Estimates {
   modelHash: string;
+  /** Version of the Over 1.5 part (M3). */
+  over15Version?: string;
   generatedAt: string;
-  /** Only btts and over25 have a Model 2.0 estimate. */
-  markets: ShadowMarket[];
-  fixtures: Record<string, Partial<Record<ShadowMarket, ModelV2Estimate>>>;
+  markets: ProMarket[];
+  fixtures: Record<string, Partial<Record<ProMarket, ModelV2Estimate>>>;
 }
 
 /**
@@ -48,15 +53,39 @@ export async function modelV2Estimates(
     }))
     .filter((group) => group.fixtures.length);
   const predictions: ReturnType<typeof shadowPredictions>[] = [];
+  const over15: { fixtureId: string; estimate: ModelV2Estimate }[][] = [];
   let cursor = 0;
   async function worker() {
     while (cursor < groups.length) {
       const index = cursor++;
       const group = groups[index];
       try {
-        predictions[index] = shadowPredictions(await history(group.division), group.fixtures, asOf);
+        const rows = await history(group.division);
+        predictions[index] = shadowPredictions(rows, group.fixtures, asOf);
+        // Over 1.5 comes from the M3 blend, with the same history and moment.
+        over15[index] = group.fixtures.map((f) => {
+          let pair: Record<string, number | string | null>;
+          try {
+            pair = predictM3(rows, f, asOf);
+          } catch {
+            pair = { m3_reason: 'calculation-error', m3_blend: null };
+          }
+          const blend = typeof pair.m3_blend === 'number' ? pair.m3_blend : null;
+          return {
+            fixtureId: f.id,
+            estimate: {
+              probability: blend,
+              current: typeof pair.m3_weighted === 'number' ? pair.m3_weighted : null,
+              league: typeof pair.m3_league === 'number' ? pair.m3_league : null,
+              variant: blend === null ? null : M3_VERSION,
+              missing: [],
+              abstainReason: blend === null ? String(pair.m3_reason ?? 'missing-model') : null,
+            },
+          };
+        });
       } catch {
         predictions[index] = []; // Isolate a missing league history.
+        over15[index] = [];
       }
     }
   }
@@ -73,10 +102,13 @@ export async function modelV2Estimates(
         abstainReason: p.abstainReason,
       };
   }
+  for (const rows of over15)
+    for (const row of rows ?? []) (result[row.fixtureId] ??= {}).over15 = row.estimate;
   return {
     modelHash: MODEL_HASH,
+    over15Version: M3_VERSION,
     generatedAt: asOf,
-    markets: ['btts', 'over25'],
+    markets: ['btts', 'over25', 'over15'],
     fixtures: result,
   };
 }

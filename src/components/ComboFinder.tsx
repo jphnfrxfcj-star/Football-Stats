@@ -8,6 +8,8 @@ import { comboIdentity, saveProposal, type SavedCombo } from '../domain/combo-hi
 import { occurrence } from '../analysis/engine';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, isDemo } from '../api';
+import { proEstimatesForDays, useModelChoice } from '../lib/model-choice';
+import { withProSelections } from '../analysis/pro';
 import { useCombinationSearch } from './useCombinationSearch';
 import {
   comboCandidates,
@@ -74,7 +76,9 @@ export default function ComboFinder({
     [minimumRate, setMinimumRate] = useState(100),
     [book, setBook] = useState('Unibet België'),
     [attempt, setAttempt] = useState(0);
-  const dataKey = JSON.stringify([date, window, minimumRate]);
+  // With Pro chosen, the price check uses Pro for BTTS, Over 1.5 and Over 2.5.
+  const model = useModelChoice();
+  const dataKey = JSON.stringify([date, window, minimumRate, model]);
   useEffect(() => {
     if (!started) return;
     const c = new AbortController();
@@ -82,6 +86,9 @@ export default function ComboFinder({
     setError('');
     api
       .markets(date, window, c.signal, 8, minimumRate)
+      .then(async (report) =>
+        model === 'v2' ? withProSelections(report, await proEstimatesForDays(date, 8)) : report,
+      )
       .then((report) => {
         if (!c.signal.aborted) setSource({ report, now: Date.now(), key: dataKey });
       })
@@ -92,7 +99,7 @@ export default function ComboFinder({
         if (!c.signal.aborted) setFetching(false);
       });
     return () => c.abort();
-  }, [date, window, attempt, minimumRate, started, dataKey]);
+  }, [date, window, attempt, minimumRate, started, dataKey, model]);
   const incoming = source?.key === dataKey ? source : null;
   const incomingCutoff = isDemo ? Date.parse(`${date}T00:00:00Z`) : (incoming?.now ?? 0);
   const settingsKey = JSON.stringify([dataKey, book, compact, diverse, minOdd, maxOdd, priceCheck]);

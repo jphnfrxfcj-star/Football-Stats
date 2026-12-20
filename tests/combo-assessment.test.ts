@@ -328,3 +328,21 @@ it('never selects an older passing price when a newer failing price exists', () 
   };
   expect(suggestCombinations([a, b], 'Test', now, 8, { requirePriceCheck: true })).toHaveLength(0);
 });
+
+it('uses only the Pro probability when Pro covers the market', () => {
+  const s = selection();
+  // Basis passes at 1.60, but a Pro estimate below 62.5% + 5 points does not.
+  const low = { ...s, model: { ...s.model, proProbability: 67.4999 } };
+  expect(assessComboPrice(low, quote, now).status).toBe('insufficient-margin');
+  const high = {
+    ...s,
+    model: { ...s.model, weightedProbability: 40, goalsProbability: 40, proProbability: 67.5 },
+  };
+  const verdict = assessComboPrice(high, quote, now);
+  expect(verdict.status).toBe('passes');
+  expect(verdict.probability).toBe(67.5);
+  expect(verdict.comparison).toBe('both-above');
+  // History requirements still apply with Pro.
+  const short = { ...high, model: { ...high.model, homeObserved: 5 } };
+  expect(assessComboPrice(short, quote, now).status).toBe('insufficient-history');
+});
