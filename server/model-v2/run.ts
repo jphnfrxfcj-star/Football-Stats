@@ -1,3 +1,4 @@
+import { registerM3 } from '../m3/register';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { serverConfig } from '../config';
 import { Repository } from '../repositories/supabase';
@@ -60,6 +61,8 @@ export async function runModelV2Shadow() {
         prices: async (fixture) => (await unibetMatchOdds(service, fixture)).quotes,
       },
       supabaseShadowStore(repo.db),
+      Date.now(),
+      process.env.M3_SHADOW === 'false' ? undefined : registerM3,
     );
   } finally {
     await repo.unlock(lock);

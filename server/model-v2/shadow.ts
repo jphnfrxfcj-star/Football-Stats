@@ -86,7 +86,12 @@ export function dueForRegistration(f: Fixture, now: number) {
   );
 }
 
-export async function runShadow(sources: ShadowSources, store: ShadowStore, now = Date.now()) {
+export async function runShadow(
+  sources: ShadowSources,
+  store: ShadowStore,
+  now = Date.now(),
+  parallel?: (history: Fixture[], target: Fixture) => PredictionRow['features'],
+) {
   const startedAt = new Date(now).toISOString();
   const report = {
     seen: 0,
@@ -131,12 +136,10 @@ export async function runShadow(sources: ShadowSources, store: ShadowStore, now 
       const targets = pending.filter((f) => fixtureDivision(f) === division);
       if (!targets.length) continue;
       let predictions: ShadowPrediction[];
+      let history: Fixture[];
       try {
-        predictions = shadowPredictions(
-          await sources.history(division, HISTORY_FROM),
-          targets,
-          startedAt,
-        );
+        history = await sources.history(division, HISTORY_FROM);
+        predictions = shadowPredictions(history, targets, startedAt);
       } catch (error) {
         // Never fill in later: a failed window is reported as missed on the dashboard.
         report.errors.push(`${division}: ${(error as Error).message}`);
@@ -160,7 +163,12 @@ export async function runShadow(sources: ShadowSources, store: ShadowStore, now 
           m1_variant: p.m1Variant,
           missing: p.missing,
           abstain_reason: p.abstainReason,
-          features: p.features,
+          // One append-only envelope per fixture. M1 input_hash covers only
+          // its original features, never the independent m3_* fields.
+          features:
+            parallel && p.market === 'over25'
+              ? { ...p.features, ...parallel(history, byId.get(p.fixtureId)!) }
+              : p.features,
         })),
       );
       report.registered += predictions.length;

@@ -849,5 +849,18 @@
   "Modelkans met de Unibet-prijs eronder.": "Model probability with the Unibet price below.",
   "Wedstrijden laden…": "Loading matches…",
   "Voorstellen zoeken…": "Searching for proposals…",
-  "Spotlight wordt berekend…": "Calculating spotlight…"
+  "Spotlight wordt berekend…": "Calculating spotlight…",
+  "M3 · Over 1,5 goals": "M3 · Over 1.5 goals",
+  "Voor de aftrap bewaren we twee kansen. De combinatie voegt het competitiegemiddelde en de teamsterkte toe aan de huidige gewogen kans. De livekansen blijven gelijk.": "We record two probabilities before kick-off. The blend combines the current weighted probability with the league average and team strength. Live probabilities stay the same.",
+  "Gemiddelde kans": "Average probability",
+  "Gewogen": "Weighted",
+  "Combinatie": "Blend",
+  "In {0} van deze duels vielen minstens twee goals.": "At least two goals were scored in {0} of these matches.",
+  "Een lagere Brier-score is beter. Bij weinig duels is het verschil onzeker.": "A lower Brier score is better. With few matches, the difference is uncertain.",
+  "De vergelijking verschijnt zodra er uitslagen zijn voor duels met beide voorspellingen.": "The comparison will appear once matches with both predictions have results.",
+  "Geregistreerd {0} · Wacht op uitslag {1} · Geen voorspelling {2} · Uitgesloten {3}": "Registered {0} · Pending {1} · No prediction {2} · Excluded {3}",
+  "M3 per competitie": "M3 by competition",
+  "Over 1,5": "Over 1.5",
+  "Brier gewogen": "Weighted Brier score",
+  "Brier combinatie": "Blend Brier score"
 }

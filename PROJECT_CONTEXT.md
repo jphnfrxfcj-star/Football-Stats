@@ -1,13 +1,13 @@
 # Matchday — projectcontext en AI-overdracht
 
-Laatst inhoudelijk bijgewerkt: 19 december 2026. Dit document beschrijft de
+Laatst inhoudelijk bijgewerkt: 20 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
 ## M3 · Over 1.5
 
-De [historische vergelijking](docs/m3/README.md) onderzoekt afhankelijkheid van de tegenstander, scoringsdroogte en teamsterkte. In de nationale matchanalyse toont ‘Wie maakte de goals?’ per ploeg de laatste tien duels en de specifieke thuis- of uitreeks uit de bestaande gegevens. De percentages in Odds en de combiregels behouden hun bestaande berekening. De alternatieve schattingen zijn onderzoeksresultaten. De profielgroepen rechtvaardigen voorlopig geen automatische straf.
+De [historische vergelijking](docs/m3/README.md) onderzoekt afhankelijkheid van de tegenstander, scoringsdroogte en teamsterkte. In de nationale matchanalyse toont ‘Wie maakte de goals?’ per ploeg de laatste tien duels en de specifieke thuis- of uitreeks uit de bestaande gegevens. De percentages in Odds en de combiregels behouden hun bestaande berekening. De achtergrondtaak van Model 2.0 registreert de gewogen Over 1,5-kans en de vaste M3-combinatie samen op T−24 uur in de bestaande JSON-velden. De proef verschijnt op /model-v2 tot 1 juli 2027 UTC. Alleen de M3-registratie uitschakelen kan met `M3_SHADOW=false`. Zie de [proefopzet](docs/m3/README.md). De profielgroepen rechtvaardigen voorlopig geen automatische straf.
 
 ## G1–G3.1 · Champions League
 

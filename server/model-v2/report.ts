@@ -1,3 +1,4 @@
+import { compareM3, type M3Projection } from '../m3/report';
 import { LEAD_MS, TOLERANCE_MS } from './shadow';
 
 export interface ReportFixture {
@@ -10,7 +11,7 @@ export interface ReportFixture {
   status: string;
   first_seen: string;
 }
-export interface ReportPrediction {
+export interface ReportPrediction extends M3Projection {
   fixture_id: string;
   market: string;
   registered_at: string;
@@ -237,6 +238,7 @@ export function buildShadowReport(
   return {
     phase,
     scoresHidden,
+    ...(!scoresHidden ? { m3: compareM3(fixtures, predictions, latest, now) } : {}),
     generatedAt: new Date(now).toISOString(),
     trialStart: trialStart === null ? null : new Date(trialStart).toISOString(),
     lastRun: ordered[0]?.started_at ?? null,
@@ -276,7 +278,7 @@ export async function loadShadowData(db: Db) {
     all<ExportPrediction>(
       db,
       'mv2_predictions',
-      'fixture_id,market,registered_at,kickoff_at_registration,model_hash,missing,league,existing,m1,m1_variant,abstain_reason',
+      'fixture_id,market,registered_at,kickoff_at_registration,model_hash,missing,league,existing,m1,m1_variant,abstain_reason,m3_version:features->>m3_version,m3_registered_at:features->>m3_registered_at,m3_reason:features->>m3_reason,m3_weighted:features->m3_weighted,m3_blend:features->m3_blend',
     ),
     all<ReportResult>(db, 'mv2_results', 'fixture_id,status,home_goals,away_goals,recorded_at'),
     all<ReportPrice>(db, 'mv2_prices', 'fixture_id,market,observed_at'),
