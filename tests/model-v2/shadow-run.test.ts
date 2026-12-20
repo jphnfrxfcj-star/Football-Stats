@@ -1,3 +1,4 @@
+import { registerM3 } from '../../server/m3/register';
 import { describe, expect, it } from 'vitest';
 import {
   dueForRegistration,
@@ -196,4 +197,36 @@ describe('Model 2.0 parallel registration', () => {
     expect(run.errors[0]).toContain('archive offline');
     expect(m.results).toHaveLength(1);
   });
+});
+
+it('appends a frozen Over 1.5 pair exactly once without affecting Model 2.0', async () => {
+  const m = memoryStore();
+  const baseline = memoryStore();
+  const now = kickoff - 24 * 3600_000;
+  await runShadow(sources(scheduled), baseline.store, now);
+  let reads = 0;
+  const src = {
+    ...sources(scheduled),
+    history: async () => {
+      reads++;
+      return history;
+    },
+  };
+  for (const at of [now, now + 60000]) {
+    await runShadow(src, m.store, at, (h, f) => registerM3(h, f, () => at + 1000));
+  }
+  expect(reads).toBe(1);
+  expect(m.predictions.size).toBe(2);
+  expect(m.predictions.get(scheduled.id + ':btts')).toEqual(
+    baseline.predictions.get(scheduled.id + ':btts'),
+  );
+  const row = m.predictions.get(scheduled.id + ':over25')!;
+  expect(row).toMatchObject(baseline.predictions.get(scheduled.id + ':over25')!);
+  expect(row.features).toMatchObject({
+    m3_registered_at: new Date(now + 1000).toISOString(),
+    m3_blend: expect.any(Number),
+    m3_weighted: expect.any(Number),
+  });
+  expect(registerM3(history, scheduled, () => now + 16 * 60000)).toEqual({});
+  expect(registerM3(history, scheduled, () => kickoff)).toEqual({});
 });

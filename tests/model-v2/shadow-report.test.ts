@@ -1,3 +1,4 @@
+import { M3_VERSION } from '../../server/m3/version';
 import { describe, expect, it } from 'vitest';
 import { buildShadowReport, type ReportFixture } from '../../server/model-v2/report';
 
@@ -154,4 +155,48 @@ it('leaves matches out whose registration window closed before the trial started
   );
   expect(report.trialStart).toBe('2026-12-13T15:00:00.000Z');
   expect(report.coverage[0]).toMatchObject({ planned: 1, missed: 1, lateInRegister: 0 });
+});
+
+it('compares only prospective Over 1.5 pairs on the latest eligible results', () => {
+  const kickoff = '2026-12-20T15:00:00Z';
+  const ids = ['a', 'b', 'waiting', 'moved', 'late', 'missing', 'old', 'cancelled'];
+  const fixtures = ids.map((id) => ({
+    ...fixture(id, id === 'moved' ? '2026-12-21T15:00:00Z' : kickoff),
+    division: id === 'b' ? 'SP1' : 'E0',
+  }));
+  const pairs = ids.map((id) => ({
+    ...prediction(id, 'over25', 0.4, 0.4, 0.4),
+    kickoff_at_registration: kickoff,
+    m3_version: id === 'old' ? null : M3_VERSION,
+    m3_registered_at: id === 'late' ? kickoff : '2026-12-19T15:01:00Z',
+    m3_weighted: 0.8,
+    m3_blend: id === 'missing' ? null : 0.6,
+  }));
+  const results = [
+    result('a', 1, 0),
+    result('a', 2, 0, 'finished', '2026-12-20T19:00:00Z'),
+    result('b', 0, 1),
+    result('cancelled', 0, 0, 'cancelled'),
+  ];
+  const report = buildShadowReport(fixtures, pairs, results, [], now).m3!;
+  expect(report).toMatchObject({
+    registered: 3,
+    pending: 1,
+    settled: 2,
+    excluded: 3,
+    abstained: 1,
+    observed: 0.5,
+    weighted: 0.8,
+    blend: 0.6,
+  });
+  expect(report.weightedBrier).toBeCloseTo(0.34);
+  expect(report.blendBrier).toBeCloseTo(0.26);
+  expect(report.byDivision.map((d) => [d.division, d.observed])).toEqual([
+    ['E0', 1],
+    ['SP1', 0],
+  ]);
+  expect(buildShadowReport(fixtures, pairs, [], [], now).m3?.blendBrier).toBeNull();
+  expect(
+    buildShadowReport(fixtures, pairs, results, [], Date.parse('2027-07-01')).m3,
+  ).toBeUndefined();
 });

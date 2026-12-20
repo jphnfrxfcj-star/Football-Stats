@@ -44,6 +44,104 @@ const moment = (value: string | null) =>
       })
     : '–';
 
+function Over15Trial({ data }: { data: NonNullable<ShadowReport['m3']> }) {
+  return (
+    <section className="panel mv2-over15">
+      <div className="panel-title">
+        <h2>{t('M3 · Over 1,5 goals')}</h2>
+        <span>{tr('{0} afgehandelde duels', [String(data.settled)])}</span>
+      </div>
+      <p className="mv2-empty">
+        {t(
+          'Voor de aftrap bewaren we twee kansen. De combinatie voegt het competitiegemiddelde en de teamsterkte toe aan de huidige gewogen kans. De livekansen blijven gelijk.',
+        )}
+      </p>
+      {data.settled > 0 ? (
+        <>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label={t('M3 · Over 1,5 goals')}
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{t('Methode')}</th>
+                  <th scope="col">{t('Gemiddelde kans')}</th>
+                  <th scope="col">{t('Brier-score')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{t('Gewogen')}</th>
+                  <td>{percent(data.weighted)}</td>
+                  <td>{number(data.weightedBrier, 5)}</td>
+                </tr>
+                <tr className="mv2-candidate">
+                  <th scope="row">{t('Combinatie')}</th>
+                  <td>{percent(data.blend)}</td>
+                  <td>{number(data.blendBrier, 5)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mv2-verdict">
+            {tr('In {0} van deze duels vielen minstens twee goals.', [percent(data.observed)])}{' '}
+            {t('Een lagere Brier-score is beter. Bij weinig duels is het verschil onzeker.')}
+          </p>
+        </>
+      ) : (
+        <p className="mv2-empty">
+          {t(
+            'De vergelijking verschijnt zodra er uitslagen zijn voor duels met beide voorspellingen.',
+          )}
+        </p>
+      )}
+      <p className="mv2-empty">
+        {tr(
+          'Geregistreerd {0} · Wacht op uitslag {1} · Geen voorspelling {2} · Uitgesloten {3}',
+          [data.registered, data.pending, data.abstained, data.excluded].map(String),
+        )}
+      </p>
+      {data.byDivision.length > 0 && (
+        <details>
+          <summary>{t('M3 per competitie')}</summary>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label={t('M3 per competitie')}
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{t('Competitie')}</th>
+                  <th scope="col">{t('Uitslag bekend')}</th>
+                  <th scope="col">{t('Over 1,5')}</th>
+                  <th scope="col">{t('Brier gewogen')}</th>
+                  <th scope="col">{t('Brier combinatie')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.byDivision.map((row) => (
+                  <tr key={row.division}>
+                    <th scope="row">{competitionNames[row.division] ?? row.division}</th>
+                    <td>{row.settled}</td>
+                    <td>{percent(row.observed)}</td>
+                    <td>{number(row.weightedBrier, 5)}</td>
+                    <td>{number(row.blendBrier, 5)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+    </section>
+  );
+}
+
 export default function ModelV2Page() {
   const [report, setReport] = useState<ShadowReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -208,6 +306,8 @@ export default function ModelV2Page() {
               ))}
             </div>
           )}
+
+          {!report.scoresHidden && report.m3 && <Over15Trial data={report.m3} />}
 
           <section className="panel">
             <div className="panel-title">

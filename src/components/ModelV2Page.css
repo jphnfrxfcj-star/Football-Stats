@@ -148,3 +148,14 @@
     display: none;
   }
 }
+.mv2-over15 p + p {
+  padding-top: 0;
+}
+.mv2-over15 summary {
+  padding: 14px 20px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+}
