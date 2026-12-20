@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api, isDemo } from '../api';
 import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 
@@ -38,8 +38,21 @@ export function useModelChoice(): ModelChoice {
   );
 }
 
-/** Markets for which Pro has its own estimate: M2 for btts and over25, M3 for over15. */
-export const MODEL_V2_MARKETS = ['btts', 'over25', 'over15'] as const;
+// Undefined while loading, null when no estimate is available. Never show another day's values.
+export function useProComparison(date: string | null, retry: number) {
+  const [snapshot, setSnapshot] = useState<{ date: string; value: ModelV2Estimates | null }>();
+  useEffect(() => {
+    if (!date) return;
+    let active = true;
+    modelV2Estimates(date).then((value) => {
+      if (active) setSnapshot({ date, value });
+    });
+    return () => {
+      active = false;
+    };
+  }, [date, retry]);
+  return date && snapshot?.date === date ? snapshot.value : undefined;
+}
 
 const maxAge = 30 * 60_000;
 const cache = new Map<string, { value: ModelV2Estimates; expires: number }>();

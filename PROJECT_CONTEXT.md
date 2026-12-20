@@ -5,6 +5,10 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
+## Basis en Pro vergelijken
+
+Odds toont voor Over 1,5, Over 2,5 en BTTS beide kansen naast elkaar. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Beide schermen delen de bestaande schattingen per dag, ook bij keuze Basis. Dit heeft geen invloed op de registraties of de combiregels.
+
 ## M3 · Over 1.5
 
 De [historische vergelijking](docs/m3/README.md) onderzoekt afhankelijkheid van de tegenstander, scoringsdroogte en teamsterkte. In de nationale matchanalyse toont ‘Wie maakte de goals?’ per ploeg de laatste tien duels en de specifieke thuis- of uitreeks uit de bestaande gegevens. De M3-combinatie is het Over 1,5-deel van Pro (zie Model 2.0 hieronder); Basis behoudt de bestaande berekening. De achtergrondtaak van Model 2.0 registreert de gewogen Over 1,5-kans en de vaste M3-combinatie samen op T−24 uur in de bestaande JSON-velden. De proef verschijnt op /model-v2 tot 1 juli 2027 UTC. Alleen de M3-registratie uitschakelen kan met `M3_SHADOW=false`. Zie de [proefopzet](docs/m3/README.md). De profielgroepen rechtvaardigen voorlopig geen automatische straf.
