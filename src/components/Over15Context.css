@@ -1,0 +1,44 @@
+.over15-context {
+  margin-top: 12px;
+}
+.over15-context table {
+  table-layout: fixed;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.over15-context caption {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--dark);
+  padding: 14px;
+}
+.over15-context th,
+.over15-context td {
+  text-align: center;
+  font-size: 13px;
+  padding: 10px 6px;
+}
+.over15-context th:first-child {
+  text-align: left;
+  width: 45%;
+  padding-left: 14px;
+}
+.over15-context tbody th {
+  border-top: 1px solid var(--color-line-soft);
+  color: var(--color-text-muted);
+}
+.over15-context td,
+.over15-context thead th {
+  font-weight: 700;
+  color: var(--dark);
+}
+.over15-context td {
+  border-color: var(--color-line-soft);
+  font-variant-numeric: tabular-nums;
+}
+.over15-context small {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}

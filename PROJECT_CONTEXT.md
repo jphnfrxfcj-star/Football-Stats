@@ -5,6 +5,10 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
+## M3 · Over 1.5
+
+De [historische vergelijking](docs/m3/README.md) onderzoekt afhankelijkheid van de tegenstander, scoringsdroogte en teamsterkte. In de nationale matchanalyse toont ‘Wie maakte de goals?’ per ploeg de laatste tien duels en de specifieke thuis- of uitreeks uit de bestaande gegevens. De percentages in Odds en de combiregels behouden hun bestaande berekening. De alternatieve schattingen zijn onderzoeksresultaten. De profielgroepen rechtvaardigen voorlopig geen automatische straf.
+
 ## G1–G3.1 · Champions League
 
 Goedgekeurde uitrol na de [G0-analyse](docs/g0/README.md) en budgetcontrole. Onder Wedstrijden verschijnt op speeldagen een apart kalenderblok met competitiefilter, programma en uitslagen. G2 en G3 zijn goedgekeurd voor Unibet-lijstprijzen, clubidentificatie, de ploegfilter en wedstrijdanalyse. Geen kwalificaties, Europese modelkansen of combi’s. De vijf nationale competities en Model 2.0 blijven gescheiden.
