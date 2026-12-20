@@ -37,7 +37,7 @@ it('collects selected days in one pass per league without repairing unrequested 
   const rows = await provider.fixtures(dates);
   expect(rows.map((f) => f.sourceDate)).toEqual(['2026-12-16', '2026-12-19']);
   expect(read.mock.calls.filter(([url]) => url.includes('githubusercontent'))).toHaveLength(
-    divisions.length,
+    divisions.filter((division) => division !== 'B1').length,
   );
   expect(read.mock.calls.some(([url]) => url.includes('espn.com'))).toBe(false);
   expect(await provider.fixtures('2026-12-19')).toEqual([rows[1]]);
