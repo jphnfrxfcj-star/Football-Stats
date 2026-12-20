@@ -188,3 +188,41 @@ export function assessComboPrice(
     comparison,
   } as const;
 }
+
+/**
+ * Model chance that every leg of a combination hits. Legs are different matches, so the
+ * leg chances are multiplied (treated as independent). A leg uses Pro where the viewer
+ * chose Pro and Pro covers its market, otherwise Basis: the lower of the weighted and
+ * goals estimates, the same value the price check uses.
+ */
+export function comboChance(
+  legs: { selection: { model?: ComboModelEvidence } }[],
+  decimal: number,
+) {
+  let chance = 1;
+  let pro = 0;
+  for (const { selection } of legs) {
+    const m = selection.model;
+    // 100% is possible for a short perfect record; it simply multiplies by one.
+    const valid = (p: unknown): p is number =>
+      typeof p === 'number' && Number.isFinite(p) && p > 0 && p <= 100;
+    let p: number | null = null;
+    if (valid(m?.proProbability)) {
+      p = m.proProbability;
+      pro++;
+    } else if (valid(m?.weightedProbability) && valid(m?.goalsProbability))
+      p = Math.min(m.weightedProbability, m.goalsProbability);
+    if (p === null) return null;
+    chance *= p / 100;
+  }
+  if (!legs.length || !(decimal > 1)) return null;
+  return {
+    /** Percent. */
+    probability: chance * 100,
+    /** Odd at which this chance breaks even. */
+    fairOdd: 1 / chance,
+    /** Percent needed to break even at the offered combination odd. */
+    breakEven: 100 / decimal,
+    source: pro === legs.length ? 'pro' : pro === 0 ? 'basis' : 'mixed',
+  } as const;
+}

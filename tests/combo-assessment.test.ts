@@ -346,3 +346,27 @@ it('uses only the Pro probability when Pro covers the market', () => {
   const short = { ...high, model: { ...high.model, homeObserved: 5 } };
   expect(assessComboPrice(short, quote, now).status).toBe('insufficient-history');
 });
+
+it('multiplies leg chances for the whole combination, Pro where present', async () => {
+  const { comboChance } = await import('../src/analysis/combo-assessment');
+  const leg = (weighted: number, goals: number, pro?: number) => ({
+    selection: {
+      model: {
+        ...selection().model,
+        weightedProbability: weighted,
+        goalsProbability: goals,
+        proProbability: pro,
+      },
+    },
+  });
+  const basis = comboChance([leg(80, 70), leg(60, 90)], 2.5)!;
+  expect(basis.probability).toBeCloseTo(42); // 0.70 × 0.60
+  expect(basis.breakEven).toBeCloseTo(40);
+  expect(basis.fairOdd).toBeCloseTo(1 / 0.42);
+  expect(basis.source).toBe('basis');
+  const mixed = comboChance([leg(80, 70, 50), leg(60, 90)], 2.5)!;
+  expect(mixed.probability).toBeCloseTo(30); // 0.50 × 0.60
+  expect(mixed.source).toBe('mixed');
+  expect(comboChance([leg(80, 70, 50), leg(60, 90, 60)], 2.5)!.source).toBe('pro');
+  expect(comboChance([{ selection: {} }], 2.5)).toBeNull();
+});

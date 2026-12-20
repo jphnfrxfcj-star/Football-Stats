@@ -96,6 +96,15 @@ test('separate combinations page loads only on request and shows compact expanda
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.combo-finder-compact .combo-card')).toHaveCount(9);
   await expect(page.locator('.combo-total').first()).toHaveText('×5.06');
+  // Every proposal has a combination-chance line; these test legs carry no model estimate.
+  await expect(page.locator('.combo-chance')).toHaveCount(9);
+  await expect(page.locator('.combo-chance').first()).toHaveText(
+    'Kans op de hele combi: onbekend.',
+  );
+  await page
+    .locator('.combo-card')
+    .first()
+    .screenshot({ path: `/tmp/combo-chance-${test.info().project.name}.png` });
   await page.getByLabel('Combi minimumfrequentie').selectOption('60');
   await expect(page.getByLabel('Combi minimumfrequentie')).toHaveValue('60');
   await page.reload();
