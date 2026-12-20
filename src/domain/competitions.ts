@@ -180,7 +180,7 @@ export const belgianClubs: Record<string, string[]> = {
   'Club Brugge': ['Club Brugge KV'],
   Dender: ['FCV Dender', 'FCV Dender EH'],
   Eupen: ['KAS Eupen'],
-  Genk: ['KRC Genk'],
+  Genk: ['KRC Genk', 'Racing Genk'],
   Gent: ['KAA Gent'],
   Kortrijk: ['KV Kortrijk'],
   'Lommel SK': ['Lommel'],
@@ -193,7 +193,7 @@ export const belgianClubs: Record<string, string[]> = {
   'St Truiden': ['Sint-Truiden', 'Sint-Truidense', 'Sint-Truidense VV', 'STVV'],
   'St. Gilloise': ['Union Saint-Gilloise', 'Union St.-Gilloise', 'Royale Union Saint-Gilloise'],
   Standard: ['Standard Liège', 'Standard Liege', 'Standard de Liège'],
-  Waregem: ['Zulte Waregem', 'SV Zulte Waregem'],
+  Waregem: ['Zulte Waregem', 'SV Zulte Waregem', 'Zulte-Waregem'],
   Westerlo: ['KVC Westerlo'],
 };
 export const additionalClubs = { ...italianClubs, ...frenchClubs, ...germanClubs, ...belgianClubs };

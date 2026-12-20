@@ -7,6 +7,7 @@ import {
 } from '../../src/domain/competitions';
 export type { Division } from '../../src/domain/competitions';
 import { applyResults } from './espn-results';
+import { espnScheduleDates, scheduleFromScoreboard } from './espn-schedule';
 import { spanishClubs } from '../../src/domain/spanish-clubs';
 import { clubLogo } from '../../src/domain/club-assets';
 import { parse } from 'csv-parse/sync';
@@ -156,7 +157,7 @@ export function londonKickoff(
   }
   return { kickoff: new Date(guess).toISOString(), kickoffKnown: true };
 }
-function baseFixture(
+export function baseFixture(
   year: number,
   homeName: string,
   awayName: string,
@@ -578,14 +579,39 @@ export class FreeFootballProvider implements FootballDataProvider {
       this.division,
     );
   }
+  /** Scheduled ESPN events for upcoming days (Belgium); a missing day never blocks the rest. */
+  private async espnSchedule(date?: string | readonly string[]) {
+    const days = espnScheduleDates(date);
+    const rows: Fixture[] = [];
+    for (let i = 0; i < days.length; i += 3) {
+      const batch = await Promise.allSettled(
+        days.slice(i, i + 3).map(async (day) => {
+          const url = `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${competitions[this.division].espn}/scoreboard?dates=${day.replaceAll('-', '')}&limit=100`;
+          const doc = await this.doc(url, 21600);
+          return scheduleFromScoreboard(
+            JSON.parse(doc.text),
+            url,
+            doc.fetchedAt,
+            this.year,
+            this.division,
+          );
+        }),
+      );
+      for (const item of batch)
+        if (item.status === 'fulfilled') rows.push(...item.value);
+        else console.warn('ESPN schedule unavailable', { division: this.division });
+    }
+    return rows;
+  }
   async seasonFixtures(date?: string | readonly string[]) {
     this.recentResultChecksFailed = 0;
     const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[this.division].file}.1.json`;
     const fixtureUrl = 'https://www.football-data.co.uk/fixtures.csv';
     const [schedule, results, upcoming] = await Promise.all([
-      // The current Belgian OpenFootball file is unavailable. Use confirmed CSV dates.
+      // The current Belgian OpenFootball file is unavailable. ESPN's scoreboard fills the
+      // days beyond the short Football-Data horizon; the CSV keeps priority where both exist.
       this.division === 'B1'
-        ? Promise.resolve([])
+        ? this.espnSchedule(date)
         : this.doc(url, 21600).then((d) => normalizeSchedule(d, this.year, url, this.division)),
       this.results(this.year),
       this.doc(fixtureUrl, footballDataTtl()).then((d) =>
