@@ -1,0 +1,1021 @@
+{
+  "train": 9828,
+  "excluded": {
+    "1718": 267,
+    "1819": 231,
+    "1920": 174,
+    "2021": 119,
+    "2122": 118,
+    "2223": 118,
+    "2324": 119,
+    "2425": 99,
+    "2526": 100
+  },
+  "groups": {
+    "2324": {
+      "n": 1633,
+      "hits": 1285,
+      "weighted": {
+        "meanProbability": 0.7562729,
+        "brier": 0.1666286,
+        "logLoss": 0.5142386
+      },
+      "league": {
+        "meanProbability": 0.7724497,
+        "brier": 0.1664444,
+        "logLoss": 0.5141945
+      },
+      "poisson": {
+        "meanProbability": 0.7526744,
+        "brier": 0.1656621,
+        "logLoss": 0.511085
+      },
+      "raw": {
+        "meanProbability": 0.7590745,
+        "brier": 0.163267,
+        "logLoss": 0.5050979
+      },
+      "adjusted": {
+        "meanProbability": 0.7578068,
+        "brier": 0.1633635,
+        "logLoss": 0.5054034
+      },
+      "blend": {
+        "meanProbability": 0.7737105,
+        "brier": 0.1629262,
+        "logLoss": 0.5040948
+      },
+      "profile": {
+        "meanProbability": 0.7738579,
+        "brier": 0.1626915,
+        "logLoss": 0.5034766
+      }
+    },
+    "2425": {
+      "n": 1653,
+      "hits": 1286,
+      "weighted": {
+        "meanProbability": 0.768648,
+        "brier": 0.1731267,
+        "logLoss": 0.5302962
+      },
+      "league": {
+        "meanProbability": 0.7738661,
+        "brier": 0.1720235,
+        "logLoss": 0.5275303
+      },
+      "poisson": {
+        "meanProbability": 0.761617,
+        "brier": 0.1714818,
+        "logLoss": 0.5252658
+      },
+      "raw": {
+        "meanProbability": 0.7667808,
+        "brier": 0.170679,
+        "logLoss": 0.5229425
+      },
+      "adjusted": {
+        "meanProbability": 0.7648722,
+        "brier": 0.1706139,
+        "logLoss": 0.5226415
+      },
+      "blend": {
+        "meanProbability": 0.7787771,
+        "brier": 0.1700253,
+        "logLoss": 0.5217372
+      },
+      "profile": {
+        "meanProbability": 0.779527,
+        "brier": 0.1698914,
+        "logLoss": 0.5213817
+      }
+    },
+    "2526": {
+      "n": 1652,
+      "hits": 1273,
+      "weighted": {
+        "meanProbability": 0.7480974,
+        "brier": 0.1793286,
+        "logLoss": 0.5451494
+      },
+      "league": {
+        "meanProbability": 0.7716355,
+        "brier": 0.1764381,
+        "logLoss": 0.5371489
+      },
+      "poisson": {
+        "meanProbability": 0.7458173,
+        "brier": 0.178056,
+        "logLoss": 0.5415333
+      },
+      "raw": {
+        "meanProbability": 0.7575151,
+        "brier": 0.1760383,
+        "logLoss": 0.5360165
+      },
+      "adjusted": {
+        "meanProbability": 0.7562045,
+        "brier": 0.1761729,
+        "logLoss": 0.536349
+      },
+      "blend": {
+        "meanProbability": 0.7723033,
+        "brier": 0.1754119,
+        "logLoss": 0.5346392
+      },
+      "profile": {
+        "meanProbability": 0.7721115,
+        "brier": 0.1751501,
+        "logLoss": 0.5339136
+      }
+    },
+    "all": {
+      "n": 4938,
+      "hits": 3844,
+      "weighted": {
+        "meanProbability": 0.7576804,
+        "brier": 0.1730526,
+        "logLoss": 0.5299551
+      },
+      "league": {
+        "meanProbability": 0.7726514,
+        "brier": 0.1716554,
+        "logLoss": 0.5263381
+      },
+      "poisson": {
+        "meanProbability": 0.7533739,
+        "brier": 0.1717566,
+        "logLoss": 0.5260185
+      },
+      "raw": {
+        "meanProbability": 0.7611325,
+        "brier": 0.1700208,
+        "logLoss": 0.5214151
+      },
+      "adjusted": {
+        "meanProbability": 0.7596359,
+        "brier": 0.170076,
+        "logLoss": 0.5215267
+      },
+      "blend": {
+        "meanProbability": 0.7749358,
+        "brier": 0.1694797,
+        "logLoss": 0.5202192
+      },
+      "profile": {
+        "meanProbability": 0.7751714,
+        "brier": 0.1692697,
+        "logLoss": 0.519653
+      }
+    },
+    "dependent": {
+      "n": 69,
+      "hits": 49,
+      "weighted": {
+        "meanProbability": 0.736791,
+        "brier": 0.1955058,
+        "logLoss": 0.5767382
+      },
+      "league": {
+        "meanProbability": 0.780781,
+        "brier": 0.2061356,
+        "logLoss": 0.6018827
+      },
+      "poisson": {
+        "meanProbability": 0.7024351,
+        "brier": 0.1950038,
+        "logLoss": 0.5772456
+      },
+      "raw": {
+        "meanProbability": 0.7172326,
+        "brier": 0.1892949,
+        "logLoss": 0.5622921
+      },
+      "adjusted": {
+        "meanProbability": 0.7136242,
+        "brier": 0.1901527,
+        "logLoss": 0.5645561
+      },
+      "blend": {
+        "meanProbability": 0.7502212,
+        "brier": 0.1934664,
+        "logLoss": 0.5707205
+      },
+      "profile": {
+        "meanProbability": 0.7439594,
+        "brier": 0.1922867,
+        "logLoss": 0.5674903
+      }
+    },
+    "weakPair": {
+      "n": 109,
+      "hits": 82,
+      "weighted": {
+        "meanProbability": 0.7395457,
+        "brier": 0.1918221,
+        "logLoss": 0.5740693
+      },
+      "league": {
+        "meanProbability": 0.7733716,
+        "brier": 0.1894275,
+        "logLoss": 0.5682306
+      },
+      "poisson": {
+        "meanProbability": 0.7214084,
+        "brier": 0.1884135,
+        "logLoss": 0.5654356
+      },
+      "raw": {
+        "meanProbability": 0.730144,
+        "brier": 0.1880123,
+        "logLoss": 0.564416
+      },
+      "adjusted": {
+        "meanProbability": 0.7281985,
+        "brier": 0.1887432,
+        "logLoss": 0.5661741
+      },
+      "blend": {
+        "meanProbability": 0.7570603,
+        "brier": 0.1882939,
+        "logLoss": 0.5651374
+      },
+      "profile": {
+        "meanProbability": 0.7227789,
+        "brier": 0.189282,
+        "logLoss": 0.5672986
+      }
+    },
+    "drought": {
+      "n": 223,
+      "hits": 176,
+      "weighted": {
+        "meanProbability": 0.7132858,
+        "brier": 0.1815658,
+        "logLoss": 0.5536582
+      },
+      "league": {
+        "meanProbability": 0.7683804,
+        "brier": 0.1684835,
+        "logLoss": 0.5200682
+      },
+      "poisson": {
+        "meanProbability": 0.7116379,
+        "brier": 0.1824277,
+        "logLoss": 0.5527567
+      },
+      "raw": {
+        "meanProbability": 0.7214444,
+        "brier": 0.1801299,
+        "logLoss": 0.5484965
+      },
+      "adjusted": {
+        "meanProbability": 0.7190267,
+        "brier": 0.1803352,
+        "logLoss": 0.5487318
+      },
+      "blend": {
+        "meanProbability": 0.7453439,
+        "brier": 0.1750066,
+        "logLoss": 0.5360018
+      },
+      "profile": {
+        "meanProbability": 0.7654132,
+        "brier": 0.1734417,
+        "logLoss": 0.533107
+      }
+    },
+    "opponentThree": {
+      "n": 1016,
+      "hits": 782,
+      "weighted": {
+        "meanProbability": 0.7649815,
+        "brier": 0.1782119,
+        "logLoss": 0.5422399
+      },
+      "league": {
+        "meanProbability": 0.775718,
+        "brier": 0.1780374,
+        "logLoss": 0.5419404
+      },
+      "poisson": {
+        "meanProbability": 0.7477981,
+        "brier": 0.1780058,
+        "logLoss": 0.5407894
+      },
+      "raw": {
+        "meanProbability": 0.7544375,
+        "brier": 0.1769644,
+        "logLoss": 0.538276
+      },
+      "adjusted": {
+        "meanProbability": 0.7518417,
+        "brier": 0.1771547,
+        "logLoss": 0.5386589
+      },
+      "blend": {
+        "meanProbability": 0.7720563,
+        "brier": 0.1764539,
+        "logLoss": 0.53731
+      },
+      "profile": {
+        "meanProbability": 0.7687004,
+        "brier": 0.176496,
+        "logLoss": 0.5372589
+      }
+    },
+    "all70to80": {
+      "n": 2248,
+      "hits": 1740,
+      "weighted": {
+        "meanProbability": 0.7524495,
+        "brier": 0.1752584,
+        "logLoss": 0.5352071
+      },
+      "league": {
+        "meanProbability": 0.7705504,
+        "brier": 0.1743999,
+        "logLoss": 0.5328271
+      },
+      "poisson": {
+        "meanProbability": 0.7512401,
+        "brier": 0.1742982,
+        "logLoss": 0.5325018
+      },
+      "raw": {
+        "meanProbability": 0.7581464,
+        "brier": 0.172918,
+        "logLoss": 0.5284458
+      },
+      "adjusted": {
+        "meanProbability": 0.7568629,
+        "brier": 0.1730406,
+        "logLoss": 0.5287915
+      },
+      "blend": {
+        "meanProbability": 0.7742773,
+        "brier": 0.1725711,
+        "logLoss": 0.5276217
+      },
+      "profile": {
+        "meanProbability": 0.7743871,
+        "brier": 0.172567,
+        "logLoss": 0.5275628
+      }
+    },
+    "dependent70to80": {
+      "n": 31,
+      "hits": 23,
+      "weighted": {
+        "meanProbability": 0.7491585,
+        "brier": 0.1845911,
+        "logLoss": 0.5528995
+      },
+      "league": {
+        "meanProbability": 0.7933429,
+        "brier": 0.1855476,
+        "logLoss": 0.5533561
+      },
+      "poisson": {
+        "meanProbability": 0.7144307,
+        "brier": 0.1883945,
+        "logLoss": 0.5629123
+      },
+      "raw": {
+        "meanProbability": 0.7253501,
+        "brier": 0.1782421,
+        "logLoss": 0.5382769
+      },
+      "adjusted": {
+        "meanProbability": 0.7191435,
+        "brier": 0.179178,
+        "logLoss": 0.5406761
+      },
+      "blend": {
+        "meanProbability": 0.7619457,
+        "brier": 0.1784411,
+        "logLoss": 0.5365566
+      },
+      "profile": {
+        "meanProbability": 0.7540694,
+        "brier": 0.1811657,
+        "logLoss": 0.5440901
+      }
+    },
+    "weakPair70to80": {
+      "n": 56,
+      "hits": 43,
+      "weighted": {
+        "meanProbability": 0.7503921,
+        "brier": 0.1803397,
+        "logLoss": 0.5474354
+      },
+      "league": {
+        "meanProbability": 0.7725955,
+        "brier": 0.1816967,
+        "logLoss": 0.5524449
+      },
+      "poisson": {
+        "meanProbability": 0.7316174,
+        "brier": 0.1843862,
+        "logLoss": 0.5568426
+      },
+      "raw": {
+        "meanProbability": 0.7349964,
+        "brier": 0.183815,
+        "logLoss": 0.5566236
+      },
+      "adjusted": {
+        "meanProbability": 0.7317812,
+        "brier": 0.1840185,
+        "logLoss": 0.5570274
+      },
+      "blend": {
+        "meanProbability": 0.7596951,
+        "brier": 0.1821534,
+        "logLoss": 0.5525943
+      },
+      "profile": {
+        "meanProbability": 0.7256269,
+        "brier": 0.1836485,
+        "logLoss": 0.5553368
+      }
+    },
+    "drought70to80": {
+      "n": 91,
+      "hits": 72,
+      "weighted": {
+        "meanProbability": 0.7514065,
+        "brier": 0.1710503,
+        "logLoss": 0.5277489
+      },
+      "league": {
+        "meanProbability": 0.7808092,
+        "brier": 0.1614739,
+        "logLoss": 0.5010819
+      },
+      "poisson": {
+        "meanProbability": 0.7481556,
+        "brier": 0.1710492,
+        "logLoss": 0.5270122
+      },
+      "raw": {
+        "meanProbability": 0.7533609,
+        "brier": 0.1669874,
+        "logLoss": 0.516041
+      },
+      "adjusted": {
+        "meanProbability": 0.7503568,
+        "brier": 0.167885,
+        "logLoss": 0.5183035
+      },
+      "blend": {
+        "meanProbability": 0.7748533,
+        "brier": 0.1638223,
+        "logLoss": 0.5080882
+      },
+      "profile": {
+        "meanProbability": 0.7942836,
+        "brier": 0.1656188,
+        "logLoss": 0.5131498
+      }
+    },
+    "opponentThree70to80": {
+      "n": 466,
+      "hits": 352,
+      "weighted": {
+        "meanProbability": 0.7552759,
+        "brier": 0.1857,
+        "logLoss": 0.5587902
+      },
+      "league": {
+        "meanProbability": 0.7764103,
+        "brier": 0.1875236,
+        "logLoss": 0.5645934
+      },
+      "poisson": {
+        "meanProbability": 0.7427851,
+        "brier": 0.18469,
+        "logLoss": 0.5560923
+      },
+      "raw": {
+        "meanProbability": 0.7481215,
+        "brier": 0.184214,
+        "logLoss": 0.5543594
+      },
+      "adjusted": {
+        "meanProbability": 0.7453769,
+        "brier": 0.1842583,
+        "logLoss": 0.5545413
+      },
+      "blend": {
+        "meanProbability": 0.7700186,
+        "brier": 0.1851619,
+        "logLoss": 0.5571334
+      },
+      "profile": {
+        "meanProbability": 0.7665046,
+        "brier": 0.1854802,
+        "logLoss": 0.5577017
+      }
+    },
+    "control": {
+      "n": 2217,
+      "hits": 1717,
+      "weighted": {
+        "meanProbability": 0.7524955,
+        "brier": 0.1751279,
+        "logLoss": 0.5349597
+      },
+      "league": {
+        "meanProbability": 0.7702317,
+        "brier": 0.174244,
+        "logLoss": 0.5325401
+      },
+      "poisson": {
+        "meanProbability": 0.7517548,
+        "brier": 0.1741011,
+        "logLoss": 0.5320766
+      },
+      "raw": {
+        "meanProbability": 0.758605,
+        "brier": 0.1728435,
+        "logLoss": 0.5283083
+      },
+      "adjusted": {
+        "meanProbability": 0.7573903,
+        "brier": 0.1729548,
+        "logLoss": 0.5286253
+      },
+      "blend": {
+        "meanProbability": 0.7744498,
+        "brier": 0.1724891,
+        "logLoss": 0.5274968
+      },
+      "profile": {
+        "meanProbability": 0.7746712,
+        "brier": 0.1724467,
+        "logLoss": 0.5273317
+      }
+    },
+    "SP1": {
+      "n": 1080,
+      "hits": 806,
+      "weighted": {
+        "meanProbability": 0.7248951,
+        "brier": 0.1894705,
+        "logLoss": 0.5655855
+      },
+      "league": {
+        "meanProbability": 0.7155896,
+        "brier": 0.1903469,
+        "logLoss": 0.5688971
+      },
+      "poisson": {
+        "meanProbability": 0.7241785,
+        "brier": 0.1868742,
+        "logLoss": 0.5597038
+      },
+      "raw": {
+        "meanProbability": 0.7241619,
+        "brier": 0.1849122,
+        "logLoss": 0.5540483
+      },
+      "adjusted": {
+        "meanProbability": 0.7246163,
+        "brier": 0.184738,
+        "logLoss": 0.5535361
+      },
+      "blend": {
+        "meanProbability": 0.7249369,
+        "brier": 0.1851516,
+        "logLoss": 0.5552987
+      },
+      "profile": {
+        "meanProbability": 0.7254124,
+        "brier": 0.1850944,
+        "logLoss": 0.5551547
+      }
+    },
+    "I1": {
+      "n": 1080,
+      "hits": 783,
+      "weighted": {
+        "meanProbability": 0.7154974,
+        "brier": 0.20334,
+        "logLoss": 0.5982998
+      },
+      "league": {
+        "meanProbability": 0.7702106,
+        "brier": 0.2013797,
+        "logLoss": 0.5937217
+      },
+      "poisson": {
+        "meanProbability": 0.7029835,
+        "brier": 0.2030645,
+        "logLoss": 0.5968293
+      },
+      "raw": {
+        "meanProbability": 0.7174524,
+        "brier": 0.200621,
+        "logLoss": 0.5912714
+      },
+      "adjusted": {
+        "meanProbability": 0.7187874,
+        "brier": 0.2006097,
+        "logLoss": 0.5913074
+      },
+      "blend": {
+        "meanProbability": 0.7491324,
+        "brier": 0.2001014,
+        "logLoss": 0.5902419
+      },
+      "profile": {
+        "meanProbability": 0.7496227,
+        "brier": 0.1995279,
+        "logLoss": 0.5888581
+      }
+    },
+    "E0": {
+      "n": 1080,
+      "hits": 890,
+      "weighted": {
+        "meanProbability": 0.7963755,
+        "brier": 0.1479705,
+        "logLoss": 0.4740205
+      },
+      "league": {
+        "meanProbability": 0.7855426,
+        "brier": 0.1471533,
+        "logLoss": 0.4717963
+      },
+      "poisson": {
+        "meanProbability": 0.7868005,
+        "brier": 0.1466531,
+        "logLoss": 0.4687291
+      },
+      "raw": {
+        "meanProbability": 0.7935586,
+        "brier": 0.1450454,
+        "logLoss": 0.4642218
+      },
+      "adjusted": {
+        "meanProbability": 0.7906767,
+        "brier": 0.1452935,
+        "logLoss": 0.4648382
+      },
+      "blend": {
+        "meanProbability": 0.8026055,
+        "brier": 0.1446157,
+        "logLoss": 0.4637479
+      },
+      "profile": {
+        "meanProbability": 0.8029462,
+        "brier": 0.1448701,
+        "logLoss": 0.4644271
+      }
+    },
+    "F1": {
+      "n": 878,
+      "hits": 676,
+      "weighted": {
+        "meanProbability": 0.753806,
+        "brier": 0.1789833,
+        "logLoss": 0.5441018
+      },
+      "league": {
+        "meanProbability": 0.7706875,
+        "brier": 0.1771804,
+        "logLoss": 0.5394824
+      },
+      "poisson": {
+        "meanProbability": 0.75745,
+        "brier": 0.1786344,
+        "logLoss": 0.5432279
+      },
+      "raw": {
+        "meanProbability": 0.7646573,
+        "brier": 0.1773858,
+        "logLoss": 0.5403678
+      },
+      "adjusted": {
+        "meanProbability": 0.7631071,
+        "brier": 0.1772819,
+        "logLoss": 0.5400975
+      },
+      "blend": {
+        "meanProbability": 0.7783693,
+        "brier": 0.1764118,
+        "logLoss": 0.5375537
+      },
+      "profile": {
+        "meanProbability": 0.7783575,
+        "brier": 0.1760361,
+        "logLoss": 0.5365373
+      }
+    },
+    "D1": {
+      "n": 820,
+      "hits": 689,
+      "weighted": {
+        "meanProbability": 0.8096032,
+        "brier": 0.1382231,
+        "logLoss": 0.4515347
+      },
+      "league": {
+        "meanProbability": 0.8361452,
+        "brier": 0.1342433,
+        "logLoss": 0.439297
+      },
+      "poisson": {
+        "meanProbability": 0.8098044,
+        "brier": 0.1363099,
+        "logLoss": 0.445417
+      },
+      "raw": {
+        "meanProbability": 0.8208738,
+        "brier": 0.1351136,
+        "logLoss": 0.4414636
+      },
+      "adjusted": {
+        "meanProbability": 0.8149598,
+        "brier": 0.1354745,
+        "logLoss": 0.44224
+      },
+      "blend": {
+        "meanProbability": 0.8346534,
+        "brier": 0.1338331,
+        "logLoss": 0.4376081
+      },
+      "profile": {
+        "meanProbability": 0.8343641,
+        "brier": 0.133466,
+        "logLoss": 0.4364045
+      }
+    }
+  },
+  "intervals": {
+    "adjusted-raw": [
+      -0.0000791,
+      0.0001778
+    ],
+    "adjusted-weighted": [
+      -0.0044351,
+      -0.0016532
+    ],
+    "profile-blend": [
+      -0.000433,
+      0.0000146
+    ],
+    "blend-weighted": [
+      -0.0050138,
+      -0.0021508
+    ],
+    "blend-league": [
+      -0.0032424,
+      -0.0011782
+    ],
+    "profile-weighted": [
+      -0.0052427,
+      -0.0023321
+    ]
+  },
+  "models": {
+    "blend": {
+      "kind": "logistic",
+      "intercept": 1.2265853,
+      "scales": [
+        {
+          "key": "league",
+          "mean": 0.7643697,
+          "sd": 0.0296221
+        },
+        {
+          "key": "weighted",
+          "mean": 0.7499392,
+          "sd": 0.0798161
+        },
+        {
+          "key": "adjusted",
+          "mean": 0.7555218,
+          "sd": 0.0698752
+        }
+      ],
+      "coefficients": [
+        0.0776293,
+        0.0143064,
+        0.2445763
+      ]
+    },
+    "profile": {
+      "kind": "logistic",
+      "intercept": 1.2274188,
+      "scales": [
+        {
+          "key": "league",
+          "mean": 0.7643697,
+          "sd": 0.0296221
+        },
+        {
+          "key": "weighted",
+          "mean": 0.7499392,
+          "sd": 0.0798161
+        },
+        {
+          "key": "adjusted",
+          "mean": 0.7555218,
+          "sd": 0.0698752
+        },
+        {
+          "key": "drought",
+          "mean": 0.6692104,
+          "sd": 0.9162977
+        },
+        {
+          "key": "scoreless",
+          "mean": 3.5356125,
+          "sd": 1.4780491
+        },
+        {
+          "key": "opponentOnly",
+          "mean": 1.7453195,
+          "sd": 1.1761577
+        },
+        {
+          "key": "dependency",
+          "mean": 0.0204518,
+          "sd": 0.1415397
+        },
+        {
+          "key": "weak",
+          "mean": 0.024013,
+          "sd": 0.1530895
+        }
+      ],
+      "coefficients": [
+        0.0778999,
+        0.0159325,
+        0.24137,
+        0.0512335,
+        -0.0253825,
+        -0.0060315,
+        0.002705,
+        -0.0283413
+      ]
+    }
+  },
+  "examples": [
+    {
+      "division": "SP1",
+      "season": "2627",
+      "date": "2026-12-20",
+      "weighted": 0.7371194,
+      "poisson": 0.7108793,
+      "league": 0.7369359,
+      "raw": 0.655901,
+      "adjusted": 0.6473797,
+      "dependent": true,
+      "weakPair": false,
+      "drought": 5,
+      "scoreless": 7,
+      "opponentOnly": 6,
+      "home": "Getafe",
+      "away": "Levante",
+      "a": {
+        "games": 10,
+        "overs": 8,
+        "opponentOnly": 6,
+        "scoreless": 7,
+        "drought": 5,
+        "scored": 5,
+        "conceded": 19,
+        "twoPlus": 1
+      },
+      "b": {
+        "games": 10,
+        "overs": 9,
+        "opponentOnly": 1,
+        "scoreless": 2,
+        "drought": 0,
+        "scored": 14,
+        "conceded": 18,
+        "twoPlus": 3
+      },
+      "strength": {
+        "homeLambda": 1.1002364,
+        "awayLambda": 1.1077796,
+        "both": 0.4468346,
+        "homeOnly": 0.0994367,
+        "awayOnly": 0.1011084,
+        "probability": 0.6473797
+      },
+      "dependency": 1,
+      "weak": 0,
+      "blend": 0.6843585,
+      "profile": 0.7237545
+    },
+    {
+      "division": "I1",
+      "season": "2627",
+      "date": "2026-12-20",
+      "weighted": 0.7719365,
+      "poisson": 0.7402855,
+      "league": 0.7416268,
+      "raw": 0.7247279,
+      "adjusted": 0.7216766,
+      "dependent": false,
+      "weakPair": false,
+      "drought": 1,
+      "scoreless": 4,
+      "opponentOnly": 3,
+      "home": "Genoa",
+      "away": "Udinese",
+      "a": {
+        "games": 10,
+        "overs": 9,
+        "opponentOnly": 3,
+        "scoreless": 3,
+        "drought": 1,
+        "scored": 12,
+        "conceded": 15,
+        "twoPlus": 5
+      },
+      "b": {
+        "games": 10,
+        "overs": 8,
+        "opponentOnly": 3,
+        "scoreless": 4,
+        "drought": 0,
+        "scored": 8,
+        "conceded": 22,
+        "twoPlus": 2
+      },
+      "strength": {
+        "homeLambda": 1.4313923,
+        "awayLambda": 1.1129248,
+        "both": 0.5109542,
+        "homeOnly": 0.1376674,
+        "awayOnly": 0.073055,
+        "probability": 0.7216766
+      },
+      "dependency": 0,
+      "weak": 0,
+      "blend": 0.7412475,
+      "profile": 0.7433074
+    }
+  ],
+  "sources": {
+    "SP1-1617.csv": "6f5794a69decfb863ecb6a0b865ffd3241eb5028035d9f19c48a299c5baa8f9a",
+    "SP1-1718.csv": "5786719e06d1a5387cb90fac71597c890f496df19e8e1aa868bbc852f7e730fd",
+    "SP1-1819.csv": "9b8cece2c85e90e382b30dc4fc5046534f12c6d2b0efa74cd7d1d52e90a0c201",
+    "SP1-1920.csv": "a05d5d60eee0b1414c56d6d6817f860cdc620e206234069a1886c98a8cb318da",
+    "SP1-2021.csv": "b4137db923101f464e8403c4973acbfaf7d71724ce93b4336fad580e894d9591",
+    "SP1-2122.csv": "2d9e619700712823d15716c07715133f8c3b1a09046930dcfc785a38633dee2e",
+    "SP1-2223.csv": "53348112526b5165539df240be350083989bb258f30c0ff7cacbc0165ca7e4b3",
+    "SP1-2324.csv": "5323f596c7ed318e4bce95557a369d809d98501fa499ea5f41350cd45cf3c7d9",
+    "SP1-2425.csv": "caf6feffad03388a5d681c3210130b15f329b5e23195298428d0d0568e922364",
+    "SP1-2526.csv": "5c0e49a163785fcc62fc424942500421d77c8d7c51e7159d1c9c0cad7d1d775f",
+    "SP1-2627.csv": "840a3673601221b17b096a8ce1f35f9bff9c137082d3e225c43cb5d6b979a4e4",
+    "I1-1617.csv": "39eb2bc1812897e01c280b711b3b8f5c15d3dee111aa09fbdf2e4abd7404bca3",
+    "I1-1718.csv": "664a8874d3a33923036120c4162e72f13887e0897b51effe27f89969c79c335d",
+    "I1-1819.csv": "2baea8a1fb31096960b5f5797d31dbb6b454eb41b00845e6b0b79feb82a0e3d0",
+    "I1-1920.csv": "f33233e0c428ebe4f7cb854c4a504e0b59c4e009ee8b679269486e26afdc575b",
+    "I1-2021.csv": "c09196fa18877547442807d375317299947abdd6d51a5e0df044cc6026e13f36",
+    "I1-2122.csv": "6a9555d5a90e652a883fd2862a52545c06e264016cd770347c067a6d7c993170",
+    "I1-2223.csv": "9960837f37a97ae700f876c87b85a8b7a2f5a5d05a53077830c21b9db8880c45",
+    "I1-2324.csv": "343a89db026fe4204ebeabd663cdfee8d02a45457828fc1cb63fa630ca170723",
+    "I1-2425.csv": "0973077b99e9f7cba60fa80b8c2ed0c1326fd4950a6243b3fa213f6b51c0c205",
+    "I1-2526.csv": "bafbf14aacd7e764bc1fd65ec382cfd4c0bf7038523b065a56dd46b4ac477d49",
+    "I1-2627.csv": "eff5a629080f566c7f03026da411c532f60f340b922fbe25e1d27394b3a1bfa6",
+    "E0-1617.csv": "9625a7652b5f98fbd3e2e4d378c851fc246693f3343e34a72428d5b6e864d3e0",
+    "E0-1718.csv": "4f3389365ef3f7ac966764ed8ba67cf3b79f5aebed18dd224099c4b2c98bc67b",
+    "E0-1819.csv": "7c096b3c2ecd54c6993d22eeea73450c2bde11e3457238b226b8f43c62dfc35e",
+    "E0-1920.csv": "100037618b94f94057400bb02bf6bac4ef74ddaa58cde4b38370839c39caee61",
+    "E0-2021.csv": "5afe63f69401457b8354eaacee24f9a3e520b3c3af6329564a9783e20d789c62",
+    "E0-2122.csv": "335afcbabeb2939fa10ab39ba3e8215072d0b577cb8d0705c1e44c56e934e703",
+    "E0-2223.csv": "8442792d3b614c94ea3cf381bd2736805889cc1713169035368fff19c3d02380",
+    "E0-2324.csv": "b2e057b0ed959f198b0f63d2391c01239f3608e6de5db68edab3f88e04d07ff3",
+    "E0-2425.csv": "a0fb4e281b6f0e0fce66ac4c6bca53e54686d2db6054b5eb49b90decf161c12f",
+    "E0-2526.csv": "25b1ecbf34c961fbe9a3a3b3bf906a6c7cf76121d4605ed11a1106cc4d15de7f",
+    "F1-1617.csv": "3039aecaf3de6e6ef95450b3349bf0337a118b6ed47fc234509953aaee23b4c5",
+    "F1-1718.csv": "95997fd3c3e13be3101b216fe9b26a9ce6715ac6b76b115e44926c12b90977e6",
+    "F1-1819.csv": "31559a4d8b52eff6f78e13a9b33d7b844e4f41d823dd1cf5c1aaa61c51eaaf9c",
+    "F1-1920.csv": "bda566f6aea24bc2f08cceac8f7d6c81d7f9c64cfda9fdae7eb9be2b84dddd2a",
+    "F1-2021.csv": "124560ab39a1c256eb6ee5ad2dd1eed250c9780d0cbb34525d9abee41fbf7f70",
+    "F1-2122.csv": "9e9eaefb8704264f8d55a718a119d940de4af7d7b4217ac4097b957406e16213",
+    "F1-2223.csv": "18ea07d922e8b6360b81189637efd5aaf44779765db856bff208d5b1acf69b2f",
+    "F1-2324.csv": "ca0a4bf51d5b1ccfd0e1558ea41de6bb829df6c96c759888a87248d296d5adb7",
+    "F1-2425.csv": "f1cf48edf42cc28b9675f1aa801f60a74214d672892fc2ee3adc5ea5a5b374fa",
+    "F1-2526.csv": "806b1dd80e002707abd0c01f124c6554522af40ed4e54315f7b034a475c23217",
+    "D1-1617.csv": "15b7a41eacde5fcd130d1cd0954c8fe8371fbbfc815c1ce2dd329cf3b27c2d5c",
+    "D1-1718.csv": "033227408247769568111af49de2a50f6951c87e6d43f9e1a01e73d647bced3e",
+    "D1-1819.csv": "f03ee41b741aca9c43cbafb800bbc6f01ca9d7ed19c1a9dd4c309389280cfe11",
+    "D1-1920.csv": "0a032b1adc75f7fa018dcfeff7fcdcc0a89014e3fe69f44534f538b6f931aef5",
+    "D1-2021.csv": "48ec5d53d2452b6ebdbc07bd78a836d6a4686f99fc020439ee3292e685315e61",
+    "D1-2122.csv": "034d0e1296e944dddf25e3c91b85ef5bd1ad25661b89d73878f5c73bfea4b9fc",
+    "D1-2223.csv": "b716517b25033ce8e0243e967aa961876425a4c41e97c8aa8fa59f2aca061341",
+    "D1-2324.csv": "1de8bc12a133dbbf71bc6ffda62082642f087f61b1b7c15ae9f2d320876fb07e",
+    "D1-2425.csv": "daf239ba83b6fba815a3bd5879e7111f3723e6bb1e64fa484399a20b32c4cb2e",
+    "D1-2526.csv": "db8306fcb4aa2ace9048f0423ef54271c560d58f5381e0591f2bc7b2a1882037"
+  }
+}

@@ -1,3 +1,4 @@
+import Over15Context from './Over15Context';
 import RefreshButton from './RefreshButton';
 import DataNotice from './DataNotice';
 import InfoSheet from './InfoSheet';
@@ -640,6 +641,7 @@ export default function MatchPage({
               </details>
             ))}
         </div>
+        <Over15Context response={response} />
       </section>
       <section id="metrics">
         <SectionTitle
