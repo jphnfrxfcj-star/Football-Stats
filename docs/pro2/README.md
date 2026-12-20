@@ -1,5 +1,7 @@
 # Pro 2.0 · Welke extra informatie helpt?
 
+Zie ook de [profielanalyse voor Genoa–Udinese](weak-attacks.md).
+
 Onderzoek van 20 december 2026 op basis van Matchday 1099ef6. **Behoud de drie huidige Pro-berekeningen.** De kandidaat voor Over 2,5 verdient de eerste plaats in een toekomstige vergelijking. De resultaten wisselen per seizoen. De onafhankelijke registratie, productiekansen en combiregels zijn ongemoeid gelaten.
 
 ## Vergelijking op dezelfde wedstrijden
