@@ -7,7 +7,7 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 
 ## Basis en Pro vergelijken
 
-Odds toont voor Over 1,5, Over 2,5 en BTTS beide kansen naast elkaar. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Beide schermen delen de bestaande schattingen per dag, ook bij keuze Basis. Dit heeft geen invloed op de registraties of de combiregels.
+Odds toont één kans per rij. De kolomkop noemt het model. Bij terugval van Pro op Basis staat Basis onder het percentage. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Odds haalt alleen bij keuze Pro en een ondersteunde markt de gedeelde dagschattingen op. De vergelijking in Matchanalyse blijft bij beide keuzes beschikbaar. Dit heeft geen invloed op de registraties of de combiregels.
 
 ## M3 · Over 1.5
 

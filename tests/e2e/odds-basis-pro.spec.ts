@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test.skip(process.env.VITE_DEMO_MODE !== 'false', 'Requires live mode with mocked data.');
 
-test('Odds compares both models and uses the selected one for edge and sorting', async ({
+test('Odds shows one probability and uses the selected model for edge and sorting', async ({
   page,
 }) => {
   const generatedAt = '2026-12-20T08:00:00Z';
@@ -50,7 +50,7 @@ test('Odds compares both models and uses the selected one for edge and sorting',
       b: {
         over15: { probability: 0.52 },
         over25: { probability: 0.56 },
-        btts: { probability: 0.44 },
+        btts: { probability: null },
       },
     },
   };
@@ -69,31 +69,30 @@ test('Odds compares both models and uses the selected one for edge and sorting',
   await page.goto('/odds');
   const market = page.getByLabel('Oddsenmarkt');
   const rows = page.locator('button.petrol-odds-row');
-  const pro = rows.locator('.model-pair > span:last-child');
+  const chance = rows.locator('.petrol-prob strong');
+  const heading = page.locator('.petrol-odds-head > span').nth(2);
   const checkBasis = async () => {
-    await expect(rows.locator('.leading')).toHaveText(['80%', '40%']);
+    await expect(chance).toHaveText(['80%', '40%']);
     await expect(rows.locator('.petrol-edge')).toHaveText(['+20%', '−40%']);
     await expect(rows.first()).toHaveClass(/positive/);
     await expect(rows.last()).not.toHaveClass(/positive/);
   };
-  await expect(pro).toContainText(['56%', '77%']);
+  await expect(heading).toHaveText('Basis');
   await checkBasis();
   await market.selectOption('over15');
-  await expect(pro).toContainText(['52%', '91%']);
-  await expect(pro.first()).toBeVisible();
+  await checkBasis();
+  expect(reads).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await checkBasis();
-  await page.getByRole('radio', { name: 'Basis', exact: true }).click();
-  await expect(pro).toContainText(['52%', '91%']);
-  await checkBasis();
   await page.getByRole('radio', { name: 'Pro', exact: true }).click();
-  await expect(pro).toContainText(['91%', '52%']);
-  await expect(rows.locator('.leading')).toHaveText(['91%', '52%']);
+  await expect(heading).toHaveText('Pro');
+  await expect(chance).toHaveText(['91%', '52%']);
   await expect(rows.locator('.petrol-edge')).toHaveText(['+37%', '−22%']);
   await market.selectOption('btts');
-  await expect(pro).toContainText(['72%', '44%']);
+  await expect(chance).toHaveText(['80%', '72%']);
+  await expect(rows.first().locator('.petrol-prob small')).toHaveText('Basis');
+  await expect(rows.last().locator('.petrol-prob small')).toHaveCount(0);
   await market.selectOption('home');
-  await expect(pro).toHaveCount(0);
+  await expect(heading).toHaveText('Basis');
   await expect(rows.locator('.petrol-prob strong')).toHaveText(['80%', '40%']);
   expect(reads).toBe(1);
 });
