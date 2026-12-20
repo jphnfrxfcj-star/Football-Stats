@@ -428,7 +428,7 @@ it('reads the Belgian list and matches Jupiler Pro League events on clubs and ki
     cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
   };
   const report = await unibetOdds(service as never, [fixture as never]);
-  expect(String(call.mock.calls[0][0])).toContain('listView/football/belgium/first_division_a/');
+  expect(String(call.mock.calls[0][0])).toContain('listView/football/belgium/all/matches.json');
   expect(report.quotes.length).toBeGreaterThan(0);
   expect(warn).toHaveBeenCalledWith('Unibet club not mapped', {
     division: 'B1',
