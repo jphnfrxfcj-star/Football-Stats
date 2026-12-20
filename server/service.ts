@@ -319,7 +319,7 @@ export class FootballService {
     return `${this.scope()}:markets-data:v5:${date}:${days}`;
   }
   private spotlightKey(date: string) {
-    return `${this.scope()}:spotlight-models:v2:${date}`;
+    return `${this.scope()}:spotlight-models:v3:${date}`;
   }
 
   /** Prepare only the stable inputs. Prices and kickoff eligibility stay request-time decisions. */
@@ -613,16 +613,14 @@ export class FootballService {
 
 const previewTTL = 900;
 function spotlightModels(rows: MatchData[]) {
-  return rows
-    .filter(({ fixture }) => fixtureDivision(fixture) !== 'B1')
-    .map((data) => {
-      const analysis = analyze(data);
-      return {
-        fixture: data.fixture,
-        availability: data.availability,
-        probabilities: probabilities(data, analysis),
-        homeSamples: analysis.home[2].available,
-        awaySamples: analysis.away[2].available,
-      };
-    });
+  return rows.map((data) => {
+    const analysis = analyze(data);
+    return {
+      fixture: data.fixture,
+      availability: data.availability,
+      probabilities: probabilities(data, analysis),
+      homeSamples: analysis.home[2].available,
+      awaySamples: analysis.away[2].available,
+    };
+  });
 }

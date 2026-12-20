@@ -53,7 +53,11 @@ function validRows<T>(rows: unknown[], schema: z.ZodType<T>, collection: string)
   return valid;
 }
 
-export function normalizeUnibet(raw: unknown, now = Date.now()): OddsQuote[] {
+/**
+ * `scoped`: the events come from one of our own league lists (or an event chosen from
+ * it), so the league is already known; Belgium has no pinned Kambi group id.
+ */
+export function normalizeUnibet(raw: unknown, now = Date.now(), scoped = false): OddsQuote[] {
   const body = z
     .object({ events: z.array(z.unknown()), betOffers: z.array(z.unknown()) })
     .parse(raw);
@@ -62,7 +66,7 @@ export function normalizeUnibet(raw: unknown, now = Date.now()): OddsQuote[] {
   for (const event of validRows(body.events, eventSchema, 'events')) {
     if (
       event.sport !== 'FOOTBALL' ||
-      !Object.values(competitions).some((c) => c.group === event.groupId) ||
+      (!scoped && !Object.values(competitions).some((c) => c.group === event.groupId)) ||
       event.state !== 'NOT_STARTED' ||
       Date.parse(event.start) <= now
     )
@@ -185,7 +189,7 @@ function listPrices(event: Event, offers: unknown): OddsQuote[] {
       parsed.data.criterion.id !== 1001159858
     )
       continue;
-    const quotes = normalizeUnibet({ events: [event], betOffers: [parsed.data] });
+    const quotes = normalizeUnibet({ events: [event], betOffers: [parsed.data] }, Date.now(), true);
     if (quotes.length === 3 && new Set(quotes.map((q) => q.market)).size === 3) return quotes;
   }
   return [];
@@ -247,7 +251,9 @@ function leagueEvents(service: FootballService, division: Division, knownMiss = 
         z.object({ event: eventSchema, betOffers: z.unknown().optional() }),
         'list',
       )
-        .filter(({ event }) => event.groupId === group && event.sport === 'FOOTBALL')
+        .filter(
+          ({ event }) => (group === null || event.groupId === group) && event.sport === 'FOOTBALL',
+        )
         .map(({ event, betOffers }) => ({ ...event, prices: listPrices(event, betOffers) }));
     },
     knownMiss,
@@ -317,7 +323,9 @@ function matchesFixture(event: Event, fixture: Fixture) {
     away = canonicalClubName(event.awayName);
   return (
     fixture.kickoffKnown !== false &&
-    competitions[fixtureDivision(fixture)].group === event.groupId &&
+    ((group: number | null) => group === null || group === event.groupId)(
+      competitions[fixtureDivision(fixture)].group,
+    ) &&
     home !== null &&
     away !== null &&
     home === canonicalClubName(fixture.home.name) &&
@@ -336,7 +344,7 @@ function eventQueue() {
     if (free > 0) free--;
     else await new Promise<void>((resolve) => waiting.push(resolve));
     try {
-      return normalizeUnibet(await read(`betoffer/event/${event.id}.json`));
+      return normalizeUnibet(await read(`betoffer/event/${event.id}.json`), Date.now(), true);
     } finally {
       const next = waiting.shift();
       if (next) next();
@@ -431,6 +439,15 @@ export async function unibetOdds(
         );
         if (fixtures && !selected.length)
           console.info('Unibet no matching event', { division, upcoming: upcoming.length });
+        // Club names are never guessed: list the ones still missing an alias.
+        const unmapped = [
+          ...new Set(
+            upcoming
+              .flatMap((e) => [e.homeName, e.awayName])
+              .filter((name) => canonicalClubName(name) === null),
+          ),
+        ];
+        if (unmapped.length) console.warn('Unibet club not mapped', { division, unmapped });
         return selected.map((event) => ({ event, division }));
       }),
     );

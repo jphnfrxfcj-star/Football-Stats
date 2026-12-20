@@ -48,7 +48,7 @@ it('shares one range read and splits both visitor caches by source date and prov
   expect(previewRange).toHaveBeenCalledExactlyOnceWith(dates[0], 7);
   const keys = [dates[4], dates[6]].flatMap((date) => [
     'test:markets-data:v5:' + date + ':1',
-    'test:spotlight-models:v2:' + date,
+    'test:spotlight-models:v3:' + date,
   ]);
   expect(repo.cacheReadyThrough).toHaveBeenCalledExactlyOnceWith(keys, Date.now() + 330000);
   expect(repo.cache.mock.calls.map(([key, , ttl]) => [key, ttl])).toEqual(

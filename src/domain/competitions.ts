@@ -57,7 +57,10 @@ export const competitions = {
     timezone: 'Europe/Brussels',
     espn: 'bel.1',
     apiId: '144',
-    unibet: null,
+    // Kambi list for the Jupiler Pro League. Its group id is not pinned: the list path
+    // limits the events and every match still needs both reviewed club names and the
+    // exact kickoff (see matchesFixture).
+    unibet: 'football/belgium/first_division_a',
     group: null,
   },
 } as const;

@@ -379,3 +379,64 @@ it.each([
     expect(fetcher).toHaveBeenCalledTimes(2);
   },
 );
+
+it('reads the Belgian list and matches Jupiler Pro League events on clubs and kickoff only', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  const { competitionLeague } = await import('../src/domain/competitions');
+  const { freeTeam } = await import('../server/providers/free-football');
+  const belgian = {
+    ...event,
+    id: 7,
+    homeName: 'KRC Genk',
+    awayName: 'Zulte-Waregem',
+    groupId: 2000000001, // Belgian group id is not pinned
+  };
+  const fixture = {
+    id: 'free-fixture-2026-genk-vs-waregem',
+    league: competitionLeague('B1'),
+    home: freeTeam('Genk'),
+    away: freeTeam('Waregem'),
+    kickoff: event.start,
+    kickoffKnown: true,
+    status: 'scheduled' as const,
+    venue: null,
+    homeGoals: null,
+    awayGoals: null,
+    halfHomeGoals: null,
+    halfAwayGoals: null,
+    statistics: null,
+  };
+  const call = vi.fn<typeof fetch>().mockImplementation(
+    async (url) =>
+      new Response(
+        JSON.stringify(
+          String(url).includes('listView')
+            ? {
+                events: [
+                  { event: belgian },
+                  { event: { ...belgian, id: 8, homeName: 'Unknown FC', awayName: 'KAA Gent' } },
+                ],
+              }
+            : { events: [belgian], betOffers: [{ ...offer, eventId: 7 }] },
+        ),
+      ),
+  );
+  vi.stubGlobal('fetch', call);
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const service = {
+    cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
+  };
+  const report = await unibetOdds(service as never, [fixture as never]);
+  expect(String(call.mock.calls[0][0])).toContain('listView/football/belgium/first_division_a/');
+  expect(report.quotes.length).toBeGreaterThan(0);
+  expect(warn).toHaveBeenCalledWith('Unibet club not mapped', {
+    division: 'B1',
+    unmapped: ['Unknown FC'],
+  });
+  // A different kickoff never pairs, whatever the names.
+  expect(
+    (await unibetOdds(service as never, [{ ...fixture, kickoff: '2026-09-15T19:00:00Z' } as never]))
+      .quotes,
+  ).toHaveLength(0);
+});
