@@ -126,7 +126,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   const [retry, setRetry] = useState(0);
   const [now, setNow] = useState(Date.now());
   const model = useModelChoice();
-  const compare = !isDemo && isProMarket(market);
+  const usePro = model === 'v2' && isProMarket(market);
   const key = date;
   const domesticRange = date <= last;
   const champions = useChampionsDay(date, pageActive && !isDemo, retry);
@@ -156,8 +156,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
       });
     return () => controller.abort();
   }, [date, retry, key, domesticRange]);
-  const estimates = useProComparison(pageActive && domesticRange && compare ? date : null, retry);
-  const proText = (row: OddsRow) => (estimates === undefined ? '…' : percent(row.pro));
+  const estimates = useProComparison(pageActive && domesticRange && usePro ? date : null, retry);
   const report = source?.key === key ? source.report : null;
   const books = useMemo(
     () =>
@@ -310,27 +309,13 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
           {isDemo && (
             <p className="demo-note">{t('Demo: fictieve historie, geen Unibet-prijzen.')}</p>
           )}
-          {compare ? (
+          {usePro && estimates === null && (
             <p className="petrol-model-note" role="status">
-              {model === 'v2'
-                ? t('Pro bepaalt het voordeel. Ontbreekt Pro, dan telt Basis.')
-                : t('Basis bepaalt het voordeel. Pro staat er ter vergelijking.')}
-              {estimates === null && ' ' + t('Pro is tijdelijk niet beschikbaar.')}
+              {t('Pro is tijdelijk niet beschikbaar.')} {t('Basis bepaalt het voordeel.')}
             </p>
-          ) : (
-            model === 'v2' && (
-              <p className="petrol-model-note">
-                {t(
-                  'Pro rekent voor beide teams scoren, meer dan 1,5 en meer dan 2,5 goals. Voor deze markt zie je Basis.',
-                )}
-              </p>
-            )
           )}
           <div className="petrol-odds-layout">
-            <section
-              className={`petrol-card petrol-odds-list${compare ? ' comparing' : ''}`}
-              aria-label={t('Wedstrijden')}
-            >
+            <section className="petrol-card petrol-odds-list" aria-label={t('Wedstrijden')}>
               <div className="petrol-odds-controls">
                 <label>
                   {t('Markt')}
@@ -398,14 +383,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                   <div className="petrol-odds-head" aria-hidden="true">
                     <span>{t('Tijd')}</span>
                     <span>{tr('Wedstrijden ({0})', [rows.length])}</span>
-                    {compare ? (
-                      <span className="model-pair">
-                        <b className={model === 'current' ? 'leading' : ''}>{t('Basis')}</b>
-                        <b className={model === 'v2' ? 'leading' : ''}>{t('Pro')}</b>
-                      </span>
-                    ) : (
-                      <span>{t('Basis')}</span>
-                    )}
+                    <span>{t(usePro ? 'Pro' : 'Basis')}</span>
                     <span>{t('Odd')}</span>
                     <span>{t('Voordeel')}</span>
                   </div>
@@ -439,13 +417,9 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                                 row.fixture.home.name,
                                 row.fixture.away.name,
                                 time(row.fixture.kickoff),
-                                compare
-                                  ? tr('Basis {0}, Pro {1}, voordeel volgens {2}', [
-                                      percent(row.currentProbability),
-                                      proText(row),
-                                      t(row.source === 'v2' ? 'Pro' : 'Basis'),
-                                    ])
-                                  : percent(row.probability),
+                                t(row.source === 'v2' ? 'Pro' : 'Basis') +
+                                  ' ' +
+                                  percent(row.probability),
                                 row.quote ? decimal(row.quote.decimal) : '—',
                                 edgeText(row.edge),
                               ],
@@ -470,23 +444,15 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                                 {t(row.fixture.away.name)}
                               </span>
                             </span>
-                            {compare ? (
-                              <span className="model-pair">
-                                <span className={row.source === 'current' ? 'leading' : ''}>
-                                  {percent(row.currentProbability)}
-                                </span>
-                                <span className={row.source === 'v2' ? 'leading' : ''}>
-                                  {proText(row)}
-                                </span>
+                            <span className="petrol-prob">
+                              <strong>{percent(row.probability)}</strong>
+                              <span className="petrol-bar">
+                                <span style={{ width: `${row.probability ?? 0}%` }} />
                               </span>
-                            ) : (
-                              <span className="petrol-prob">
-                                <strong>{percent(row.probability)}</strong>
-                                <span className="petrol-bar">
-                                  <span style={{ width: `${row.probability ?? 0}%` }} />
-                                </span>
-                              </span>
-                            )}
+                              {usePro && row.source === 'current' && row.probability !== null && (
+                                <small>{t('Basis')}</small>
+                              )}
+                            </span>
                             <span className={`petrol-odd${row.quote ? '' : ' missing'}`}>
                               {row.quote ? decimal(row.quote.decimal) : '—'}
                               {row.quote && !row.recent && (
@@ -511,9 +477,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                 </>
               )}
             </section>
-            {active && (
-              <OddsDetail row={active} market={market} navigate={navigate} comparing={compare} />
-            )}
+            {active && <OddsDetail row={active} market={market} navigate={navigate} />}
           </div>
           {report.blockedFixtures > 0 && (
             <p className="spotlight-note" role="status">
@@ -555,12 +519,10 @@ function OddsDetail({
   row,
   market,
   navigate,
-  comparing,
 }: {
   row: OddsRow;
   market: PricedMarket;
   navigate: (path: string) => void;
-  comparing: boolean;
 }) {
   const { fixture, quote, probability, edge } = row;
   const fair = probability ? 100 / probability : null;
@@ -627,7 +589,7 @@ function OddsDetail({
                   t(quote!.bookmaker),
                   `${Math.abs(edge * 100).toFixed(0)}%`,
                 ])}{' '}
-          {comparing && row.currentProbability !== null && row.pro !== null
+          {row.source === 'v2' && row.currentProbability !== null && row.pro !== null
             ? tr('Pro − Basis: {0} procentpunt.', [
                 (row.pro - row.currentProbability).toLocaleString(locale(), {
                   maximumFractionDigits: 1,

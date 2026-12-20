@@ -885,9 +885,7 @@
   "De kaarten tonen Basis. In de vergelijking staat de kans die Odds gebruikt vetgedrukt.": "The cards show Basic. The probability used by Odds appears in bold in the comparison.",
   "Modelkansen vergelijken": "Compare model probabilities",
   "Over 2,5": "Over 2.5",
-  "Pro bepaalt het voordeel. Ontbreekt Pro, dan telt Basis.": "Pro determines the edge. If Pro is unavailable, Basic applies.",
-  "Basis bepaalt het voordeel. Pro staat er ter vergelijking.": "Basic determines the edge. Pro is shown for comparison.",
   "Pro is tijdelijk niet beschikbaar.": "Pro is temporarily unavailable.",
-  "Basis {0}, Pro {1}, voordeel volgens {2}": "Basic {0}, Pro {1}, edge based on {2}",
-  "Pro − Basis: {0} procentpunt.": "Pro − Basic: {0} percentage points."
+  "Pro − Basis: {0} procentpunt.": "Pro − Basic: {0} percentage points.",
+  "Basis bepaalt het voordeel.": "Basic determines the edge."
 }
