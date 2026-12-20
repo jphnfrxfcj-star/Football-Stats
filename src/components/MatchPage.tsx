@@ -331,8 +331,8 @@ export default function MatchPage({
               {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
                 <div className="probability-v2">
                   {v2?.[p.key]?.probability != null
-                    ? tr('Model 2.0: {0}', [pct(v2[p.key]!.probability! * 100)])
-                    : t('Model 2.0: geen schatting')}
+                    ? tr('Pro: {0}', [pct(v2[p.key]!.probability! * 100)])
+                    : t('Pro: geen schatting')}
                 </div>
               )}
             </button>

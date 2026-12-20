@@ -29,6 +29,11 @@ export interface ComboModelEvidence {
   awayVenue: Frequency;
   h2h: Frequency;
   uniqueMatches: number;
+  /**
+   * Pro probability (percent) when the viewer chose Pro and Pro covers this market.
+   * It then replaces the weighted and goals estimates in the price check.
+   */
+  proProbability?: number | null;
 }
 
 /** Same attack/defence construction as the 1X2 model; no fitted Dixon–Coles claim. */
@@ -132,7 +137,10 @@ export function assessComboPrice(
   now = Date.now(),
 ) {
   const model = selection.model;
-  const values = [model?.weightedProbability, model?.goalsProbability];
+  const values =
+    typeof model?.proProbability === 'number'
+      ? [model.proProbability]
+      : [model?.weightedProbability, model?.goalsProbability];
   const probability = values.every(
     (p): p is number => typeof p === 'number' && Number.isFinite(p) && p > 0 && p < 100,
   )

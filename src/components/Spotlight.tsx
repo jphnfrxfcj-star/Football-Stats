@@ -3,6 +3,7 @@ import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, Clock3 } from 'lucide-react';
 import { api, isDemo } from '../api';
+import { useModelChoice } from '../lib/model-choice';
 import type { SpotlightReport } from '../domain/spotlight';
 import { Badge, SectionTitle, Shimmer, pct, dateLabel } from './ui';
 export default function Spotlight({
@@ -19,6 +20,8 @@ export default function Spotlight({
     [retry, setRetry] = useState(0),
     [loading, setLoading] = useState(false);
   const [now, setNow] = useState(Date.now());
+  // With Pro chosen, the cards use Pro for BTTS, Over 1.5 and Over 2.5.
+  const model = useModelChoice();
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(timer);
@@ -29,7 +32,7 @@ export default function Spotlight({
     setLoading(true);
     setError('');
     api
-      .spotlight(date, c.signal)
+      .spotlight(date, c.signal, model)
       .then((r) => {
         if (!c.signal.aborted) setReport(r);
       })
@@ -40,7 +43,7 @@ export default function Spotlight({
         if (!c.signal.aborted) setLoading(false);
       });
     return () => c.abort();
-  }, [date, retry]);
+  }, [date, retry, model]);
   const cards =
     report?.cards.filter(
       (c) =>

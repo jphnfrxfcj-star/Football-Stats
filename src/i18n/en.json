@@ -453,7 +453,7 @@
   "Schuif in de tabel voor alle spelers en statistieken. De gekozen statistiek staat vooraan.": "Scroll the table to see all players and statistics. The selected statistic is shown first.",
   "Spelerstatistieken tabel": "Player statistics table",
   "Speler": "Player",
-  "Basis": "Starts",
+  "Basis": "Basic",
   "Duels": "Matches",
   "Op doel": "On target",
   "Uitgelokt": "Fouls won",
@@ -862,5 +862,17 @@
   "M3 per competitie": "M3 by competition",
   "Over 1,5": "Over 1.5",
   "Brier gewogen": "Weighted Brier score",
-  "Brier combinatie": "Blend Brier score"
+  "Brier combinatie": "Blend Brier score",
+  "Pro": "Pro",
+  "Pro draait alleen met echte gegevens.": "Pro only runs on real data.",
+  "Pro: {0}": "Pro: {0}",
+  "Pro: geen schatting": "Pro: no estimate",
+  "Pro toont zijn eigen kans voor deze markt. Zonder schatting valt de rij terug op Basis.": "Pro shows its own probability for this market. Without an estimate the row falls back to Basic.",
+  "Pro rekent voor beide teams scoren, meer dan 1,5 en meer dan 2,5 goals. Voor deze markt zie je Basis.": "Pro covers both teams to score, over 1.5 and over 2.5 goals. For this market you see Basic.",
+  "Basis: {0}.": "Basic: {0}.",
+  "Pro heeft hier geen schatting; je ziet Basis.": "Pro has no estimate here; you see Basic.",
+  "Pro-meting": "Pro measurement",
+  "Pro-meting volgen": "Follow the Pro measurement",
+  "Pro boven break-even; geen bewezen voordeel.": "Pro above break-even; no proven edge.",
+  "Pro onder break-even bij deze prijs.": "Pro below break-even at this price."
 }

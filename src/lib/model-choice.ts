@@ -3,8 +3,9 @@ import { api, isDemo } from '../api';
 import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 
 /**
- * Which model the viewer wants to see. This only changes what is displayed: the combi
- * finder, spotlight and Model 2.0 measurement always keep using their own fixed rules.
+ * Basis ('current') or Pro ('v2'). Pro shows and uses M2 for BTTS/Over 2.5 and M3 for
+ * Over 1.5 in odds, analysis, spotlight and the combi price check. The measurements
+ * (registration, exports) never depend on this choice.
  */
 export type ModelChoice = 'current' | 'v2';
 const storageKey = 'matchday:model';
@@ -37,8 +38,8 @@ export function useModelChoice(): ModelChoice {
   );
 }
 
-/** Markets for which Model 2.0 has its own estimate. */
-export const MODEL_V2_MARKETS = ['btts', 'over25'] as const;
+/** Markets for which Pro has its own estimate: M2 for btts and over25, M3 for over15. */
+export const MODEL_V2_MARKETS = ['btts', 'over25', 'over15'] as const;
 
 const maxAge = 30 * 60_000;
 const cache = new Map<string, { value: ModelV2Estimates; expires: number }>();
@@ -64,4 +65,23 @@ export function modelV2Estimates(date: string): Promise<ModelV2Estimates | null>
     .finally(() => pending.delete(date));
   pending.set(date, request);
   return request;
+}
+
+/** Pro estimates for several consecutive days, merged (combi finder: eight days). */
+export async function proEstimatesForDays(
+  start: string,
+  days: number,
+): Promise<ModelV2Estimates | null> {
+  if (isDemo) return null;
+  const dates = Array.from({ length: days }, (_, i) =>
+    new Date(Date.parse(`${start}T12:00:00Z`) + i * 86400000).toISOString().slice(0, 10),
+  );
+  const parts = (await Promise.all(dates.map(modelV2Estimates))).filter(
+    (p): p is ModelV2Estimates => !!p,
+  );
+  if (!parts.length) return null;
+  return {
+    ...parts[0],
+    fixtures: Object.assign({}, ...parts.map((p) => p.fixtures)),
+  };
 }

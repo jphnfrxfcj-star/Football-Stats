@@ -74,7 +74,9 @@ export function oddsRows(
     const quote = options.book ? newestQuote(market.quotes, options.book) : undefined;
     if (!quote && !options.showMissing && options.book) continue;
     const v2 = usesV2
-      ? options.estimates?.fixtures[fixture.id]?.[options.market as 'btts' | 'over25']
+      ? options.estimates?.fixtures[fixture.id]?.[
+          options.market as (typeof MODEL_V2_MARKETS)[number]
+        ]
       : undefined;
     const v2Probability = v2?.probability != null ? v2.probability * 100 : null;
     const probability = usesV2 && v2Probability !== null ? v2Probability : market.probability;
@@ -324,10 +326,10 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
             <p className="petrol-model-note" role="status">
               {v2Market
                 ? t(
-                    'Model 2.0 (proef) toont zijn eigen kans voor deze markt. Zonder schatting valt de rij terug op het huidige model.',
+                    'Pro toont zijn eigen kans voor deze markt. Zonder schatting valt de rij terug op Basis.',
                   )
                 : t(
-                    'Model 2.0 rekent alleen voor beide teams scoren en meer dan 2,5 goals. Voor deze markt zie je het huidige model.',
+                    'Pro rekent voor beide teams scoren, meer dan 1,5 en meer dan 2,5 goals. Voor deze markt zie je Basis.',
                   )}
             </p>
           )}
@@ -400,7 +402,7 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                   <div className="petrol-odds-head" aria-hidden="true">
                     <span>{t('Tijd')}</span>
                     <span>{tr('Wedstrijden ({0})', [rows.length])}</span>
-                    <span>{t(model === 'v2' && v2Market ? 'Model 2.0' : 'Modelkans')}</span>
+                    <span>{t(model === 'v2' && v2Market ? 'Pro' : 'Modelkans')}</span>
                     <span>{t('Odd')}</span>
                     <span>{t('Voordeel')}</span>
                   </div>
@@ -465,9 +467,9 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
                                 <span style={{ width: `${row.probability ?? 0}%` }} />
                               </span>
                               {model === 'v2' && v2Market && row.source !== 'v2' && (
-                                <small className="petrol-fallback" title={t('huidig model')}>
-                                  <span className="petrol-fallback-long">{t('huidig model')}</span>
-                                  <span className="petrol-fallback-short">{t('huidig')}</span>
+                                <small className="petrol-fallback" title={t('Basis')}>
+                                  <span className="petrol-fallback-long">{t('Basis')}</span>
+                                  <span className="petrol-fallback-short">{t('Basis')}</span>
                                 </small>
                               )}
                             </span>
@@ -581,7 +583,7 @@ function OddsDetail({
         <h2>{t(pricedMarkets[market])}</h2>
         <div className="petrol-tiles">
           <div className="tint">
-            <span>{t(row.source === 'v2' ? 'Model 2.0' : 'Modelkans')}</span>
+            <span>{t(row.source === 'v2' ? 'Pro' : 'Modelkans')}</span>
             <strong>{percent(probability)}</strong>
           </div>
           <div>
@@ -612,9 +614,9 @@ function OddsDetail({
                   `${Math.abs(edge * 100).toFixed(0)}%`,
                 ])}{' '}
           {row.source === 'v2'
-            ? tr('Huidig model: {0}. Model 2.0 is een proef.', [percent(row.currentProbability)])
+            ? tr('Basis: {0}.', [percent(row.currentProbability)])
             : model === 'v2'
-              ? t('Model 2.0 heeft hier geen schatting; je ziet het huidige model.')
+              ? t('Pro heeft hier geen schatting; je ziet Basis.')
               : tr('Betrouwbaarheid: {0}.', [t(row.market.confidence.toLowerCase())])}
         </p>
         <div className="petrol-recent">

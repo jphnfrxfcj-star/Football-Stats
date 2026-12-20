@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { competitionLeague, divisions } from '../../src/domain/competitions';
 import { modelV2Estimates } from '../../server/model-v2/estimates';
 import { shadowPredictions } from '../../server/model-v2/features';
+import { predictM3 } from '../../server/m3/predict';
 import { asFixture, league } from './fixtures/synthetic-league';
 
 const rows = league();
@@ -14,7 +15,7 @@ describe('Model 2.0 display estimates', () => {
   it('returns exactly the registered M1 pipeline for btts and over25', async () => {
     const result = await modelV2Estimates([scheduled], async () => history, before);
     const expected = shadowPredictions(history, [scheduled], new Date(before).toISOString());
-    expect(result.markets).toEqual(['btts', 'over25']);
+    expect(result.markets).toEqual(['btts', 'over25', 'over15']);
     expect(result.modelHash).toMatch(/^88413f34/);
     for (const p of expected) {
       const e = result.fixtures[scheduled.id][p.market]!;
@@ -22,6 +23,22 @@ describe('Model 2.0 display estimates', () => {
       expect(e.current).toBe(p.existing);
       expect(e.variant).toBe(p.m1Variant);
     }
+  });
+  it('adds Over 1.5 from the M3 blend with the same history and moment (Pro)', async () => {
+    const result = await modelV2Estimates([scheduled], async () => history, before);
+    const pair = predictM3(history, scheduled, new Date(before).toISOString());
+    const e = result.fixtures[scheduled.id].over15!;
+    expect(result.over15Version).toBe('over15-blend-v1');
+    expect(e.variant).toBe('over15-blend-v1');
+    if (typeof pair.m3_blend === 'number') expect(e.probability).toBe(pair.m3_blend);
+    else expect(e.probability).toBeNull();
+    expect(e.current).toBe(pair.m3_weighted);
+  });
+  it('gives Over 1.5 a reason instead of a probability when M3 abstains', async () => {
+    const result = await modelV2Estimates([scheduled], async () => history.slice(-30), before);
+    const e = result.fixtures[scheduled.id]?.over15;
+    expect(e?.probability).toBeNull();
+    expect(e?.abstainReason).toBe('short-history');
   });
   it('skips started, unknown-kickoff and foreign fixtures', async () => {
     const result = await modelV2Estimates(

@@ -2,7 +2,7 @@ import { isDemo } from '../api';
 import { t } from '../i18n';
 import { setModelChoice, useModelChoice } from '../lib/model-choice';
 
-/** Global display choice between the current model and the Model 2.0 trial. */
+/** Global choice between Basis (current model) and Pro (M2 for BTTS/Over 2.5, M3 for Over 1.5). */
 export default function ModelSwitch() {
   const choice = useModelChoice();
   return (
@@ -17,7 +17,7 @@ export default function ModelSwitch() {
         className={choice === 'current' ? 'active' : undefined}
         onClick={() => setModelChoice('current')}
       >
-        {t('Huidig')}
+        {t('Basis')}
       </button>
       <button
         type="button"
@@ -25,13 +25,11 @@ export default function ModelSwitch() {
         aria-checked={choice === 'v2'}
         className={choice === 'v2' ? 'active' : undefined}
         disabled={isDemo}
-        aria-label={t('Model 2.0 (proef)')}
-        title={isDemo ? t('Model 2.0 draait alleen met echte gegevens.') : undefined}
+        aria-label={t('Pro')}
+        title={isDemo ? t('Pro draait alleen met echte gegevens.') : undefined}
         onClick={() => setModelChoice('v2')}
       >
-        <span className="model-switch-word">{t('Model ')}</span>
-        {t('2.0')}
-        <span className="model-switch-tag">{t('proef')}</span>
+        {t('Pro')}
       </button>
     </div>
   );

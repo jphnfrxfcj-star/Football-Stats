@@ -135,8 +135,12 @@ export const api = {
           ],
         })
       : get(`match/${encodeURIComponent(id)}/players`, signal),
-  spotlight: (date: string, signal?: AbortSignal): Promise<SpotlightReport> => {
-    if (!isDemo) return get(`spotlight?date=${date}`, signal);
+  spotlight: (
+    date: string,
+    signal?: AbortSignal,
+    model: 'current' | 'v2' = 'current',
+  ): Promise<SpotlightReport> => {
+    if (!isDemo) return get(`spotlight?date=${date}${model === 'v2' ? '&model=pro' : ''}`, signal);
     const matches = demoFixtures(date).map((fixture) => {
       const data = demoMatch(fixture.id)!,
         analysis = analyze(data);
