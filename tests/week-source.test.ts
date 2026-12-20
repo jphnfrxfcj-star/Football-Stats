@@ -39,6 +39,12 @@ it('collects selected days in one pass per league without repairing unrequested 
   expect(read.mock.calls.filter(([url]) => url.includes('githubusercontent'))).toHaveLength(
     divisions.filter((division) => division !== 'B1').length,
   );
-  expect(read.mock.calls.some(([url]) => url.includes('espn.com'))).toBe(false);
+  // ESPN is only read for the Belgian schedule of the requested days, never for result repair.
+  const espn = read.mock.calls.map(([url]) => url).filter((url) => url.includes('espn.com'));
+  expect(espn.every((url) => url.includes('/bel.1/'))).toBe(true);
+  expect([...new Set(espn.map((url) => url.match(/dates=(\d+)/)![1]))].sort()).toEqual([
+    '20261216',
+    '20261219',
+  ]);
   expect(await provider.fixtures('2026-12-19')).toEqual([rows[1]]);
 });
