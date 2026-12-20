@@ -37,7 +37,7 @@ export class ResilientFootballProvider implements FootballDataProvider {
     private cache: Cache,
     private orgKey = '',
   ) {
-    this.cacheNamespace = `free-football:multi:v4:${year}`;
+    this.cacheNamespace = `free-football:multi:v5:${year}`;
   }
   private async resilient<T>(primary: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
     if (Date.now() < this.failedUntil) return fallback();
@@ -83,6 +83,8 @@ export class ResilientFootballProvider implements FootballDataProvider {
           });
         }
       }
+      if (division === 'B1')
+        return this.repo.storedSeason(competitionLeague(division).id, this.year);
       try {
         const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[division].file}.1.json`;
         const doc = await this.read(url, 3600);

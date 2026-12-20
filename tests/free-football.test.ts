@@ -377,3 +377,30 @@ describe('londonKickoff with reused time-zone formatters', () => {
     expect(() => londonKickoff('2026-03-29', '24:00', 'Europe/Rome')).toThrow();
   });
 });
+
+it('loads the Belgian programme and keeps repeated historical pairings in the analysis', async () => {
+  const csv = (date: string, homeGoals = '', awayGoals = '') =>
+    `B1,${date},20:00,Genk,Gent,${homeGoals},${awayGoals},,,,,,,,,,,,,,`;
+  const reader: SourceReader = async (url) => {
+    if (url.endsWith('fixtures.csv')) return doc(csvHeader + csv('21/08/2026'));
+    if (url.includes('/2627/B1.csv'))
+      return doc(csvHeader + csv('08/08/2026', '1', '0').replace('Genk,Gent', 'Gent,Genk'));
+    if (url.endsWith('/B1.csv'))
+      return doc(csvHeader + csv('12/09/2025', '2', '1') + '\n' + csv('12/04/2026', '0', '1'));
+    throw new Error('Belgium should work without an OpenFootball calendar');
+  };
+  const b1 = new FreeFootballProvider(2026, reader, 'B1');
+  const [fixture] = await b1.fixtures('2026-08-21');
+  expect(fixture).toMatchObject({
+    id: 'free-fixture-2026-genk-vs-gent',
+    kickoff: '2026-08-21T19:00:00.000Z',
+    league: { id: 'free-league-b1' },
+  });
+  const [preview] = await b1.previewData('2026-08-21');
+  expect(preview.h2h).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: 'free-fixture-2025-genk-vs-gent-2025-09-12', homeGoals: 2 }),
+      expect.objectContaining({ id: 'free-fixture-2025-genk-vs-gent-2026-04-12', homeGoals: 0 }),
+    ]),
+  );
+});

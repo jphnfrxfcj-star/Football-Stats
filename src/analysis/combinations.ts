@@ -7,6 +7,7 @@ import {
 import { before, type Fixture, type MatchData, type DataAvailability } from '../domain/models';
 import { canonicalClubName } from '../domain/club-names';
 import type { OddsQuote, OddsSnapshot } from '../domain/spotlight';
+import { fixtureDivision } from '../domain/competitions';
 import { occurrence, marketLabels, type Market } from './engine';
 
 export const comboRates = [50, 60, 70, 80, 90, 100] as const;
@@ -84,6 +85,7 @@ export function buildMarkets(
   let blockedFixtures = 0;
   for (const data of matches) {
     const f = data.fixture;
+    if (fixtureDivision(f) === 'B1') continue;
     if (f.status !== 'scheduled' || f.kickoffKnown === false || !(Date.parse(f.kickoff) > now))
       continue;
     const quotes = fixtureQuotes(f, odds);

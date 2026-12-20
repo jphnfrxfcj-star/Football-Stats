@@ -1,3 +1,4 @@
+import { fixtureDivision } from '../src/domain/competitions';
 import { measurePhase, countTiming } from './timing';
 import { packMarketHistory, unpackMarketHistory, type MarketHistory } from './market-history';
 import { buildOddsBoard } from '../src/analysis/odds-board';
@@ -612,14 +613,16 @@ export class FootballService {
 
 const previewTTL = 900;
 function spotlightModels(rows: MatchData[]) {
-  return rows.map((data) => {
-    const analysis = analyze(data);
-    return {
-      fixture: data.fixture,
-      availability: data.availability,
-      probabilities: probabilities(data, analysis),
-      homeSamples: analysis.home[2].available,
-      awaySamples: analysis.away[2].available,
-    };
-  });
+  return rows
+    .filter(({ fixture }) => fixtureDivision(fixture) !== 'B1')
+    .map((data) => {
+      const analysis = analyze(data);
+      return {
+        fixture: data.fixture,
+        availability: data.availability,
+        probabilities: probabilities(data, analysis),
+        homeSamples: analysis.home[2].available,
+        awaySamples: analysis.away[2].available,
+      };
+    });
 }

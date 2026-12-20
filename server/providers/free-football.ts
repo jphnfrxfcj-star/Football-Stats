@@ -97,8 +97,16 @@ export const spanishLeague: League = {
   refs: [{ provider: FREE_PROVIDER, externalId: 'SP1' }],
 };
 
-export function fixtureKey(year: number, home: Team, away: Team) {
-  return `${year}-${home.refs[0].externalId}-vs-${away.refs[0].externalId}`;
+export function fixtureKey(
+  year: number,
+  home: Team,
+  away: Team,
+  division?: Division,
+  date?: string,
+) {
+  const pair = `${year}-${home.refs[0].externalId}-vs-${away.refs[0].externalId}`;
+  // Belgian seasons with play-offs can contain the same pairing twice.
+  return division === 'B1' && year < 2026 && date ? `${pair}-${date}` : pair;
 }
 const isoDay = z
   .string()
@@ -159,7 +167,7 @@ function baseFixture(
 ): Fixture {
   const home = freeTeam(homeName),
     away = freeTeam(awayName),
-    key = fixtureKey(year, home, away);
+    key = fixtureKey(year, home, away, division, date);
   return {
     id: `free-fixture-${key}`,
     refs: [
@@ -575,7 +583,10 @@ export class FreeFootballProvider implements FootballDataProvider {
     const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[this.division].file}.1.json`;
     const fixtureUrl = 'https://www.football-data.co.uk/fixtures.csv';
     const [schedule, results, upcoming] = await Promise.all([
-      this.doc(url, 21600).then((d) => normalizeSchedule(d, this.year, url, this.division)),
+      // The current Belgian OpenFootball file is unavailable. Use confirmed CSV dates.
+      this.division === 'B1'
+        ? Promise.resolve([])
+        : this.doc(url, 21600).then((d) => normalizeSchedule(d, this.year, url, this.division)),
       this.results(this.year),
       this.doc(fixtureUrl, footballDataTtl()).then((d) =>
         normalizeCsv(d, this.year, fixtureUrl, true, this.division),

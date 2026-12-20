@@ -110,7 +110,7 @@ export async function runShadow(
     const seen = new Map<string, Fixture>();
     for (const date of dates)
       for (const f of await sources.fixtures(date))
-        if (f.id.startsWith('free-fixture-')) seen.set(f.id, f);
+        if (f.id.startsWith('free-fixture-') && fixtureDivision(f) !== 'B1') seen.set(f.id, f);
     const fixtures = [...seen.values()];
     report.seen = fixtures.length;
     await store.upsertRegister(

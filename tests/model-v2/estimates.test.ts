@@ -101,7 +101,9 @@ it('overlaps at most two league histories and preserves division order despite a
   release();
   const result = await task;
   expect(peak).toBe(2);
-  expect(called).toEqual(divisions);
-  expect(Object.keys(result.fixtures)).toEqual(fixtures.filter((_, i) => i !== 1).map((f) => f.id));
+  expect(called).toEqual(divisions.filter((division) => division !== 'B1'));
+  expect(Object.keys(result.fixtures)).toEqual(
+    fixtures.filter((f, i) => i !== 1 && f.league.id !== 'free-league-b1').map((f) => f.id),
+  );
   expect(result.generatedAt).toBe(new Date(before).toISOString());
 });
