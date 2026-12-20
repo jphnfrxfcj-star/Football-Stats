@@ -1,4 +1,9 @@
-import { comboModelEvidence, assessComboPrice, type ComboModelEvidence } from './combo-assessment';
+import {
+  comboModelEvidence,
+  assessComboPrice,
+  comboChance,
+  type ComboModelEvidence,
+} from './combo-assessment';
 import { before, type Fixture, type MatchData, type DataAvailability } from '../domain/models';
 import { canonicalClubName } from '../domain/club-names';
 import type { OddsQuote, OddsSnapshot } from '../domain/spotlight';
@@ -191,6 +196,11 @@ export function suggestCombinations(
     maxOdd?: number;
     requirePriceCheck?: boolean;
     rankByAssessment?: boolean;
+    /**
+     * Pro chosen: rank by the model edge of the whole combination (chance × odd − 1),
+     * best first. The historical filter and price check are unchanged.
+     */
+    rankByChance?: boolean;
   } = {},
 ): Combination[] {
   const minOdd = options.minOdd ?? 2,
@@ -207,7 +217,16 @@ export function suggestCombinations(
   const legs: ComboLeg[] = comboCandidates(selections, bookmaker, now, maxOdd).filter(
     (candidate) => !options.requirePriceCheck || candidate.assessment.status === 'passes',
   );
-  if (options.rankByAssessment)
+  // Model edge of a set of legs at its combined odd; unknown chances rank last.
+  const edgeOf = (path: ComboLeg[]) => {
+    const decimal = path.reduce((d, l) => d * l.quote.decimal, 1);
+    const chance = comboChance(path, decimal);
+    return chance ? (chance.probability / 100) * decimal - 1 : -Infinity;
+  };
+  if (options.rankByChance)
+    // Explore the legs with the best model edge first; the search has a visit cap.
+    legs.sort((a, b) => edgeOf([b]) - edgeOf([a]) || a.selection.id.localeCompare(b.selection.id));
+  else if (options.rankByAssessment)
     legs.sort(
       (a, b) => compareEvidence([a], [b], now) || a.selection.id.localeCompare(b.selection.id),
     );
@@ -263,8 +282,18 @@ export function suggestCombinations(
     }
   }
   visit(0, [], 1);
+  const edges = new WeakMap<Combination, number>();
+  const edge = (c: Combination) => {
+    let value = edges.get(c);
+    if (value === undefined) {
+      value = edgeOf(c.legs);
+      edges.set(c, value);
+    }
+    return value;
+  };
   const ranked = found.sort(
     (a, b) =>
+      (options.rankByChance ? edge(b) - edge(a) || 0 : 0) ||
       (options.rankByAssessment ? comparePaths(a.legs, b.legs) : 0) ||
       Math.abs(a.decimal - target) - Math.abs(b.decimal - target) ||
       a.legs.length - b.legs.length,
@@ -278,9 +307,10 @@ export function suggestCombinations(
   while (selected.length < limit && remaining.size) {
     let best: Combination | undefined;
     let bestScore = -Infinity;
-    const bestTier = options.rankByAssessment
-      ? [...remaining].reduce((best, c) => Math.min(best, evidence(c.legs).worst), Infinity)
-      : null;
+    const bestTier =
+      options.rankByAssessment && !options.rankByChance
+        ? [...remaining].reduce((best, c) => Math.min(best, evidence(c.legs).worst), Infinity)
+        : null;
     for (const combo of remaining) {
       if (bestTier !== null && evidence(combo.legs).worst !== bestTier) continue;
       const markets = new Set(combo.legs.map((l) => l.selection.market));
@@ -288,7 +318,14 @@ export function suggestCombinations(
         combo.legs.reduce((n, l) => n + (used.get(l.selection.id) ?? 0), 0) / combo.legs.length;
       const marketRepetition =
         [...markets].reduce((n, m) => n + (usedMarkets.get(m) ?? 0), 0) / markets.size;
+      // With Pro the model edge leads (in percentage points); variety breaks near-ties.
+      const lead = options.rankByChance
+        ? Number.isFinite(edge(combo))
+          ? edge(combo) * 100
+          : -1000
+        : 0;
       const score =
+        lead +
         markets.size / combo.legs.length -
         repetition * 2 -
         marketRepetition * 0.5 -

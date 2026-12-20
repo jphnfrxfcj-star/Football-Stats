@@ -115,6 +115,8 @@ export default function ComboFinder({
             options: {
               requirePriceCheck: priceCheck,
               rankByAssessment: compact,
+              // With Pro chosen, proposals with the best Pro edge come first.
+              rankByChance: model === 'v2',
               limit: compact ? 9 : 3,
               diverse,
               minOdd,
@@ -122,7 +124,18 @@ export default function ComboFinder({
             },
           }
         : null,
-    [incoming, validTarget, book, incomingCutoff, compact, diverse, minOdd, maxOdd, priceCheck],
+    [
+      incoming,
+      validTarget,
+      book,
+      incomingCutoff,
+      compact,
+      diverse,
+      minOdd,
+      maxOdd,
+      priceCheck,
+      model,
+    ],
   );
   const search = useCombinationSearch(searchRequest);
   const [snapshot, setSnapshot] = useState<{
