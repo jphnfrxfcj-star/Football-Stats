@@ -146,3 +146,7 @@ it('applies ESPN final scores for Waregem and Genk (ESPN: Zulte-Waregem, Racing 
   const [result] = applyResults([fixture], final, 'espn://19', fetchedAt);
   expect(result).toMatchObject({ status: 'finished', homeGoals: 2, awayGoals: 1 });
 });
+
+it('maps the Unibet name Sporting de Charleroi to Charleroi', () => {
+  expect(canonicalClubName('Sporting de Charleroi')).toBe('Charleroi');
+});

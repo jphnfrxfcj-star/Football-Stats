@@ -57,8 +57,9 @@ export const competitions = {
     timezone: 'Europe/Brussels',
     espn: 'bel.1',
     apiId: '144',
-    unibet: null,
-    group: null,
+    // Kambi list and group for the Jupiler Pro League (checked in the feed, 20 Dec 2026).
+    unibet: 'football/belgium/jupiler_pro_league',
+    group: 1000094965,
   },
 } as const;
 export type Division = keyof typeof competitions;
@@ -176,7 +177,7 @@ export const belgianClubs: Record<string, string[]> = {
   Beerschot: ['Beerschot VA', 'K Beerschot VA'],
   Beveren: ['SK Beveren', 'Waasland-Beveren', 'Waasland Beveren'],
   'Cercle Brugge': ['Cercle Brugge KSV'],
-  Charleroi: ['Sporting Charleroi', 'Royal Charleroi SC'],
+  Charleroi: ['Sporting Charleroi', 'Royal Charleroi SC', 'Sporting de Charleroi'],
   'Club Brugge': ['Club Brugge KV'],
   Dender: ['FCV Dender', 'FCV Dender EH'],
   Eupen: ['KAS Eupen'],

@@ -55,7 +55,7 @@ it('prepares both visitor caches from one history read and fetches prices only o
   expect(getOdds).not.toHaveBeenCalled();
   expect(repo.cache.mock.calls.map(([key, , ttl]) => [key, ttl])).toEqual([
     ['test:markets-data:v5:' + date + ':1', 900],
-    ['test:spotlight-models:v2:' + date, 900],
+    ['test:spotlight-models:v3:' + date, 900],
   ]);
   vi.advanceTimersByTime(60000);
   const report = await service().oddsBoard(date);

@@ -85,7 +85,6 @@ export function buildMarkets(
   let blockedFixtures = 0;
   for (const data of matches) {
     const f = data.fixture;
-    if (fixtureDivision(f) === 'B1') continue;
     if (f.status !== 'scheduled' || f.kickoffKnown === false || !(Date.parse(f.kickoff) > now))
       continue;
     const quotes = fixtureQuotes(f, odds);
