@@ -23,7 +23,7 @@ export function csvOdds(doc: SourceDocument): OddsSnapshot {
     SKB: 'Sky Bet',
   };
   for (const row of rows) {
-    if (!divisions.some((d) => d === row.Div)) continue;
+    if (row.Div === 'B1' || !divisions.some((d) => d === row.Div)) continue;
     const home = canonicalClubName(row.HomeTeam ?? ''),
       away = canonicalClubName(row.AwayTeam ?? '');
     const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(row.Date ?? '');

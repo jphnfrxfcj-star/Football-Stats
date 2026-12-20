@@ -5,6 +5,10 @@ huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuw
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
 
+## Jupiler Pro League
+
+Wedstrijden en Analyse ondersteunen B1 via Football-Data.co.uk, met Basis op de beschikbare historie. Het programma volgt de horizon van het Belgische deel van de rolling fixtures-CSV. De resultatencontrole gebruikt ESPN bel.1. Vanaf 2026/27 blijft de sleutel seizoen plus thuis- en uitploeg stabiel bij datumwijzigingen. Voor oudere Belgische seizoenen onderscheidt de speeldatum wedstrijden tussen dezelfde ploegen. Een onbekende Belgische clubnaam of ontbrekende bron blokkeert de andere competities niet. Unibet, Pro, de Model 2.0-registratie, Spotlight en de automatische combizoeker vallen buiten deze eerste fase.
+
 ## Basis en Pro vergelijken
 
 Odds toont één kans per rij. De kolomkop noemt het model. Bij terugval van Pro op Basis staat Basis onder het percentage. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Odds haalt alleen bij keuze Pro en een ondersteunde markt de gedeelde dagschattingen op. De vergelijking in Matchanalyse blijft bij beide keuzes beschikbaar. Dit heeft geen invloed op de registraties of de combiregels.

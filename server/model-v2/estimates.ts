@@ -40,6 +40,7 @@ export async function modelV2Estimates(
   const targets = fixtures.filter(
     (f) =>
       f.id.startsWith('free-fixture-') &&
+      fixtureDivision(f) !== 'B1' &&
       f.status === 'scheduled' &&
       f.kickoffKnown !== false &&
       Date.parse(f.kickoff) > now,

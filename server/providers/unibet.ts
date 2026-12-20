@@ -191,6 +191,7 @@ function listPrices(event: Event, offers: unknown): OddsQuote[] {
   return [];
 }
 
+const supportedDivisions = divisions.filter((division) => competitions[division].unibet !== null);
 const listKey = (division: Division) => `odds:unibet-be:list:v2:${competitions[division].unibet}`;
 
 /**
@@ -201,7 +202,9 @@ const listKey = (division: Division) => `odds:unibet-be:list:v2:${competitions[d
 export async function storedListPrices(service: FootballService, fixtures: Fixture[]) {
   const now = Date.now();
   const upcoming = fixtures.filter((f) => f.kickoffKnown !== false && Date.parse(f.kickoff) > now);
-  const divisions = [...new Set(upcoming.map(fixtureDivision))];
+  const divisions = [...new Set(upcoming.map(fixtureDivision))].filter((d) =>
+    supportedDivisions.includes(d),
+  );
   const keys = divisions.map(listKey);
   const missing = keys.length > 1 ? await service.repo.preloadProviderCache?.(keys) : undefined;
   const lists = await Promise.all(
@@ -229,6 +232,7 @@ export async function storedListPrices(service: FootballService, fixtures: Fixtu
 
 function leagueEvents(service: FootballService, division: Division, knownMiss = false) {
   const { unibet: path, group } = competitions[division];
+  if (!path) return Promise.resolve([]);
   return cachedFeed(
     service,
     division,
@@ -258,7 +262,9 @@ export async function prepareListOdds(
 ) {
   const now = Date.now();
   const eligible = fixtures.filter((f) => isUpcoming(f, now));
-  const requested = [...new Set(eligible.map(fixtureDivision))];
+  const requested = [...new Set(eligible.map(fixtureDivision))].filter((d) =>
+    supportedDivisions.includes(d),
+  );
   const events = new Map<Division, Event[]>();
   let misses: Set<string> | undefined;
   if (requested.length > 1) {
@@ -409,7 +415,9 @@ export async function unibetOdds(
 ): Promise<OddsSnapshot> {
   const load = async (): Promise<OddsSnapshot> => {
     const now = Date.now();
-    const requested = fixtures ? [...new Set(fixtures.map(fixtureDivision))] : divisions;
+    const requested = fixtures
+      ? [...new Set(fixtures.map(fixtureDivision))].filter((d) => supportedDivisions.includes(d))
+      : supportedDivisions;
     const lists = await Promise.allSettled(
       requested.map(async (division) => {
         const events = await leagueEvents(service, division);

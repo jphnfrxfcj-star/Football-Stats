@@ -50,6 +50,16 @@ export const competitions = {
     unibet: 'football/germany/bundesliga',
     group: 1000094994,
   },
+  B1: {
+    name: 'Jupiler Pro League',
+    country: 'België',
+    file: 'be',
+    timezone: 'Europe/Brussels',
+    espn: 'bel.1',
+    apiId: '144',
+    unibet: null,
+    group: null,
+  },
 } as const;
 export type Division = keyof typeof competitions;
 export const divisions = Object.keys(competitions) as Division[];
@@ -160,7 +170,33 @@ export const germanClubs: Record<string, string[]> = {
   'Greuther Furth': ['SpVgg Greuther Fürth', 'Greuther Fürth', 'Greuther Fuerth'],
   'Arminia Bielefeld': ['DSC Arminia Bielefeld', 'Bielefeld'],
 };
-export const additionalClubs = { ...italianClubs, ...frenchClubs, ...germanClubs };
+export const belgianClubs: Record<string, string[]> = {
+  Anderlecht: ['RSC Anderlecht'],
+  Antwerp: ['Royal Antwerp', 'Royal Antwerp FC'],
+  Beerschot: ['Beerschot VA', 'K Beerschot VA'],
+  Beveren: ['SK Beveren', 'Waasland-Beveren', 'Waasland Beveren'],
+  'Cercle Brugge': ['Cercle Brugge KSV'],
+  Charleroi: ['Sporting Charleroi', 'Royal Charleroi SC'],
+  'Club Brugge': ['Club Brugge KV'],
+  Dender: ['FCV Dender', 'FCV Dender EH'],
+  Eupen: ['KAS Eupen'],
+  Genk: ['KRC Genk'],
+  Gent: ['KAA Gent'],
+  Kortrijk: ['KV Kortrijk'],
+  'Lommel SK': ['Lommel'],
+  Mechelen: ['KV Mechelen'],
+  Oostende: ['KV Oostende'],
+  'Oud-Heverlee Leuven': ['OH Leuven', 'Oud Heverlee Leuven'],
+  'RAAL La Louviere': ['RAAL La Louvière', 'La Louviere', 'La Louvière'],
+  'RWD Molenbeek': ['RWDM'],
+  Seraing: ['RFC Seraing'],
+  'St Truiden': ['Sint-Truiden', 'Sint-Truidense', 'Sint-Truidense VV', 'STVV'],
+  'St. Gilloise': ['Union Saint-Gilloise', 'Union St.-Gilloise', 'Royale Union Saint-Gilloise'],
+  Standard: ['Standard Liège', 'Standard Liege', 'Standard de Liège'],
+  Waregem: ['Zulte Waregem', 'SV Zulte Waregem'],
+  Westerlo: ['KVC Westerlo'],
+};
+export const additionalClubs = { ...italianClubs, ...frenchClubs, ...germanClubs, ...belgianClubs };
 export const additionalClubName = (name: string) =>
   Object.keys(additionalClubs).find(
     (k) => k === name.trim() || additionalClubs[k].includes(name.trim()),

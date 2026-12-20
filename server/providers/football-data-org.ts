@@ -5,7 +5,7 @@ import type { Fixture } from '../../src/domain/models';
 import { ServiceError } from '../errors';
 import { fixtureKey, freeTeam, type SourceDocument } from './free-football';
 
-export const orgCodes = { E0: 'PL', SP1: 'PD', I1: 'SA', F1: 'FL1', D1: 'BL1' } as const;
+export const orgCodes = { E0: 'PL', SP1: 'PD', I1: 'SA', F1: 'FL1', D1: 'BL1', B1: 'BSA' } as const;
 const score = z.object({
   home: z.number().int().nonnegative().nullable(),
   away: z.number().int().nonnegative().nullable(),
@@ -59,7 +59,7 @@ export function normalizeOrg(doc: SourceDocument, year: number, division: Divisi
       );
     const home = freeTeam(canonicalClubName(m.homeTeam.name) ?? m.homeTeam.name);
     const away = freeTeam(canonicalClubName(m.awayTeam.name) ?? m.awayTeam.name);
-    const key = fixtureKey(year, home, away);
+
     const status: Fixture['status'] =
       m.status === 'FINISHED'
         ? 'finished'
@@ -81,6 +81,8 @@ export function normalizeOrg(doc: SourceDocument, year: number, division: Divisi
         .formatToParts(new Date(m.utcDate))
         .map((p) => [p.type, p.value]),
     );
+    const sourceDate = `${parts.year}-${parts.month}-${parts.day}`;
+    const key = fixtureKey(year, home, away, division, sourceDate);
     return {
       id: `free-fixture-${key}`,
       refs: [
@@ -92,7 +94,7 @@ export function normalizeOrg(doc: SourceDocument, year: number, division: Divisi
       away,
       kickoff: m.utcDate,
       kickoffKnown: m.status !== 'SCHEDULED',
-      sourceDate: `${parts.year}-${parts.month}-${parts.day}`,
+      sourceDate,
       venue: null,
       status,
       homeGoals: observed ? m.score.fullTime.home : null,
