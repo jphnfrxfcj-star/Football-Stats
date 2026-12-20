@@ -6850,3 +6850,30 @@ details[open] > summary::after {
 .combo-chance[data-verdict='below'] b {
   color: #7a4d0b;
 }
+
+.match-comparison {
+  width: 100%;
+  margin-top: 16px;
+  background: white;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.match-comparison caption {
+  text-align: left;
+  font-weight: 800;
+  padding-bottom: 8px;
+}
+.match-comparison :is(th, td) {
+  padding: 10px;
+  border-bottom: 1px solid var(--color-line-soft);
+  text-align: center;
+}
+.match-comparison th:first-child {
+  text-align: left;
+}
+.match-comparison td.leading {
+  background: #e2efea;
+  color: var(--color-primary);
+  font-weight: 800;
+}

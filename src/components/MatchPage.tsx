@@ -23,9 +23,9 @@ import {
   Globe2,
   Database,
 } from 'lucide-react';
-import { api, type AnalysisResponse } from '../api';
-import { modelV2Estimates, useModelChoice } from '../lib/model-choice';
-import type { ModelV2Estimates } from '../../server/model-v2/estimates';
+import { api, isDemo, type AnalysisResponse } from '../api';
+import { useProComparison, useModelChoice } from '../lib/model-choice';
+import { proProbability } from '../analysis/pro';
 import { before, type Metric } from '../domain/models';
 import { marketLabels, metricAverage, type Market } from '../analysis/engine';
 import type { Probability } from '../analysis/probability';
@@ -89,19 +89,15 @@ export default function MatchPage({
     return () => controller.abort();
   }, [id, retry]);
   const model = useModelChoice();
-  const [v2, setV2] = useState<ModelV2Estimates['fixtures'][string] | null>(null);
   const fixture = response?.data.fixture;
-  useEffect(() => {
-    let active = true;
-    setV2(null);
-    if (model === 'v2' && fixture && fixture.status === 'scheduled')
-      modelV2Estimates(fixture.sourceDate ?? fixture.kickoff.slice(0, 10)).then(
-        (value) => active && setV2(value?.fixtures[fixture.id] ?? null),
-      );
-    return () => {
-      active = false;
-    };
-  }, [model, fixture]);
+  const compareDate =
+    !isDemo &&
+    fixture?.status === 'scheduled' &&
+    fixture.kickoffKnown !== false &&
+    Date.parse(fixture.kickoff) > Date.now()
+      ? (fixture.sourceDate ?? fixture.kickoff.slice(0, 10))
+      : null;
+  const estimates = useProComparison(compareDate, retry);
   if (loading && !response) return <MatchSkeleton back={back} />;
   if (!response)
     return (
@@ -305,6 +301,13 @@ export default function MatchPage({
             </button>
           }
         />
+        {compareDate && (
+          <p className="spotlight-note">
+            {t(
+              'De kaarten tonen Basis. In de vergelijking staat de kans die Odds gebruikt vetgedrukt.',
+            )}
+          </p>
+        )}
         <div className="probability-grid">
           {keyProbs.map((p, i) => (
             <button
@@ -328,16 +331,47 @@ export default function MatchPage({
                 {t(p.confidence)}
                 {t(' vertrouwen')}
               </div>
-              {model === 'v2' && (p.key === 'over25' || p.key === 'btts') && (
-                <div className="probability-v2">
-                  {v2?.[p.key]?.probability != null
-                    ? tr('Pro: {0}', [pct(v2[p.key]!.probability! * 100)])
-                    : t('Pro: geen schatting')}
-                </div>
-              )}
             </button>
           ))}
         </div>
+        {compareDate && (
+          <table className="match-comparison">
+            <caption>{t('Modelkansen vergelijken')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('Markt')}</th>
+                <th scope="col">{t('Basis')}</th>
+                <th scope="col">{t('Pro')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(['over15', 'over25', 'btts'] as const).map((key) => {
+                const pro = proProbability(estimates, f.id, key);
+                const basic = probs.find((p) => p.key === key);
+                const usePro = model === 'v2' && pro !== null;
+                return (
+                  <tr key={key}>
+                    <th scope="row">
+                      {t(
+                        key === 'over15'
+                          ? 'Over 1,5'
+                          : key === 'over25'
+                            ? 'Over 2,5'
+                            : 'Beide ploegen scoren',
+                      )}
+                    </th>
+                    <td className={!usePro ? 'leading' : ''}>
+                      {pct(basic?.confidence === 'Onvoldoende' ? null : (basic?.value ?? null))}
+                    </td>
+                    <td className={usePro ? 'leading' : ''}>
+                      {estimates === undefined ? '…' : pct(pro)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
         {detail && (
           <div className="explanation">
             <div>
