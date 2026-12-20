@@ -390,7 +390,7 @@ it('reads the Belgian list and matches Jupiler Pro League events on clubs and ki
     id: 7,
     homeName: 'KRC Genk',
     awayName: 'Zulte-Waregem',
-    groupId: 2000000001, // Belgian group id is not pinned
+    groupId: 1000094965,
   };
   const fixture = {
     id: 'free-fixture-2026-genk-vs-waregem',
@@ -428,7 +428,9 @@ it('reads the Belgian list and matches Jupiler Pro League events on clubs and ki
     cached: async (_key: string, _ttl: number, loader: () => Promise<unknown>) => loader(),
   };
   const report = await unibetOdds(service as never, [fixture as never]);
-  expect(String(call.mock.calls[0][0])).toContain('listView/football/belgium/jupiler_pro_league/all/matches.json');
+  expect(String(call.mock.calls[0][0])).toContain(
+    'listView/football/belgium/jupiler_pro_league/all/matches.json',
+  );
   expect(report.quotes.length).toBeGreaterThan(0);
   expect(warn).toHaveBeenCalledWith('Unibet club not mapped', {
     division: 'B1',
