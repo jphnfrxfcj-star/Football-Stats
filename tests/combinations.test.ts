@@ -341,3 +341,48 @@ it('continues searching inside the target range instead of stopping at the first
   expect(combos[0].decimal).toBeCloseTo(2.52);
   expect(combos[0].legs).toHaveLength(3);
 });
+
+it('with Pro ranks proposals by the model edge of the whole combination', () => {
+  const r = buildMarkets(data, odds, 5, now);
+  const base = r.selections.find((s) => s.market === 'over25')!;
+  // Four legs at 1.5; Pro chances differ per leg. Best pair: 80% × 75% at 2.25 (+35%).
+  const pro = [55, 80, 60, 75];
+  const selections = pro.map((p, i) => ({
+    ...base,
+    id: `leg-${i}:over25`,
+    fixture: {
+      ...base.fixture,
+      id: `leg-${i}`,
+      home: { ...base.fixture.home, id: `home-${i}` },
+      away: { ...base.fixture.away, id: `away-${i}` },
+      kickoff: `2026-09-${13 + i}T14:00:00Z`,
+    },
+    model: { ...base.model!, proProbability: p },
+    quotes: [{ ...base.quotes[0], decimal: 1.5 }],
+  }));
+  const options = { minOdd: 2, maxOdd: 2.5, limit: 6 };
+  const ranked = suggestCombinations(selections, 'A', now, 2, { ...options, rankByChance: true });
+  expect(ranked[0].legs.map((l) => l.selection.id).sort()).toEqual([
+    'leg-1:over25',
+    'leg-3:over25',
+  ]);
+  const edges = ranked.map(
+    (c) =>
+      c.legs.reduce((x, l) => x * (l.selection.model!.proProbability! / 100), 1) * c.decimal - 1,
+  );
+  expect(edges).toEqual([...edges].sort((a, b) => b - a));
+  // The diverse picker keeps the best edge first as well.
+  const diverse = suggestCombinations(selections, 'A', now, 2, {
+    ...options,
+    diverse: true,
+    rankByAssessment: true,
+    rankByChance: true,
+  });
+  expect(diverse[0].legs.map((l) => l.selection.id).sort()).toEqual([
+    'leg-1:over25',
+    'leg-3:over25',
+  ]);
+  // Without Pro the order is unchanged (closest to the target odd, fewest legs).
+  const plain = suggestCombinations(selections, 'A', now, 2, options);
+  expect(plain.map((c) => c.decimal)).toEqual(plain.map(() => 2.25));
+});
