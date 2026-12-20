@@ -874,5 +874,12 @@
   "Pro-meting": "Pro measurement",
   "Pro-meting volgen": "Follow the Pro measurement",
   "Pro boven break-even; geen bewezen voordeel.": "Pro above break-even; no proven edge.",
-  "Pro onder break-even bij deze prijs.": "Pro below break-even at this price."
+  "Pro onder break-even bij deze prijs.": "Pro below break-even at this price.",
+  "Kans op de hele combi: onbekend.": "Chance of the whole combination: unknown.",
+  "Kans op de hele combi": "Chance of the whole combination",
+  "(Pro)": "(Pro)",
+  "(Basis)": "(Basic)",
+  "(Pro en Basis)": "(Pro and Basic)",
+  "Nodig bij ×{0}: {1} · eerlijke odd {2}": "Needed at ×{0}: {1} · fair odd {2}",
+  "De kans op de hele combi vermenigvuldigt de modelkansen van de selecties; het zijn verschillende wedstrijden. Met Pro gekozen telt Pro voor BTTS, Over 1,5 en Over 2,5, anders Basis (de laagste van gewogen en goalsmodel). Ligt die kans onder wat de combi-odd nodig heeft, dan verwacht het model op termijn verlies. Een reeks in de laatste duels is zwakker bewijs dan het model.": "The chance of the whole combination multiplies the model chances of the selections; they are different matches. With Pro chosen, Pro counts for BTTS, Over 1.5 and Over 2.5, otherwise Basic (the lower of the weighted and goals model). If that chance is below what the combination odd needs, the model expects a loss over time. A streak in recent matches is weaker evidence than the model."
 }

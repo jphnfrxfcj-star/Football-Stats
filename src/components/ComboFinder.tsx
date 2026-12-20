@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, isDemo } from '../api';
 import { proEstimatesForDays, useModelChoice } from '../lib/model-choice';
 import { withProSelections } from '../analysis/pro';
+import { comboChance } from '../analysis/combo-assessment';
 import { useCombinationSearch } from './useCombinationSearch';
 import {
   comboCandidates,
@@ -200,6 +201,11 @@ export default function ComboFinder({
           {t('% van de laatste ')}
           {t(window)}
           {t(' competitieduels van elk team. Elke selectie heeft een odd van minimaal 1,10.')}
+        </p>
+        <p className="section-intro">
+          {t(
+            'De kans op de hele combi vermenigvuldigt de modelkansen van de selecties; het zijn verschillende wedstrijden. Met Pro gekozen telt Pro voor BTTS, Over 1,5 en Over 2,5, anders Basis (de laagste van gewogen en goalsmodel). Ligt die kans onder wat de combi-odd nodig heeft, dan verwacht het model op termijn verlies. Een reeks in de laatste duels is zwakker bewijs dan het model.',
+          )}
         </p>
         {compact && (
           <p className="spotlight-note">
@@ -558,6 +564,7 @@ export default function ComboFinder({
                     {' ·'} {t(combo.legs.map((l) => l.quote.decimal.toFixed(2)).join(' × '))}
                     {' ='} {t(combo.decimal.toFixed(2))}
                   </p>
+                  <ComboChance combo={combo} />
                   {compact && (
                     <p
                       className="combo-model-summary"
@@ -816,5 +823,36 @@ function ComboCardsSkeleton() {
         </article>
       ))}
     </div>
+  );
+}
+
+/** The model chance that the whole combination hits, next to what its odd needs. */
+function ComboChance({ combo }: { combo: Combination }) {
+  const chance = comboChance(combo.legs, combo.decimal);
+  if (!chance) return <p className="combo-chance">{t('Kans op de hele combi: onbekend.')}</p>;
+  const percent = (p: number) => `${p.toFixed(p < 10 ? 1 : 0)}%`;
+  const above = chance.probability > chance.breakEven;
+  return (
+    <p className="combo-chance" data-verdict={above ? 'above' : 'below'}>
+      <span>
+        {t('Kans op de hele combi')} <b>{t(percent(chance.probability))}</b>{' '}
+        <small>
+          {t(
+            chance.source === 'pro'
+              ? '(Pro)'
+              : chance.source === 'basis'
+                ? '(Basis)'
+                : '(Pro en Basis)',
+          )}
+        </small>
+      </span>
+      <span>
+        {tr('Nodig bij ×{0}: {1} · eerlijke odd {2}', [
+          combo.decimal.toFixed(2),
+          percent(chance.breakEven),
+          chance.fairOdd.toFixed(2),
+        ])}
+      </span>
+    </p>
   );
 }
