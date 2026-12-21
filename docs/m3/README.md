@@ -67,3 +67,5 @@ De proef bewaart per duel één paar in de `m3_*`-velden van `mv2_predictions.fe
 Op `/model-v2` tellen voor beide methoden uitsluitend dezelfde afgewerkte wedstrijden mee. De laatst bekende uitslag bepaalt of er minstens twee goals vielen. Uitgestelde, geannuleerde of verplaatste wedstrijden vallen buiten de vergelijking. De tabel vergelijkt de gemiddelde voorspellingen met het werkelijke aandeel en meet de gemiddelde kwadratische fout (Brier). Controleer ook de uitsplitsing per competitie. De proef zegt op zichzelf niets over rendement en schakelt nooit automatisch de livekansen om.
 
 Met `M3_SHADOW=false` stopt alleen de nieuwe registratie. De proef loopt tot de start van de geblindeerde Model 2.0-meting op 1 juli 2027 UTC. Vanaf dan worden geen nieuwe paren voor die periode geregistreerd en verdwijnt de vergelijking van het dashboard. De formele exports blijven beperkt tot de bestaande markten.
+
+Zie ook de [training op afhankelijkheid van tegengoals](contribution.md) met Pro als uitgangspunt.
