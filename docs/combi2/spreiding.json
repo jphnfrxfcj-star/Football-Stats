@@ -1,0 +1,821 @@
+{
+  "all": {
+    "3": {
+      "n": 830,
+      "wins": 299,
+      "lostAll": 113,
+      "multipleLoss": 193,
+      "repeated": 278,
+      "sharedLoss": 120,
+      "net": -59.711233000000014,
+      "days": 283,
+      "sizes": {
+        "3": 264,
+        "2": 19
+      },
+      "roi": -0.07194124457831327,
+      "drawdown": 86.40997999999999,
+      "longest": 5,
+      "lostAllRate": 0.3992932862190813,
+      "dailySD": 2.8400762996011317,
+      "lostAllDeltaInterval": [
+        0.0,
+        0.0
+      ],
+      "netDeltaInterval": [
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "n": 777,
+      "wins": 280,
+      "lostAll": 111,
+      "multipleLoss": 183,
+      "repeated": 278,
+      "sharedLoss": 96,
+      "net": -66.79034300000001,
+      "days": 283,
+      "sizes": {
+        "2": 72,
+        "3": 211
+      },
+      "roi": -0.08595925740025741,
+      "drawdown": 106.94587700000004,
+      "longest": 8,
+      "lostAllRate": 0.392226148409894,
+      "dailySD": 2.5518098563668907,
+      "lostAllDeltaInterval": [
+        -0.032490974729241874,
+        0.017921146953405017
+      ],
+      "netDeltaInterval": [
+        -0.15177507057001235,
+        0.10361330961251324
+      ]
+    },
+    "1": {
+      "n": 613,
+      "wins": 238,
+      "lostAll": 107,
+      "multipleLoss": 114,
+      "repeated": 0,
+      "sharedLoss": 0,
+      "net": -23.414525000000012,
+      "days": 283,
+      "sizes": {
+        "1": 90,
+        "2": 56,
+        "3": 137
+      },
+      "roi": -0.038196615008156624,
+      "drawdown": 53.96621300000001,
+      "longest": 5,
+      "lostAllRate": 0.37809187279151946,
+      "dailySD": 1.9093327742303519,
+      "lostAllDeltaInterval": [
+        -0.06354515050167224,
+        0.021980042016806714
+      ],
+      "netDeltaInterval": [
+        -0.1262367461094006,
+        0.3579322941757005
+      ]
+    }
+  },
+  "equal": {
+    "3": {
+      "n": 413,
+      "wins": 138,
+      "lostAll": 58,
+      "multipleLoss": 97,
+      "repeated": 133,
+      "sharedLoss": 62,
+      "net": -64.46101400000005,
+      "days": 138,
+      "sizes": {
+        "3": 137,
+        "2": 1
+      },
+      "roi": -0.15607993704600495,
+      "drawdown": 82.01158500000003,
+      "longest": 4,
+      "lostAllRate": 0.42028985507246375,
+      "dailySD": 2.6933428584807753,
+      "lostAllDeltaInterval": [
+        0.0,
+        0.0
+      ],
+      "netDeltaInterval": [
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "n": 413,
+      "wins": 140,
+      "lostAll": 54,
+      "multipleLoss": 97,
+      "repeated": 133,
+      "sharedLoss": 59,
+      "net": -58.30049900000002,
+      "days": 138,
+      "sizes": {
+        "3": 137,
+        "2": 1
+      },
+      "roi": -0.14116343583535115,
+      "drawdown": 81.01423300000002,
+      "longest": 5,
+      "lostAllRate": 0.391304347826087,
+      "dailySD": 2.5991882103935677,
+      "lostAllDeltaInterval": [
+        -0.072992700729927,
+        0.014492753623188406
+      ],
+      "netDeltaInterval": [
+        -0.11173614045541097,
+        0.20968198627819537
+      ]
+    },
+    "1": {
+      "n": 413,
+      "wins": 149,
+      "lostAll": 42,
+      "multipleLoss": 93,
+      "repeated": 0,
+      "sharedLoss": 0,
+      "net": -32.729024999999986,
+      "days": 138,
+      "sizes": {
+        "3": 137,
+        "2": 1
+      },
+      "roi": -0.07924703389830505,
+      "drawdown": 51.23031299999998,
+      "longest": 3,
+      "lostAllRate": 0.30434782608695654,
+      "dailySD": 2.315111075254411,
+      "lostAllDeltaInterval": [
+        -0.18518518518518517,
+        -0.0425531914893617
+      ],
+      "netDeltaInterval": [
+        -0.15320576656593402,
+        0.6063866785389606
+      ]
+    }
+  },
+  "three": {
+    "3": {
+      "n": 411,
+      "wins": 138,
+      "lostAll": 57,
+      "multipleLoss": 96,
+      "repeated": 132,
+      "sharedLoss": 62,
+      "net": -62.46101400000005,
+      "days": 137,
+      "sizes": {
+        "3": 137
+      },
+      "roi": -0.15197327007299283,
+      "drawdown": 82.01158500000003,
+      "longest": 4,
+      "lostAllRate": 0.41605839416058393,
+      "dailySD": 2.6999571597303818,
+      "lostAllDeltaInterval": [
+        0.0,
+        0.0
+      ],
+      "netDeltaInterval": [
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "n": 411,
+      "wins": 140,
+      "lostAll": 53,
+      "multipleLoss": 96,
+      "repeated": 132,
+      "sharedLoss": 59,
+      "net": -56.30049900000001,
+      "days": 137,
+      "sizes": {
+        "3": 137
+      },
+      "roi": -0.13698418248175184,
+      "drawdown": 81.01423299999999,
+      "longest": 5,
+      "lostAllRate": 0.38686131386861317,
+      "dailySD": 2.6051475945355476,
+      "lostAllDeltaInterval": [
+        -0.07354302832244008,
+        0.014598540145985401
+      ],
+      "netDeltaInterval": [
+        -0.1125280376439578,
+        0.21002387891414107
+      ]
+    },
+    "1": {
+      "n": 411,
+      "wins": 149,
+      "lostAll": 41,
+      "multipleLoss": 92,
+      "repeated": 0,
+      "sharedLoss": 0,
+      "net": -30.729025,
+      "days": 137,
+      "sizes": {
+        "3": 137
+      },
+      "roi": -0.07476648418491484,
+      "drawdown": 51.23031299999999,
+      "longest": 3,
+      "lostAllRate": 0.29927007299270075,
+      "dailySD": 2.3186230470997753,
+      "lostAllDeltaInterval": [
+        -0.18705035971223022,
+        -0.04315775950668042
+      ],
+      "netDeltaInterval": [
+        -0.15486708479103473,
+        0.6069837309995789
+      ]
+    }
+  },
+  "seasons": {
+    "24": {
+      "3": {
+        "n": 483,
+        "wins": 171,
+        "lostAll": 67,
+        "multipleLoss": 115,
+        "repeated": 163,
+        "sharedLoss": 72,
+        "net": -46.410258,
+        "days": 165,
+        "sizes": {
+          "3": 153,
+          "2": 12
+        },
+        "roi": -0.09608749068322982,
+        "drawdown": 60.142075,
+        "longest": 5,
+        "lostAllRate": 0.40606060606060607,
+        "dailySD": 2.801666124650315,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 456,
+        "wins": 162,
+        "lostAll": 63,
+        "multipleLoss": 109,
+        "repeated": 163,
+        "sharedLoss": 62,
+        "net": -47.95153300000001,
+        "days": 165,
+        "sizes": {
+          "2": 39,
+          "3": 126
+        },
+        "roi": -0.10515687061403511,
+        "drawdown": 69.82907200000001,
+        "longest": 5,
+        "lostAllRate": 0.38181818181818183,
+        "dailySD": 2.4616452626313747,
+        "lostAllDeltaInterval": [
+          -0.059525780510879846,
+          0.006060606060606061
+        ],
+        "netDeltaInterval": [
+          -0.18262603706513897,
+          0.1633057294979411
+        ]
+      },
+      "1": {
+        "n": 356,
+        "wins": 134,
+        "lostAll": 60,
+        "multipleLoss": 67,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": -27.937715999999995,
+        "days": 165,
+        "sizes": {
+          "1": 53,
+          "2": 33,
+          "3": 79
+        },
+        "roi": -0.07847673033707864,
+        "drawdown": 45.716196,
+        "longest": 5,
+        "lostAllRate": 0.36363636363636365,
+        "dailySD": 1.7944952841176047,
+        "lostAllDeltaInterval": [
+          -0.09036229664420393,
+          0.00625
+        ],
+        "netDeltaInterval": [
+          -0.2517235147866242,
+          0.4577741589677727
+        ]
+      }
+    },
+    "25": {
+      "3": {
+        "n": 347,
+        "wins": 128,
+        "lostAll": 46,
+        "multipleLoss": 78,
+        "repeated": 115,
+        "sharedLoss": 48,
+        "net": -13.300975000000003,
+        "days": 118,
+        "sizes": {
+          "3": 111,
+          "2": 7
+        },
+        "roi": -0.038331340057636894,
+        "drawdown": 35.921445000000006,
+        "longest": 5,
+        "lostAllRate": 0.3898305084745763,
+        "dailySD": 2.890066107977365,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 321,
+        "wins": 118,
+        "lostAll": 48,
+        "multipleLoss": 74,
+        "repeated": 115,
+        "sharedLoss": 34,
+        "net": -18.83880999999999,
+        "days": 118,
+        "sizes": {
+          "2": 33,
+          "3": 85
+        },
+        "roi": -0.05868788161993767,
+        "drawdown": 38.825225,
+        "longest": 5,
+        "lostAllRate": 0.4067796610169492,
+        "dailySD": 2.6709207936803296,
+        "lostAllDeltaInterval": [
+          -0.018185988323603002,
+          0.05883599202392815
+        ],
+        "netDeltaInterval": [
+          -0.24114571534249762,
+          0.13215646368744682
+        ]
+      },
+      "1": {
+        "n": 257,
+        "wins": 104,
+        "lostAll": 47,
+        "multipleLoss": 47,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": 4.523190999999998,
+        "days": 118,
+        "sizes": {
+          "1": 37,
+          "3": 58,
+          "2": 23
+        },
+        "roi": 0.01759996498054474,
+        "drawdown": 22.903227,
+        "longest": 4,
+        "lostAllRate": 0.3983050847457627,
+        "dailySD": 2.0530865079683536,
+        "lostAllDeltaInterval": [
+          -0.06557377049180328,
+          0.07760307346326828
+        ],
+        "netDeltaInterval": [
+          -0.13406122794020342,
+          0.43221471451914095
+        ]
+      }
+    }
+  },
+  "alternativeOrders": {
+    "021": {
+      "3": {
+        "n": 414,
+        "wins": 140,
+        "lostAll": 58,
+        "multipleLoss": 96,
+        "repeated": 133,
+        "sharedLoss": 63,
+        "net": -60.21943400000004,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.14545757004830928,
+        "drawdown": 76.77000500000003,
+        "longest": 4,
+        "lostAllRate": 0.42028985507246375,
+        "dailySD": 2.735840672785048,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 414,
+        "wins": 144,
+        "lostAll": 51,
+        "multipleLoss": 95,
+        "repeated": 133,
+        "sharedLoss": 60,
+        "net": -49.870771,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.1204607995169082,
+        "drawdown": 69.64982299999998,
+        "longest": 4,
+        "lostAllRate": 0.3695652173913043,
+        "dailySD": 2.5775973123808127,
+        "lostAllDeltaInterval": [
+          -0.09774830432725169,
+          -0.007142857142857143
+        ],
+        "netDeltaInterval": [
+          -0.07911263229518467,
+          0.23162620348215154
+        ]
+      },
+      "1": {
+        "n": 414,
+        "wins": 147,
+        "lostAll": 41,
+        "multipleLoss": 96,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": -43.223498000000006,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.10440458454106281,
+        "drawdown": 60.993487000000016,
+        "longest": 3,
+        "lostAllRate": 0.2971014492753623,
+        "dailySD": 2.254536355384582,
+        "lostAllDeltaInterval": [
+          -0.19259920634920635,
+          -0.058394160583941604
+        ],
+        "netDeltaInterval": [
+          -0.1997570697183099,
+          0.449499662821494
+        ]
+      }
+    },
+    "102": {
+      "3": {
+        "n": 408,
+        "wins": 138,
+        "lostAll": 56,
+        "multipleLoss": 95,
+        "repeated": 131,
+        "sharedLoss": 61,
+        "net": -59.46101400000001,
+        "days": 136,
+        "sizes": {
+          "3": 136
+        },
+        "roi": -0.14573777941176475,
+        "drawdown": 79.01158500000001,
+        "longest": 4,
+        "lostAllRate": 0.4117647058823529,
+        "dailySD": 2.701005221703607,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 408,
+        "wins": 139,
+        "lostAll": 53,
+        "multipleLoss": 95,
+        "repeated": 131,
+        "sharedLoss": 58,
+        "net": -56.30767700000002,
+        "days": 136,
+        "sizes": {
+          "3": 136
+        },
+        "roi": -0.138009012254902,
+        "drawdown": 81.021411,
+        "longest": 5,
+        "lostAllRate": 0.3897058823529412,
+        "dailySD": 2.614460153819096,
+        "lostAllDeltaInterval": [
+          -0.06666666666666667,
+          0.02127659574468085
+        ],
+        "netDeltaInterval": [
+          -0.133576299021164,
+          0.18619046924555707
+        ]
+      },
+      "1": {
+        "n": 408,
+        "wins": 163,
+        "lostAll": 33,
+        "multipleLoss": 89,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": 3.680568999999994,
+        "days": 136,
+        "sizes": {
+          "3": 136
+        },
+        "roi": 0.009021002450980378,
+        "drawdown": 35.51895,
+        "longest": 3,
+        "lostAllRate": 0.2426470588235294,
+        "dailySD": 2.381813987195509,
+        "lostAllDeltaInterval": [
+          -0.25757575757575757,
+          -0.08029197080291971
+        ],
+        "netDeltaInterval": [
+          0.09343436398009954,
+          0.7864957220428422
+        ]
+      }
+    },
+    "120": {
+      "3": {
+        "n": 405,
+        "wins": 138,
+        "lostAll": 56,
+        "multipleLoss": 94,
+        "repeated": 130,
+        "sharedLoss": 61,
+        "net": -55.99643400000003,
+        "days": 135,
+        "sizes": {
+          "3": 135
+        },
+        "roi": -0.13826280000000007,
+        "drawdown": 74.77475100000001,
+        "longest": 4,
+        "lostAllRate": 0.4148148148148148,
+        "dailySD": 2.7417208101925232,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 405,
+        "wins": 148,
+        "lostAll": 44,
+        "multipleLoss": 95,
+        "repeated": 130,
+        "sharedLoss": 59,
+        "net": -35.664334000000004,
+        "days": 135,
+        "sizes": {
+          "3": 135
+        },
+        "roi": -0.08806008395061729,
+        "drawdown": 60.08465100000001,
+        "longest": 4,
+        "lostAllRate": 0.32592592592592595,
+        "dailySD": 2.5947880218529913,
+        "lostAllDeltaInterval": [
+          -0.13973175381263617,
+          -0.043795620437956206
+        ],
+        "netDeltaInterval": [
+          0.038574185606060615,
+          0.2687134374825954
+        ]
+      },
+      "1": {
+        "n": 405,
+        "wins": 156,
+        "lostAll": 41,
+        "multipleLoss": 87,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": -9.879619000000003,
+        "days": 135,
+        "sizes": {
+          "3": 135
+        },
+        "roi": -0.024394120987654328,
+        "drawdown": 45.67547,
+        "longest": 3,
+        "lostAllRate": 0.3037037037037037,
+        "dailySD": 2.517924423598693,
+        "lostAllDeltaInterval": [
+          -0.19852941176470587,
+          -0.022222222222222223
+        ],
+        "netDeltaInterval": [
+          0.026891810477941192,
+          0.635120698971343
+        ]
+      }
+    },
+    "201": {
+      "3": {
+        "n": 414,
+        "wins": 138,
+        "lostAll": 58,
+        "multipleLoss": 97,
+        "repeated": 133,
+        "sharedLoss": 63,
+        "net": -65.46101400000005,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.15811839130434793,
+        "drawdown": 82.01158500000003,
+        "longest": 4,
+        "lostAllRate": 0.42028985507246375,
+        "dailySD": 2.69879703473582,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 414,
+        "wins": 141,
+        "lostAll": 52,
+        "multipleLoss": 96,
+        "repeated": 133,
+        "sharedLoss": 61,
+        "net": -58.046350999999994,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.14020857729468597,
+        "drawdown": 77.82540299999998,
+        "longest": 4,
+        "lostAllRate": 0.37681159420289856,
+        "dailySD": 2.5433817105025214,
+        "lostAllDeltaInterval": [
+          -0.09090909090909091,
+          0.006896551724137931
+        ],
+        "netDeltaInterval": [
+          -0.10188066641791044,
+          0.22069391468989738
+        ]
+      },
+      "1": {
+        "n": 414,
+        "wins": 151,
+        "lostAll": 42,
+        "multipleLoss": 93,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": -38.758878000000024,
+        "days": 138,
+        "sizes": {
+          "3": 138
+        },
+        "roi": -0.09362047826086962,
+        "drawdown": 52.03249100000002,
+        "longest": 3,
+        "lostAllRate": 0.30434782608695654,
+        "dailySD": 2.341968345879114,
+        "lostAllDeltaInterval": [
+          -0.19285714285714287,
+          -0.043795620437956206
+        ],
+        "netDeltaInterval": [
+          -0.11214641447250959,
+          0.4985837438679762
+        ]
+      }
+    },
+    "210": {
+      "3": {
+        "n": 417,
+        "wins": 139,
+        "lostAll": 58,
+        "multipleLoss": 98,
+        "repeated": 134,
+        "sharedLoss": 63,
+        "net": -66.35501400000003,
+        "days": 139,
+        "sizes": {
+          "3": 139
+        },
+        "roi": -0.1591247338129497,
+        "drawdown": 82.905585,
+        "longest": 4,
+        "lostAllRate": 0.4172661870503597,
+        "dailySD": 2.689305471637348,
+        "lostAllDeltaInterval": [
+          0.0,
+          0.0
+        ],
+        "netDeltaInterval": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "n": 417,
+        "wins": 149,
+        "lostAll": 46,
+        "multipleLoss": 99,
+        "repeated": 134,
+        "sharedLoss": 61,
+        "net": -46.36441400000002,
+        "days": 139,
+        "sizes": {
+          "3": 139
+        },
+        "roi": -0.1111856450839329,
+        "drawdown": 68.35088500000002,
+        "longest": 4,
+        "lostAllRate": 0.33093525179856115,
+        "dailySD": 2.543291334645541,
+        "lostAllDeltaInterval": [
+          -0.1366906474820144,
+          -0.04285714285714286
+        ],
+        "netDeltaInterval": [
+          0.03599418556459181,
+          0.25876248722401385
+        ]
+      },
+      "1": {
+        "n": 417,
+        "wins": 146,
+        "lostAll": 35,
+        "multipleLoss": 103,
+        "repeated": 0,
+        "sharedLoss": 0,
+        "net": -53.729832999999985,
+        "days": 139,
+        "sizes": {
+          "3": 139
+        },
+        "roi": -0.12884852038369302,
+        "drawdown": 70.77488499999998,
+        "longest": 3,
+        "lostAllRate": 0.2517985611510791,
+        "dailySD": 2.0491596360429662,
+        "lostAllDeltaInterval": [
+          -0.24822695035460993,
+          -0.08390151515151524
+        ],
+        "netDeltaInterval": [
+          -0.21811540599537044,
+          0.3919298828563558
+        ]
+      }
+    }
+  }
+}

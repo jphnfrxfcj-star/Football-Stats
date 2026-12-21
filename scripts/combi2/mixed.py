@@ -37,7 +37,7 @@ def fit(prior, i):
     return [float(result.x[0] - offset.mean() * result.x[1]), float(1 + result.x[1])]
 
 
-def select(games):
+def select(games, collect=None):
     best = [{} for _ in BANDS]
     for size in (2, 3):
         for rows in combinations(games, size):
@@ -59,6 +59,8 @@ def select(games):
                 for model in ("rich", "corrected"):
                     p = prod(g[model][i] for g, i in legs)
                     rank = (-p, distance, ids)
+                    if collect and kind == "mixed" and model == "corrected":
+                        collect(band, rank, odd, legs)
                     for policy in (kind, "open"):
                         key = policy + "_" + model
                         if key not in best[band] or rank < best[band][key][0]:
@@ -136,7 +138,7 @@ def summary(days):
     )
 
 
-def run(folder, prices):
+def run(folder, prices, on_day=None):
     games, _, manifest = load(folder, prices, footystats_over25=True)
     manifest["fstats.csv"] = manifest.pop(prices.name)
     reference = Path(__file__).resolve().parents[2] / "docs/m3/combo-study.json"
@@ -160,7 +162,9 @@ def run(folder, prices):
             ]
         year_days = [[] for _ in BANDS]
         for day, batch in groupby(current, lambda g: g["day"]):
-            for i, choices in enumerate(select([g for g in batch if any(g["prices"])])):
+            available = [g for g in batch if any(g["prices"])]
+            choices_by_band = select(available, on_day(day, year) if on_day else None)
+            for i, choices in enumerate(choices_by_band):
                 if choices:
                     year_days[i].append((day, choices))
                     all_days[i].append((day, choices))
