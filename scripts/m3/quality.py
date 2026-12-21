@@ -117,7 +117,7 @@ def enrich(rows, folder, xfolder):
     index = {(r["division"], r["date"], r["home"], r["away"]): r for r in rows}
     coverage = {}
     for league in sorted({r["division"] for r in rows}):
-        xg = load_xg(xfolder, league)
+        xg = load_xg(xfolder, league) if xfolder is not None else {}
         matched = 0
         history = defaultdict(list)
         for year in range(15, 26):

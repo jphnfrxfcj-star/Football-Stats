@@ -10,6 +10,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
+| [Pro 3.0 voor Over 1,5](pro3/over15.md) | Pro en de schotenvariant gereproduceerd. Extra kalibratie verbeterde de kandidaat niet. | [JSON](pro3/over15-results.json) |
 | [Na de openingsgoal](m3/opening-goal.md) | België apart, play-offs uitgesloten van de reguliere training. Geen duidelijke verbetering vóór de aftrap. | [JSON](m3/opening-goal.json) |
 | [Goals en nul goals per ploeg](m3/team-goals.md) | Het directe model blijft het nauwkeurigst voor Over 1,5 over alle duels. | [JSON](m3/team-goals.json) |
 | [Competitie, ploegsterkte en profiel](m3/dynamic-leagues.md) | 18.538 toetsduels. Sterkte geeft een kleine, onzekere verbetering. | [JSON](m3/dynamic-leagues.json) |
