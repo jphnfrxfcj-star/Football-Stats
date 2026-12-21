@@ -52,7 +52,7 @@ node scripts/combi2/replay.mjs "$ARCHIVE" /tmp/combi2-archive.json /tmp/pro3-rep
   > /tmp/combi2-replay.json
 python -B scripts/combi2/evaluate.py /tmp/combi2-replay.json --tickets /tmp/combi2-tickets.json \
   > /tmp/combi2-results.json
-python -B -m unittest discover -s scripts/combi2
+PYTHONPATH=scripts/m3 python -B -m unittest discover -s scripts/combi2
 ```
 
 ## Besluit
@@ -79,4 +79,27 @@ Herhaal de replay hierboven met de aanvullende telling per ploeg en voer daarna 
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python -B scripts/combi2/frequency.py /tmp/combi2-replay.json > /tmp/frequentie.json
+```
+
+## Gemengde markten en betrouwbaarheid
+
+In 2024/25 en 2025/26 tot 7 maart toetsten we op 2.886 duels uit de vijf grote competities of de geschatte kansen overeenkomen met de uitslagen. De gemengde builder vereist minstens twee markten op verschillende wedstrijden. De vrije builder mag ook overal dezelfde markt kiezen. Elke builder kiest per dag en band het ticket met de hoogste productkans uit twee of drie duels met unieke ploegen. De ondergrens per prijs is 1,10. Per ticket rekenen we één fictieve eenheid.
+
+| Oddbereik | Gemengd | Na kalibratie | Vrij | Na kalibratie |
+| --- | ---: | ---: | ---: | ---: |
+| 2 tot onder 2,50 | −10,21% | −7,08% | −6,62% | −4,33% |
+| 2,50 tot onder 3 | −4,23% | −7,97% | −4,81% | −6,72% |
+| 3 tot en met 4 | −4,77% | −6,87% | −3,02% | −6,38% |
+
+In de laagste band veranderden 15 van de 272 gemengde tickets. Het aantal winnaars steeg van 114 naar 118. Het verschil in netto per beschikbare dag bedroeg +0,0305 met een indicatief 95%-weekinterval van −0,0013 tot +0,0673. Bij hogere odds nam het verlies toe. De vrije variant koos na kalibratie in de laagste band 165 keer uitsluitend Over 1,5, 112 keer gemengde markten en 2 keer uitsluitend Over 2,5.
+
+De gemiddelde kans voor beide ploegen scoren steeg van 53,35% naar 54,59% bij 54,50% werkelijk. De gepaarde weekintervallen van de verandering in Brier-score omvatten nul voor alle drie de markten. Er is onvoldoende bewijs om de kalibratie of een verplichte mix te activeren.
+
+Deze verkennende vergelijking gebruikt de bestaande onderzoeksregressies met tegenstanderkenmerken uit de studie over 18 competities. Training liep tot en met 2020/21 en parameterkeuze tot en met 2022/23. De toets en de aanvullende kalibratie gebruiken Engeland, Spanje, Duitsland, Italië en Frankrijk. Per markt leren we een constante en een helling op de logit van eerdere voorspellingen vanaf 2023/24, met een straf van 50 maal de som van de gekwadrateerde afwijkingen van de identiteitsfunctie. Voor elk seizoen gebruiken we alleen voorafgaande seizoenen. De eis van twintig eerdere competitieduels per team vervangt hier de frequentiefilter. Daardoor zijn de cijfers niet rechtstreeks vergelijkbaar met de productiezoeker.
+
+De gekoppelde FootyStats-prijzen voor alle drie de markten komen uit hetzelfde archief. Bookmaker en gelijktijdige beschikbaarheid zijn onbekend. Het rapport bevat ook uitkomsten bij 1% lagere individuele prijzen, uitsplitsingen per seizoen en vergelijkingen op gemeenschappelijke dagen. [Resultaten](mixed.json)
+
+```sh
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=scripts/m3 python -B scripts/combi2/mixed.py "$ARCHIVE" "$FOOTYSTATS_CSV" > /tmp/mixed.json
+PYTHONPATH=scripts/m3 python -B -m unittest discover -s scripts/combi2
 ```

@@ -25,6 +25,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
+| [Gemengde markten en betrouwbaarheid](combi2/onderzoek.md#gemengde-markten-en-betrouwbaarheid) | Kalibratie hielp in de laagste oddband en verslechterde de twee hogere banden. | [JSON](combi2/mixed.json) |
 | [Combi 2.0](combi2/onderzoek.md) | Zes builders op de huidige Over 1,5-filters. In de hoofdband waren er 22 ticketdagen op 526 speeldagen. | [JSON](combi2/resultaten.json) |
 | [Vorm, rust en competitieparen](m3/combo-matrix.md) | 575 dagen, aparte kalenderproef op 218 dagen. | [JSON](m3/combo-matrix.json) |
 | [Dagen overslaan en ticketgrootte](m3/combo-skip.md) | Geen overtuigend bewijs voor een vaste drempel of ticketgrootte. | [Filters](m3/combo-skip.json) · [Gelijke prijzen](m3/combo-matched.json) |

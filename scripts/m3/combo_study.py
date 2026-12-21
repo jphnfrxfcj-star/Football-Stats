@@ -51,7 +51,7 @@ def price(v):
     )
 
 
-def load(folder, extra, *, include_minutes=False):
+def load(folder, extra, *, include_minutes=False, footystats_over25=False):
     manifest = {}
 
     def table(path):
@@ -85,7 +85,7 @@ def load(folder, extra, *, include_minutes=False):
                         int(r[k]) if (r.get(k) or "").isdigit() else None
                         for k in ("HST", "AST")
                     ],
-                    prices=[0, 0, price(r.get("B365>2.5"))],
+                    prices=[0, 0, 0 if footystats_over25 else price(r.get("B365>2.5"))],
                 )
 
         # Match aliases by dated home/away schedules only, without using scores.
@@ -122,6 +122,8 @@ def load(folder, extra, *, include_minutes=False):
             if include_minutes:
                 g["minutes"] = (r["Goals_H_Minutes"], r["Goals_A_Minutes"])
             g["prices"][:2] = [price(r["Odd_Over15_FT"]), price(r["Odd_BTTS_Yes"])]
+            if footystats_over25:
+                g["prices"][2] = price(r["Odd_Over25_FT"])
         coverage[league] = [len(local), len(remote), matched]
         games.extend(local.values())
     return (
