@@ -58,3 +58,25 @@ python -B -m unittest discover -s scripts/combi2
 ## Besluit
 
 De historische uitkomsten geven onvoldoende grond om V3, een vaste voordeeldrempel of versoepelde frequentie in te voeren. Voor een eventuele onafhankelijke meting blijven V3 en V1 de vooraf gekozen vergelijking in de band 2,00 tot onder 2,50. Daarvoor is één gezamenlijke, verifieerbare Unibet-momentopname per speeldag nodig. Met 22 ticketdagen in dit archief is een schatting van de benodigde looptijd onzeker. De live meetproef en het productiebesluit staan open.
+
+## Vervolgproef met recente vorm
+
+Voor elk toetsseizoen kiest de proef de drempel met het hoogste nettoresultaat op alle eerdere seizoenen vanaf 2023/24. Bij gelijke resultaten wint de strengste drempel. Per ploeg tellen de laatste vijf competitieduels. De laagste van beide aantallen Over 1,5 bepaalt of het duel in aanmerking komt. De builder kiest vervolgens de hoogste gezamenlijke V3-kans binnen de band 2,00 tot onder 2,50.
+
+Beide keren koos de training vijf uit vijf. In 2024/25 en het beschikbare deel van 2025/26 vielen 217 van de 335 speeldagen binnen de ruimste drempel. Een overgeslagen dag telt als nul bij het vergelijken van nettoresultaten. De rendementen hieronder gelden per ingezette eenheid.
+
+| Minimum per ploeg | Tickets | Gewonnen | Netto | Rendement |
+| --- | ---: | ---: | ---: | ---: |
+| 5 uit 5 | 14 | 8 | +3,17 | +22,65% |
+| 4 uit 5 | 150 | 68 | −9,49 | −6,33% |
+| 3 uit 5 | 217 | 102 | −5,68 | −2,62% |
+
+De gepaarde weekintervallen voor beide versoepelingen ten opzichte van vijf uit vijf omvatten nul. De beperkte 14 tickets geven weinig zekerheid over toekomstig rendement. De eerder gerapporteerde 22 tickets bevatten ook het eerste trainingsseizoen.
+
+Een logistische regressie gebruikt de logit van de bestaande schotenvariant als vaste basis. Ze leert per seizoen een constante en een gewicht voor het laagste aantal treffers min vier met een straf van 50 maal de som van de gekwadrateerde parameters. Alleen eerdere seizoenen met beschikbare kandidaatkansen tellen voor de training. België gebruikt Basis. Op 2.808 toetsduels ging de Brier-score van 0,172046 naar 0,171941. Het gepaarde 95%-interval voor het verschil over 2.000 trekkingen van kalenderweken liep van −0,000506 tot +0,000294. Alle 14 gekozen tickets bleven identiek. De proef gebruikt dezelfde eerder onderzochte seizoenen en historische prijsbron.
+
+Herhaal de replay hierboven met de aanvullende telling per ploeg en voer daarna de vervolgproef uit. [Resultaten per seizoen](frequentie.json)
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -B scripts/combi2/frequency.py /tmp/combi2-replay.json > /tmp/frequentie.json
+```

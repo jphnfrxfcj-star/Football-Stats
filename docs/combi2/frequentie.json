@@ -1,0 +1,1048 @@
+{
+  "brierDeltaInterval": [
+    -0.0005055815249209557,
+    0.00029386532364177346
+  ],
+  "training": {
+    "24": {
+      "threshold": 5,
+      "trainingNet": {
+        "5": 2.4115225120000003,
+        "4": -9.93487258,
+        "3": -7.8904127200000005
+      },
+      "weights": [
+        0.042000192326364295,
+        -0.027239962828443785
+      ]
+    },
+    "25": {
+      "threshold": 5,
+      "trainingNet": {
+        "5": 4.159849472000001,
+        "4": -19.56893748,
+        "3": -9.388576569999998
+      },
+      "weights": [
+        0.012662312957227435,
+        -0.04888755831047705
+      ]
+    }
+  },
+  "pooled": {
+    "days": 335,
+    "policies": {
+      "5": {
+        "stats": {
+          "available": 217,
+          "played": 14,
+          "skipped": 203,
+          "wins": 8,
+          "unique": 14,
+          "net": 3.1716504600000004,
+          "netPerDay": 0.01461590073732719,
+          "hitRate": 0.5714285714285714,
+          "roi": 0.22654646142857146,
+          "drawdown": 4.0,
+          "longestLoss": 4,
+          "averageOdd": 2.136252547142857,
+          "meanBreakEven": 0.46902995063643893,
+          "stressRoi": 0.1811771357138253,
+          "sources": {
+            "quality": 45,
+            "basis": 4,
+            "pro": 1
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 10,
+            "regular": 4
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 14,
+          "sharedLegs": 50,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "4": {
+        "stats": {
+          "available": 217,
+          "played": 150,
+          "skipped": 67,
+          "wins": 68,
+          "unique": 150,
+          "net": -9.4880335,
+          "netPerDay": -0.04372365668202765,
+          "hitRate": 0.4533333333333333,
+          "roi": -0.06325355666666667,
+          "drawdown": 18.03370416,
+          "longestLoss": 8,
+          "averageOdd": 2.0701654890000003,
+          "meanBreakEven": 0.48355223087354376,
+          "stressRoi": -0.0911785372697431,
+          "sources": {
+            "quality": 422,
+            "basis": 36,
+            "pro": 3
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 130,
+            "regular": 13,
+            "playoffs": 7
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 0,
+          "sharedLegs": 14,
+          "delta": -0.05833955741935485,
+          "bothDelta": -0.3465536757142858,
+          "interval": [
+            -0.17452953690214273,
+            0.0650956802126858
+          ]
+        }
+      },
+      "3": {
+        "stats": {
+          "available": 217,
+          "played": 217,
+          "skipped": 0,
+          "wins": 102,
+          "unique": 217,
+          "net": -5.680461649999997,
+          "netPerDay": -0.026177242626728096,
+          "hitRate": 0.4700460829493088,
+          "roi": -0.026177242626728096,
+          "drawdown": 12.954742299999998,
+          "longestLoss": 6,
+          "averageOdd": 2.0803788786635944,
+          "meanBreakEven": 0.4815859590368843,
+          "stressRoi": -0.05332862230435936,
+          "sources": {
+            "quality": 558,
+            "basis": 53,
+            "pro": 8
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 194,
+            "regular": 19,
+            "playoffs": 4
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 0,
+          "sharedLegs": 10,
+          "delta": -0.04079314336405528,
+          "bothDelta": -0.3511269614285714,
+          "interval": [
+            -0.17894051831062313,
+            0.10322313114713949
+          ]
+        }
+      }
+    },
+    "adjustedPolicies": {
+      "5": {
+        "stats": {
+          "available": 217,
+          "played": 14,
+          "skipped": 203,
+          "wins": 8,
+          "unique": 14,
+          "net": 3.1716504600000004,
+          "netPerDay": 0.01461590073732719,
+          "hitRate": 0.5714285714285714,
+          "roi": 0.22654646142857146,
+          "drawdown": 4.0,
+          "longestLoss": 4,
+          "averageOdd": 2.136252547142857,
+          "meanBreakEven": 0.46902995063643893,
+          "stressRoi": 0.1811771357138253,
+          "sources": {
+            "quality": 45,
+            "basis": 4,
+            "pro": 1
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 10,
+            "regular": 4
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 14,
+          "sharedLegs": 50,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "4": {
+        "stats": {
+          "available": 217,
+          "played": 150,
+          "skipped": 67,
+          "wins": 66,
+          "unique": 150,
+          "net": -13.370664820000002,
+          "netPerDay": -0.06161596691244241,
+          "hitRate": 0.44,
+          "roi": -0.08913776546666669,
+          "drawdown": 18.70279282,
+          "longestLoss": 8,
+          "averageOdd": 2.0709046535333333,
+          "meanBreakEven": 0.48337892432812957,
+          "stressRoi": -0.11630171631585998,
+          "sources": {
+            "quality": 422,
+            "basis": 34,
+            "pro": 3
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 132,
+            "regular": 12,
+            "playoffs": 6
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 0,
+          "sharedLegs": 14,
+          "delta": -0.07623186764976958,
+          "bothDelta": -0.3465536757142858,
+          "interval": [
+            -0.18873454859581543,
+            0.042765353625764495
+          ]
+        }
+      },
+      "3": {
+        "stats": {
+          "available": 217,
+          "played": 217,
+          "skipped": 0,
+          "wins": 99,
+          "unique": 217,
+          "net": -11.521194149999996,
+          "netPerDay": -0.05309306059907832,
+          "hitRate": 0.45622119815668205,
+          "roi": -0.05309306059907832,
+          "drawdown": 20.107300799999997,
+          "longestLoss": 5,
+          "averageOdd": 2.079886856451613,
+          "meanBreakEven": 0.4816964717593517,
+          "stressRoi": -0.07944594782033829,
+          "sources": {
+            "quality": 565,
+            "basis": 47,
+            "pro": 7
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 196,
+            "regular": 18,
+            "playoffs": 3
+          }
+        },
+        "versusFive": {
+          "days": 217,
+          "both": 14,
+          "identical": 0,
+          "sharedLegs": 8,
+          "delta": -0.06770896133640553,
+          "bothDelta": -0.1991866042857143,
+          "interval": [
+            -0.2183215626925143,
+            0.08755404150010807
+          ]
+        }
+      }
+    },
+    "selected": {
+      "stats": {
+        "available": 217,
+        "played": 14,
+        "skipped": 203,
+        "wins": 8,
+        "unique": 14,
+        "net": 3.1716504600000004,
+        "netPerDay": 0.01461590073732719,
+        "hitRate": 0.5714285714285714,
+        "roi": 0.22654646142857146,
+        "drawdown": 4.0,
+        "longestLoss": 4,
+        "averageOdd": 2.136252547142857,
+        "meanBreakEven": 0.46902995063643893,
+        "stressRoi": 0.1811771357138253,
+        "sources": {
+          "quality": 45,
+          "basis": 4,
+          "pro": 1
+        },
+        "reliability": {},
+        "belgium": {
+          "none": 10,
+          "regular": 4
+        }
+      },
+      "versusFive": {
+        "days": 217,
+        "both": 14,
+        "identical": 14,
+        "sharedLegs": 50,
+        "delta": 0.0,
+        "bothDelta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "trained": {
+      "stats": {
+        "available": 217,
+        "played": 14,
+        "skipped": 203,
+        "wins": 8,
+        "unique": 14,
+        "net": 3.1716504600000004,
+        "netPerDay": 0.01461590073732719,
+        "hitRate": 0.5714285714285714,
+        "roi": 0.22654646142857146,
+        "drawdown": 4.0,
+        "longestLoss": 4,
+        "averageOdd": 2.136252547142857,
+        "meanBreakEven": 0.46902995063643893,
+        "stressRoi": 0.1811771357138253,
+        "sources": {
+          "quality": 45,
+          "basis": 4,
+          "pro": 1
+        },
+        "reliability": {},
+        "belgium": {
+          "none": 10,
+          "regular": 4
+        }
+      },
+      "versusFive": {
+        "days": 217,
+        "both": 14,
+        "identical": 14,
+        "sharedLegs": 50,
+        "delta": 0.0,
+        "bothDelta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "correction": {
+      "days": 217,
+      "both": 14,
+      "identical": 14,
+      "sharedLegs": 50,
+      "delta": 0.0,
+      "bothDelta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "byYear": {
+    "24": {
+      "days": 194,
+      "policies": {
+        "5": {
+          "stats": {
+            "available": 121,
+            "played": 11,
+            "skipped": 110,
+            "wins": 6,
+            "unique": 11,
+            "net": 1.74832696,
+            "netPerDay": 0.014448983140495867,
+            "hitRate": 0.5454545454545454,
+            "roi": 0.15893881454545455,
+            "drawdown": 4.0,
+            "longestLoss": 4,
+            "averageOdd": 2.122144287272727,
+            "meanBreakEven": 0.4722634993496139,
+            "stressRoi": 0.1150731186052436,
+            "sources": {
+              "quality": 35,
+              "basis": 4,
+              "pro": 1
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 7,
+              "regular": 4
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 11,
+            "sharedLegs": 40,
+            "delta": 0.0,
+            "bothDelta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "4": {
+          "stats": {
+            "available": 121,
+            "played": 82,
+            "skipped": 39,
+            "wins": 35,
+            "unique": 82,
+            "net": -9.634064899999998,
+            "netPerDay": -0.07962037107438015,
+            "hitRate": 0.4268292682926829,
+            "roi": -0.1174885963414634,
+            "drawdown": 18.03370416,
+            "longestLoss": 8,
+            "averageOdd": 2.0667848830487805,
+            "meanBreakEven": 0.4843709368118314,
+            "stressRoi": -0.14513175272087364,
+            "sources": {
+              "quality": 238,
+              "basis": 20,
+              "pro": 3
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 72,
+              "regular": 3,
+              "playoffs": 7
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 0,
+            "sharedLegs": 10,
+            "delta": -0.09406935421487606,
+            "bothDelta": -0.40759981454545463,
+            "interval": [
+              -0.2813994695710146,
+              0.0775593209056297
+            ]
+          }
+        },
+        "3": {
+          "stats": {
+            "available": 121,
+            "played": 121,
+            "skipped": 0,
+            "wins": 58,
+            "unique": 121,
+            "net": -1.4981638499999974,
+            "netPerDay": -0.012381519421487582,
+            "hitRate": 0.4793388429752066,
+            "roi": -0.012381519421487582,
+            "drawdown": 8.855346999999998,
+            "longestLoss": 6,
+            "averageOdd": 2.071879314628099,
+            "meanBreakEven": 0.4834127347634182,
+            "stressRoi": -0.0405664709193685,
+            "sources": {
+              "quality": 322,
+              "basis": 21,
+              "pro": 8
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 112,
+              "regular": 5,
+              "playoffs": 4
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 0,
+            "sharedLegs": 8,
+            "delta": -0.026830502561983476,
+            "bothDelta": -0.4130435418181818,
+            "interval": [
+              -0.23046760993207047,
+              0.1701100736221713
+            ]
+          }
+        }
+      },
+      "adjustedPolicies": {
+        "5": {
+          "stats": {
+            "available": 121,
+            "played": 11,
+            "skipped": 110,
+            "wins": 6,
+            "unique": 11,
+            "net": 1.74832696,
+            "netPerDay": 0.014448983140495867,
+            "hitRate": 0.5454545454545454,
+            "roi": 0.15893881454545455,
+            "drawdown": 4.0,
+            "longestLoss": 4,
+            "averageOdd": 2.122144287272727,
+            "meanBreakEven": 0.4722634993496139,
+            "stressRoi": 0.1150731186052436,
+            "sources": {
+              "quality": 35,
+              "basis": 4,
+              "pro": 1
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 7,
+              "regular": 4
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 11,
+            "sharedLegs": 40,
+            "delta": 0.0,
+            "bothDelta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "4": {
+          "stats": {
+            "available": 121,
+            "played": 82,
+            "skipped": 39,
+            "wins": 34,
+            "unique": 82,
+            "net": -11.506696219999998,
+            "netPerDay": -0.0950966629752066,
+            "hitRate": 0.4146341463414634,
+            "roi": -0.14032556365853657,
+            "drawdown": 17.913785479999998,
+            "longestLoss": 8,
+            "averageOdd": 2.0685332815853656,
+            "meanBreakEven": 0.4839637109786893,
+            "stressRoi": -0.16730462914669722,
+            "sources": {
+              "quality": 238,
+              "basis": 19,
+              "pro": 3
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 73,
+              "regular": 3,
+              "playoffs": 6
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 0,
+            "sharedLegs": 10,
+            "delta": -0.1095456461157025,
+            "bothDelta": -0.40759981454545463,
+            "interval": [
+              -0.29401493051858407,
+              0.06233326444008248
+            ]
+          }
+        },
+        "3": {
+          "stats": {
+            "available": 121,
+            "played": 121,
+            "skipped": 0,
+            "wins": 57,
+            "unique": 121,
+            "net": -3.3517523499999977,
+            "netPerDay": -0.02770043264462808,
+            "hitRate": 0.47107438016528924,
+            "roi": -0.02770043264462808,
+            "drawdown": 12.038018999999998,
+            "longestLoss": 5,
+            "averageOdd": 2.072040349504132,
+            "meanBreakEven": 0.4833691707611369,
+            "stressRoi": -0.055432072579793504,
+            "sources": {
+              "quality": 329,
+              "basis": 16,
+              "pro": 7
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 113,
+              "regular": 5,
+              "playoffs": 3
+            }
+          },
+          "versusFive": {
+            "days": 121,
+            "both": 11,
+            "identical": 0,
+            "sharedLegs": 7,
+            "delta": -0.04214941578512397,
+            "bothDelta": -0.22371736000000003,
+            "interval": [
+              -0.26652780476548166,
+              0.171171110094017
+            ]
+          }
+        }
+      },
+      "selected": {
+        "stats": {
+          "available": 121,
+          "played": 11,
+          "skipped": 110,
+          "wins": 6,
+          "unique": 11,
+          "net": 1.74832696,
+          "netPerDay": 0.014448983140495867,
+          "hitRate": 0.5454545454545454,
+          "roi": 0.15893881454545455,
+          "drawdown": 4.0,
+          "longestLoss": 4,
+          "averageOdd": 2.122144287272727,
+          "meanBreakEven": 0.4722634993496139,
+          "stressRoi": 0.1150731186052436,
+          "sources": {
+            "quality": 35,
+            "basis": 4,
+            "pro": 1
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 7,
+            "regular": 4
+          }
+        },
+        "versusFive": {
+          "days": 121,
+          "both": 11,
+          "identical": 11,
+          "sharedLegs": 40,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "trained": {
+        "stats": {
+          "available": 121,
+          "played": 11,
+          "skipped": 110,
+          "wins": 6,
+          "unique": 11,
+          "net": 1.74832696,
+          "netPerDay": 0.014448983140495867,
+          "hitRate": 0.5454545454545454,
+          "roi": 0.15893881454545455,
+          "drawdown": 4.0,
+          "longestLoss": 4,
+          "averageOdd": 2.122144287272727,
+          "meanBreakEven": 0.4722634993496139,
+          "stressRoi": 0.1150731186052436,
+          "sources": {
+            "quality": 35,
+            "basis": 4,
+            "pro": 1
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 7,
+            "regular": 4
+          }
+        },
+        "versusFive": {
+          "days": 121,
+          "both": 11,
+          "identical": 11,
+          "sharedLegs": 40,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "correction": {
+        "days": 121,
+        "both": 11,
+        "identical": 11,
+        "sharedLegs": 40,
+        "delta": 0.0,
+        "bothDelta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "25": {
+      "days": 141,
+      "policies": {
+        "5": {
+          "stats": {
+            "available": 96,
+            "played": 3,
+            "skipped": 93,
+            "wins": 2,
+            "unique": 3,
+            "net": 1.4233235,
+            "netPerDay": 0.014826286458333332,
+            "hitRate": 0.6666666666666666,
+            "roi": 0.47444116666666664,
+            "drawdown": 1.0,
+            "longestLoss": 1,
+            "averageOdd": 2.1879828333333333,
+            "meanBreakEven": 0.45717360535479745,
+            "stressRoi": 0.423558531778625,
+            "sources": {
+              "quality": 10
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 3
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 3,
+            "sharedLegs": 10,
+            "delta": 0.0,
+            "bothDelta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "4": {
+          "stats": {
+            "available": 96,
+            "played": 68,
+            "skipped": 28,
+            "wins": 33,
+            "unique": 68,
+            "net": 0.14603140000000003,
+            "netPerDay": 0.001521160416666667,
+            "hitRate": 0.4852941176470588,
+            "roi": 0.0021475205882352947,
+            "drawdown": 7.6781876,
+            "longestLoss": 4,
+            "averageOdd": 2.0742421020588235,
+            "meanBreakEven": 0.4825649678303146,
+            "stressRoi": -0.026117306872791547,
+            "sources": {
+              "basis": 16,
+              "quality": 184
+            },
+            "reliability": {},
+            "belgium": {
+              "regular": 10,
+              "none": 58
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 0,
+            "sharedLegs": 4,
+            "delta": -0.013305126041666676,
+            "bothDelta": -0.12271783333333335,
+            "interval": [
+              -0.15445336291203238,
+              0.13264123767676753
+            ]
+          }
+        },
+        "3": {
+          "stats": {
+            "available": 96,
+            "played": 96,
+            "skipped": 0,
+            "wins": 44,
+            "unique": 96,
+            "net": -4.182297799999999,
+            "netPerDay": -0.04356560208333332,
+            "hitRate": 0.4583333333333333,
+            "roi": -0.04356560208333332,
+            "drawdown": 11.634528199999998,
+            "longestLoss": 5,
+            "averageOdd": 2.0910918708333335,
+            "meanBreakEven": 0.47928346046489895,
+            "stressRoi": -0.06941425061252493,
+            "sources": {
+              "basis": 32,
+              "quality": 236
+            },
+            "reliability": {},
+            "belgium": {
+              "regular": 14,
+              "none": 82
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 0,
+            "sharedLegs": 2,
+            "delta": -0.05839188854166666,
+            "bothDelta": -0.12409949999999996,
+            "interval": [
+              -0.24147103179896287,
+              0.1319641542165179
+            ]
+          }
+        }
+      },
+      "adjustedPolicies": {
+        "5": {
+          "stats": {
+            "available": 96,
+            "played": 3,
+            "skipped": 93,
+            "wins": 2,
+            "unique": 3,
+            "net": 1.4233235,
+            "netPerDay": 0.014826286458333332,
+            "hitRate": 0.6666666666666666,
+            "roi": 0.47444116666666664,
+            "drawdown": 1.0,
+            "longestLoss": 1,
+            "averageOdd": 2.1879828333333333,
+            "meanBreakEven": 0.45717360535479745,
+            "stressRoi": 0.423558531778625,
+            "sources": {
+              "quality": 10
+            },
+            "reliability": {},
+            "belgium": {
+              "none": 3
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 3,
+            "sharedLegs": 10,
+            "delta": 0.0,
+            "bothDelta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "4": {
+          "stats": {
+            "available": 96,
+            "played": 68,
+            "skipped": 28,
+            "wins": 32,
+            "unique": 68,
+            "net": -1.8639685999999998,
+            "netPerDay": -0.01941633958333333,
+            "hitRate": 0.47058823529411764,
+            "roi": -0.02741130294117647,
+            "drawdown": 8.4069276,
+            "longestLoss": 4,
+            "averageOdd": 2.073764249117647,
+            "meanBreakEven": 0.4826737404259839,
+            "stressRoi": -0.05479820378455626,
+            "sources": {
+              "basis": 15,
+              "quality": 184
+            },
+            "reliability": {},
+            "belgium": {
+              "regular": 9,
+              "none": 59
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 0,
+            "sharedLegs": 4,
+            "delta": -0.034242626041666675,
+            "bothDelta": -0.12271783333333335,
+            "interval": [
+              -0.1750238492011278,
+              0.10921873116608785
+            ]
+          }
+        },
+        "3": {
+          "stats": {
+            "available": 96,
+            "played": 96,
+            "skipped": 0,
+            "wins": 42,
+            "unique": 96,
+            "net": -8.169441800000001,
+            "netPerDay": -0.08509835208333334,
+            "hitRate": 0.4375,
+            "roi": -0.08509835208333334,
+            "drawdown": 15.6838892,
+            "longestLoss": 5,
+            "averageOdd": 2.0897767245833334,
+            "meanBreakEven": 0.4795881740591849,
+            "stressRoi": -0.10971343640477493,
+            "sources": {
+              "basis": 31,
+              "quality": 236
+            },
+            "reliability": {},
+            "belgium": {
+              "regular": 13,
+              "none": 83
+            }
+          },
+          "versusFive": {
+            "days": 96,
+            "both": 3,
+            "identical": 0,
+            "sharedLegs": 1,
+            "delta": -0.09992463854166662,
+            "bothDelta": -0.1092405,
+            "interval": [
+              -0.29880389289430026,
+              0.09777926416917271
+            ]
+          }
+        }
+      },
+      "selected": {
+        "stats": {
+          "available": 96,
+          "played": 3,
+          "skipped": 93,
+          "wins": 2,
+          "unique": 3,
+          "net": 1.4233235,
+          "netPerDay": 0.014826286458333332,
+          "hitRate": 0.6666666666666666,
+          "roi": 0.47444116666666664,
+          "drawdown": 1.0,
+          "longestLoss": 1,
+          "averageOdd": 2.1879828333333333,
+          "meanBreakEven": 0.45717360535479745,
+          "stressRoi": 0.423558531778625,
+          "sources": {
+            "quality": 10
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 3
+          }
+        },
+        "versusFive": {
+          "days": 96,
+          "both": 3,
+          "identical": 3,
+          "sharedLegs": 10,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "trained": {
+        "stats": {
+          "available": 96,
+          "played": 3,
+          "skipped": 93,
+          "wins": 2,
+          "unique": 3,
+          "net": 1.4233235,
+          "netPerDay": 0.014826286458333332,
+          "hitRate": 0.6666666666666666,
+          "roi": 0.47444116666666664,
+          "drawdown": 1.0,
+          "longestLoss": 1,
+          "averageOdd": 2.1879828333333333,
+          "meanBreakEven": 0.45717360535479745,
+          "stressRoi": 0.423558531778625,
+          "sources": {
+            "quality": 10
+          },
+          "reliability": {},
+          "belgium": {
+            "none": 3
+          }
+        },
+        "versusFive": {
+          "days": 96,
+          "both": 3,
+          "identical": 3,
+          "sharedLegs": 10,
+          "delta": 0.0,
+          "bothDelta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "correction": {
+        "days": 96,
+        "both": 3,
+        "identical": 3,
+        "sharedLegs": 10,
+        "delta": 0.0,
+        "bothDelta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "games": 2808,
+  "brier": {
+    "candidate": 0.17204555973022925,
+    "adjusted": 0.1719410113230022
+  }
+}

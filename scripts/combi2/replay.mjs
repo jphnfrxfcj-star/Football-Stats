@@ -294,6 +294,9 @@ try {
         rawPrice: r.cents,
         cents: selectedQuote ? Math.round(selectedQuote.decimal * 100) : 0,
         eligible: Boolean(s),
+        minimumHits: enough
+          ? Math.min(evidence.homeLast5.successes, evidence.awayLast5.successes)
+          : null,
         enough,
         pro: s ? chance(s) : (r.pro ?? fallback),
         candidate: s ? chance(fromCandidate.get(fixture.id)) : (r.candidate ?? r.pro ?? fallback),
