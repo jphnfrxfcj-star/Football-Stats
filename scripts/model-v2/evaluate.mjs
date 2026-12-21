@@ -54,7 +54,7 @@ export function exclusion(row) {
   return row.y === null ? 'missing-label' : null;
 }
 
-export function fixtures(text, division, season) {
+export function fixtures(text, division, season, dateInId = false) {
   const records = parse(text, {
     columns: true,
     bom: true,
@@ -72,7 +72,13 @@ export function fixtures(text, division, season) {
       month.padStart(2, '0'),
       day.padStart(2, '0'),
     ].join('-');
-    const id = JSON.stringify([division, season, r.HomeTeam, r.AwayTeam]);
+    const id = JSON.stringify([
+      division,
+      season,
+      r.HomeTeam,
+      r.AwayTeam,
+      ...(dateInId ? [date] : []),
+    ]);
     if (
       !r.HomeTeam ||
       !r.AwayTeam ||

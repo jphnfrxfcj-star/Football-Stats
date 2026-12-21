@@ -1,6 +1,6 @@
 # Combi 2.0 — Uitwerking van P6
 
-**Status** · Onderzoeksplan. Alle taken staan open. Alleen Over 1,5 in de eerste ronde. De huidige combizoeker blijft actief.
+**Status** · De historische proef voor Over 1,5 is uitgevoerd. De onafhankelijke meting met gelijktijdige prijzen staat open. [Resultaten](combi2/onderzoek.md)
 
 De hoofdvraag is of de nieuwe wedstrijdkansen bij dezelfde spelregels betere tickets opleveren. Daarna onderzoeken we hoeveel de rangschikking en het overslaan van dagen bijdragen. Zo blijft zichtbaar welke wijziging een verschil maakt.
 
@@ -91,4 +91,4 @@ Bereken voor verschillen tussen builders een gepaard 95%-interval met 2.000 trek
 | C5 | Onafhankelijke reviewer | C4 | Herhaal vergelijking B en C met [samenvatting](../scripts/m3/combo_summary.py) en [overslaan](../scripts/m3/combo_skip.py). Controleer netto, overlap, prijsgevoeligheid en intervallen. |
 | C6 | Onderzoeksleider | C5 | Publiceer rapport, machineleesbare resultaten en een besluit per variant in de onderzoeksindex. Leg bij voldoende aanleiding een afzonderlijk meetplan voor Unibet voor. |
 
-C1 en C2 kunnen parallel starten na goedkeuring. Dit document geeft geen opdracht voor codewijzigingen, databasemigraties, nieuwe achtergrondtaken of een uitrol.
+De historische uitwerking is beschikbaar in de onderzoekstak. De referentiecode, archiefexport en rekenstappen staan bij de resultaten. [Reproductie](combi2/onderzoek.md#reconstructie)
