@@ -1,0 +1,2372 @@
+{
+  "other": {
+    "audit": {
+      "opener": 15192,
+      "nil": 1131,
+      "ambiguous": 2,
+      "invalid": 2,
+      "missing": 1
+    },
+    "profileN": 685,
+    "profileOvers": 491,
+    "groups": {
+      "all": {
+        "n": 15192,
+        "extend": 6240,
+        "equal": 6055,
+        "none": 2897,
+        "ever": 6786
+      },
+      "home": {
+        "n": 8378,
+        "extend": 3678,
+        "equal": 3044,
+        "none": 1656,
+        "ever": 3416
+      },
+      "time30": {
+        "n": 3700,
+        "extend": 1690,
+        "equal": 1612,
+        "none": 398,
+        "ever": 1836
+      },
+      "close": {
+        "n": 7762,
+        "extend": 2989,
+        "equal": 3239,
+        "none": 1534,
+        "ever": 3608
+      },
+      "23": {
+        "n": 5596,
+        "extend": 2355,
+        "equal": 2245,
+        "none": 996,
+        "ever": 2543
+      },
+      "time60": {
+        "n": 1695,
+        "extend": 597,
+        "equal": 620,
+        "none": 478,
+        "ever": 649
+      },
+      "away": {
+        "n": 6814,
+        "extend": 2562,
+        "equal": 3011,
+        "none": 1241,
+        "ever": 3370
+      },
+      "strong": {
+        "n": 4065,
+        "extend": 2091,
+        "equal": 1218,
+        "none": 756,
+        "ever": 1364
+      },
+      "time15": {
+        "n": 4928,
+        "extend": 2324,
+        "equal": 2257,
+        "none": 347,
+        "ever": 2607
+      },
+      "time90": {
+        "n": 934,
+        "extend": 102,
+        "equal": 99,
+        "none": 733,
+        "ever": 99
+      },
+      "time45": {
+        "n": 2872,
+        "extend": 1234,
+        "equal": 1167,
+        "none": 471,
+        "ever": 1290
+      },
+      "time75": {
+        "n": 1063,
+        "extend": 293,
+        "equal": 300,
+        "none": 470,
+        "ever": 305
+      },
+      "weak": {
+        "n": 2299,
+        "extend": 728,
+        "equal": 1180,
+        "none": 391,
+        "ever": 1338
+      },
+      "profile": {
+        "n": 625,
+        "extend": 245,
+        "equal": 245,
+        "none": 135,
+        "ever": 276
+      },
+      "24": {
+        "n": 5509,
+        "extend": 2215,
+        "equal": 2196,
+        "none": 1098,
+        "ever": 2441
+      },
+      "25": {
+        "n": 4087,
+        "extend": 1670,
+        "equal": 1614,
+        "none": 803,
+        "ever": 1802
+      }
+    }
+  },
+  "regular": {
+    "audit": {
+      "opener": 648,
+      "nil": 51,
+      "missing": 1
+    },
+    "profileN": 38,
+    "profileOvers": 21,
+    "groups": {
+      "all": {
+        "n": 648,
+        "extend": 265,
+        "equal": 264,
+        "none": 119,
+        "ever": 286
+      },
+      "home": {
+        "n": 357,
+        "extend": 158,
+        "equal": 128,
+        "none": 71,
+        "ever": 139
+      },
+      "time30": {
+        "n": 152,
+        "extend": 68,
+        "equal": 75,
+        "none": 9,
+        "ever": 82
+      },
+      "strong": {
+        "n": 172,
+        "extend": 97,
+        "equal": 50,
+        "none": 25,
+        "ever": 56
+      },
+      "23": {
+        "n": 228,
+        "extend": 91,
+        "equal": 94,
+        "none": 43,
+        "ever": 101
+      },
+      "time15": {
+        "n": 222,
+        "extend": 97,
+        "equal": 104,
+        "none": 21,
+        "ever": 114
+      },
+      "close": {
+        "n": 323,
+        "extend": 122,
+        "equal": 134,
+        "none": 67,
+        "ever": 141
+      },
+      "weak": {
+        "n": 103,
+        "extend": 30,
+        "equal": 53,
+        "none": 20,
+        "ever": 61
+      },
+      "away": {
+        "n": 291,
+        "extend": 107,
+        "equal": 136,
+        "none": 48,
+        "ever": 147
+      },
+      "time45": {
+        "n": 131,
+        "extend": 64,
+        "equal": 40,
+        "none": 27,
+        "ever": 45
+      },
+      "time90": {
+        "n": 38,
+        "extend": 4,
+        "equal": 9,
+        "none": 25,
+        "ever": 9
+      },
+      "time60": {
+        "n": 60,
+        "extend": 17,
+        "equal": 25,
+        "none": 18,
+        "ever": 25
+      },
+      "time75": {
+        "n": 45,
+        "extend": 15,
+        "equal": 11,
+        "none": 19,
+        "ever": 11
+      },
+      "profile": {
+        "n": 34,
+        "extend": 10,
+        "equal": 11,
+        "none": 13,
+        "ever": 13
+      },
+      "24": {
+        "n": 217,
+        "extend": 96,
+        "equal": 84,
+        "none": 37,
+        "ever": 91
+      },
+      "25": {
+        "n": 203,
+        "extend": 78,
+        "equal": 86,
+        "none": 39,
+        "ever": 94
+      }
+    }
+  },
+  "playoffs": {
+    "audit": {
+      "opener": 133,
+      "nil": 11
+    },
+    "profileN": 0,
+    "profileOvers": 0,
+    "groups": {
+      "all": {
+        "n": 133,
+        "extend": 55,
+        "equal": 54,
+        "none": 24,
+        "ever": 59
+      },
+      "home": {
+        "n": 60,
+        "extend": 26,
+        "equal": 24,
+        "none": 10,
+        "ever": 26
+      },
+      "time30": {
+        "n": 36,
+        "extend": 11,
+        "equal": 18,
+        "none": 7,
+        "ever": 19
+      },
+      "23": {
+        "n": 67,
+        "extend": 28,
+        "equal": 27,
+        "none": 12,
+        "ever": 31
+      },
+      "time60": {
+        "n": 16,
+        "extend": 8,
+        "equal": 4,
+        "none": 4,
+        "ever": 5
+      },
+      "away": {
+        "n": 73,
+        "extend": 29,
+        "equal": 30,
+        "none": 14,
+        "ever": 33
+      },
+      "time15": {
+        "n": 40,
+        "extend": 18,
+        "equal": 20,
+        "none": 2,
+        "ever": 22
+      },
+      "time45": {
+        "n": 33,
+        "extend": 18,
+        "equal": 10,
+        "none": 5,
+        "ever": 11
+      },
+      "time90": {
+        "n": 4,
+        "extend": 0,
+        "equal": 0,
+        "none": 4,
+        "ever": 0
+      },
+      "time75": {
+        "n": 4,
+        "extend": 0,
+        "equal": 2,
+        "none": 2,
+        "ever": 2
+      },
+      "24": {
+        "n": 66,
+        "extend": 27,
+        "equal": 27,
+        "none": 12,
+        "ever": 28
+      }
+    }
+  },
+  "leagues": {
+    "D1": {
+      "audit": {
+        "opener": 789,
+        "nil": 45,
+        "missing": 1
+      },
+      "profileN": 45,
+      "profileOvers": 32,
+      "groups": {
+        "all": {
+          "n": 789,
+          "extend": 385,
+          "equal": 307,
+          "none": 97,
+          "ever": 357
+        },
+        "away": {
+          "n": 365,
+          "extend": 158,
+          "equal": 158,
+          "none": 49,
+          "ever": 179
+        },
+        "time15": {
+          "n": 277,
+          "extend": 154,
+          "equal": 114,
+          "none": 9,
+          "ever": 141
+        },
+        "strong": {
+          "n": 272,
+          "extend": 151,
+          "equal": 88,
+          "none": 33,
+          "ever": 103
+        },
+        "23": {
+          "n": 293,
+          "extend": 138,
+          "equal": 123,
+          "none": 32,
+          "ever": 144
+        },
+        "close": {
+          "n": 349,
+          "extend": 158,
+          "equal": 145,
+          "none": 46,
+          "ever": 158
+        },
+        "home": {
+          "n": 424,
+          "extend": 227,
+          "equal": 149,
+          "none": 48,
+          "ever": 178
+        },
+        "time90": {
+          "n": 25,
+          "extend": 1,
+          "equal": 4,
+          "none": 20,
+          "ever": 4
+        },
+        "time45": {
+          "n": 166,
+          "extend": 82,
+          "equal": 67,
+          "none": 17,
+          "ever": 78
+        },
+        "time30": {
+          "n": 206,
+          "extend": 108,
+          "equal": 85,
+          "none": 13,
+          "ever": 95
+        },
+        "profile": {
+          "n": 40,
+          "extend": 22,
+          "equal": 10,
+          "none": 8,
+          "ever": 12
+        },
+        "weak": {
+          "n": 113,
+          "extend": 43,
+          "equal": 60,
+          "none": 10,
+          "ever": 76
+        },
+        "time60": {
+          "n": 65,
+          "extend": 25,
+          "equal": 24,
+          "none": 16,
+          "ever": 26
+        },
+        "time75": {
+          "n": 50,
+          "extend": 15,
+          "equal": 13,
+          "none": 22,
+          "ever": 13
+        },
+        "24": {
+          "n": 283,
+          "extend": 148,
+          "equal": 98,
+          "none": 37,
+          "ever": 120
+        },
+        "25": {
+          "n": 213,
+          "extend": 99,
+          "equal": 86,
+          "none": 28,
+          "ever": 93
+        }
+      }
+    },
+    "D2": {
+      "audit": {
+        "opener": 785,
+        "nil": 49
+      },
+      "profileN": 19,
+      "profileOvers": 16,
+      "groups": {
+        "all": {
+          "n": 785,
+          "extend": 333,
+          "equal": 340,
+          "none": 112,
+          "ever": 392
+        },
+        "home": {
+          "n": 441,
+          "extend": 188,
+          "equal": 180,
+          "none": 73,
+          "ever": 205
+        },
+        "time30": {
+          "n": 198,
+          "extend": 98,
+          "equal": 90,
+          "none": 10,
+          "ever": 108
+        },
+        "close": {
+          "n": 445,
+          "extend": 196,
+          "equal": 186,
+          "none": 63,
+          "ever": 224
+        },
+        "23": {
+          "n": 293,
+          "extend": 133,
+          "equal": 120,
+          "none": 40,
+          "ever": 144
+        },
+        "time60": {
+          "n": 85,
+          "extend": 20,
+          "equal": 40,
+          "none": 25,
+          "ever": 41
+        },
+        "away": {
+          "n": 344,
+          "extend": 145,
+          "equal": 160,
+          "none": 39,
+          "ever": 187
+        },
+        "strong": {
+          "n": 154,
+          "extend": 68,
+          "equal": 59,
+          "none": 27,
+          "ever": 62
+        },
+        "time15": {
+          "n": 273,
+          "extend": 124,
+          "equal": 137,
+          "none": 12,
+          "ever": 160
+        },
+        "time90": {
+          "n": 44,
+          "extend": 7,
+          "equal": 2,
+          "none": 35,
+          "ever": 2
+        },
+        "time45": {
+          "n": 139,
+          "extend": 69,
+          "equal": 55,
+          "none": 15,
+          "ever": 64
+        },
+        "time75": {
+          "n": 46,
+          "extend": 15,
+          "equal": 16,
+          "none": 15,
+          "ever": 17
+        },
+        "weak": {
+          "n": 116,
+          "extend": 44,
+          "equal": 59,
+          "none": 13,
+          "ever": 66
+        },
+        "profile": {
+          "n": 17,
+          "extend": 8,
+          "equal": 8,
+          "none": 1,
+          "ever": 9
+        },
+        "24": {
+          "n": 284,
+          "extend": 110,
+          "equal": 134,
+          "none": 40,
+          "ever": 151
+        },
+        "25": {
+          "n": 208,
+          "extend": 90,
+          "equal": 86,
+          "none": 32,
+          "ever": 97
+        }
+      }
+    },
+    "E0": {
+      "audit": {
+        "opener": 1004,
+        "nil": 47
+      },
+      "profileN": 49,
+      "profileOvers": 42,
+      "groups": {
+        "all": {
+          "n": 1004,
+          "extend": 425,
+          "equal": 442,
+          "none": 137,
+          "ever": 493
+        },
+        "away": {
+          "n": 461,
+          "extend": 184,
+          "equal": 207,
+          "none": 70,
+          "ever": 234
+        },
+        "time15": {
+          "n": 340,
+          "extend": 158,
+          "equal": 165,
+          "none": 17,
+          "ever": 187
+        },
+        "strong": {
+          "n": 332,
+          "extend": 187,
+          "equal": 102,
+          "none": 43,
+          "ever": 118
+        },
+        "23": {
+          "n": 369,
+          "extend": 165,
+          "equal": 162,
+          "none": 42,
+          "ever": 176
+        },
+        "home": {
+          "n": 543,
+          "extend": 241,
+          "equal": 235,
+          "none": 67,
+          "ever": 259
+        },
+        "time30": {
+          "n": 259,
+          "extend": 127,
+          "equal": 112,
+          "none": 20,
+          "ever": 130
+        },
+        "time60": {
+          "n": 99,
+          "extend": 38,
+          "equal": 39,
+          "none": 22,
+          "ever": 42
+        },
+        "close": {
+          "n": 452,
+          "extend": 166,
+          "equal": 219,
+          "none": 67,
+          "ever": 239
+        },
+        "time45": {
+          "n": 184,
+          "extend": 73,
+          "equal": 87,
+          "none": 24,
+          "ever": 94
+        },
+        "time75": {
+          "n": 74,
+          "extend": 21,
+          "equal": 29,
+          "none": 24,
+          "ever": 30
+        },
+        "time90": {
+          "n": 48,
+          "extend": 8,
+          "equal": 10,
+          "none": 30,
+          "ever": 10
+        },
+        "weak": {
+          "n": 181,
+          "extend": 58,
+          "equal": 103,
+          "none": 20,
+          "ever": 116
+        },
+        "profile": {
+          "n": 49,
+          "extend": 24,
+          "equal": 18,
+          "none": 7,
+          "ever": 22
+        },
+        "24": {
+          "n": 364,
+          "extend": 144,
+          "equal": 165,
+          "none": 55,
+          "ever": 183
+        },
+        "25": {
+          "n": 271,
+          "extend": 116,
+          "equal": 115,
+          "none": 40,
+          "ever": 134
+        }
+      }
+    },
+    "E1": {
+      "audit": {
+        "opener": 1427,
+        "nil": 105
+      },
+      "profileN": 49,
+      "profileOvers": 33,
+      "groups": {
+        "all": {
+          "n": 1427,
+          "extend": 556,
+          "equal": 572,
+          "none": 299,
+          "ever": 623
+        },
+        "away": {
+          "n": 633,
+          "extend": 226,
+          "equal": 279,
+          "none": 128,
+          "ever": 304
+        },
+        "time15": {
+          "n": 458,
+          "extend": 218,
+          "equal": 207,
+          "none": 33,
+          "ever": 236
+        },
+        "23": {
+          "n": 517,
+          "extend": 208,
+          "equal": 205,
+          "none": 104,
+          "ever": 225
+        },
+        "home": {
+          "n": 794,
+          "extend": 330,
+          "equal": 293,
+          "none": 171,
+          "ever": 319
+        },
+        "time30": {
+          "n": 347,
+          "extend": 148,
+          "equal": 154,
+          "none": 45,
+          "ever": 171
+        },
+        "close": {
+          "n": 814,
+          "extend": 306,
+          "equal": 326,
+          "none": 182,
+          "ever": 354
+        },
+        "time60": {
+          "n": 171,
+          "extend": 60,
+          "equal": 65,
+          "none": 46,
+          "ever": 66
+        },
+        "time90": {
+          "n": 87,
+          "extend": 3,
+          "equal": 15,
+          "none": 69,
+          "ever": 15
+        },
+        "time45": {
+          "n": 252,
+          "extend": 100,
+          "equal": 99,
+          "none": 53,
+          "ever": 103
+        },
+        "weak": {
+          "n": 222,
+          "extend": 69,
+          "equal": 113,
+          "none": 40,
+          "ever": 125
+        },
+        "time75": {
+          "n": 112,
+          "extend": 27,
+          "equal": 32,
+          "none": 53,
+          "ever": 32
+        },
+        "profile": {
+          "n": 48,
+          "extend": 16,
+          "equal": 17,
+          "none": 15,
+          "ever": 18
+        },
+        "strong": {
+          "n": 283,
+          "extend": 145,
+          "equal": 79,
+          "none": 59,
+          "ever": 87
+        },
+        "24": {
+          "n": 508,
+          "extend": 190,
+          "equal": 201,
+          "none": 117,
+          "ever": 221
+        },
+        "25": {
+          "n": 402,
+          "extend": 158,
+          "equal": 166,
+          "none": 78,
+          "ever": 177
+        }
+      }
+    },
+    "E2": {
+      "audit": {
+        "opener": 1413,
+        "nil": 106
+      },
+      "profileN": 44,
+      "profileOvers": 27,
+      "groups": {
+        "all": {
+          "n": 1413,
+          "extend": 559,
+          "equal": 553,
+          "none": 301,
+          "ever": 609
+        },
+        "home": {
+          "n": 789,
+          "extend": 332,
+          "equal": 293,
+          "none": 164,
+          "ever": 324
+        },
+        "time30": {
+          "n": 358,
+          "extend": 153,
+          "equal": 158,
+          "none": 47,
+          "ever": 180
+        },
+        "strong": {
+          "n": 313,
+          "extend": 130,
+          "equal": 113,
+          "none": 70,
+          "ever": 119
+        },
+        "23": {
+          "n": 514,
+          "extend": 209,
+          "equal": 199,
+          "none": 106,
+          "ever": 221
+        },
+        "close": {
+          "n": 704,
+          "extend": 280,
+          "equal": 272,
+          "none": 152,
+          "ever": 304
+        },
+        "time15": {
+          "n": 444,
+          "extend": 221,
+          "equal": 192,
+          "none": 31,
+          "ever": 220
+        },
+        "time45": {
+          "n": 257,
+          "extend": 101,
+          "equal": 106,
+          "none": 50,
+          "ever": 109
+        },
+        "away": {
+          "n": 624,
+          "extend": 227,
+          "equal": 260,
+          "none": 137,
+          "ever": 285
+        },
+        "time90": {
+          "n": 89,
+          "extend": 9,
+          "equal": 4,
+          "none": 76,
+          "ever": 4
+        },
+        "weak": {
+          "n": 209,
+          "extend": 77,
+          "equal": 96,
+          "none": 36,
+          "ever": 108
+        },
+        "time60": {
+          "n": 156,
+          "extend": 50,
+          "equal": 62,
+          "none": 44,
+          "ever": 65
+        },
+        "time75": {
+          "n": 109,
+          "extend": 25,
+          "equal": 31,
+          "none": 53,
+          "ever": 31
+        },
+        "profile": {
+          "n": 39,
+          "extend": 15,
+          "equal": 12,
+          "none": 12,
+          "ever": 12
+        },
+        "24": {
+          "n": 506,
+          "extend": 203,
+          "equal": 199,
+          "none": 104,
+          "ever": 216
+        },
+        "25": {
+          "n": 393,
+          "extend": 147,
+          "equal": 155,
+          "none": 91,
+          "ever": 172
+        }
+      }
+    },
+    "E3": {
+      "audit": {
+        "opener": 1426,
+        "nil": 101
+      },
+      "profileN": 50,
+      "profileOvers": 33,
+      "groups": {
+        "all": {
+          "n": 1426,
+          "extend": 585,
+          "equal": 554,
+          "none": 287,
+          "ever": 628
+        },
+        "home": {
+          "n": 786,
+          "extend": 339,
+          "equal": 284,
+          "none": 163,
+          "ever": 325
+        },
+        "time30": {
+          "n": 313,
+          "extend": 135,
+          "equal": 133,
+          "none": 45,
+          "ever": 154
+        },
+        "strong": {
+          "n": 297,
+          "extend": 140,
+          "equal": 97,
+          "none": 60,
+          "ever": 108
+        },
+        "23": {
+          "n": 525,
+          "extend": 221,
+          "equal": 219,
+          "none": 85,
+          "ever": 250
+        },
+        "time15": {
+          "n": 491,
+          "extend": 233,
+          "equal": 223,
+          "none": 35,
+          "ever": 265
+        },
+        "weak": {
+          "n": 221,
+          "extend": 82,
+          "equal": 95,
+          "none": 44,
+          "ever": 111
+        },
+        "away": {
+          "n": 640,
+          "extend": 246,
+          "equal": 270,
+          "none": 124,
+          "ever": 303
+        },
+        "close": {
+          "n": 838,
+          "extend": 331,
+          "equal": 334,
+          "none": 173,
+          "ever": 373
+        },
+        "time75": {
+          "n": 113,
+          "extend": 38,
+          "equal": 30,
+          "none": 45,
+          "ever": 30
+        },
+        "time60": {
+          "n": 157,
+          "extend": 58,
+          "equal": 47,
+          "none": 52,
+          "ever": 49
+        },
+        "time90": {
+          "n": 86,
+          "extend": 7,
+          "equal": 7,
+          "none": 72,
+          "ever": 7
+        },
+        "time45": {
+          "n": 266,
+          "extend": 114,
+          "equal": 114,
+          "none": 38,
+          "ever": 123
+        },
+        "profile": {
+          "n": 44,
+          "extend": 19,
+          "equal": 14,
+          "none": 11,
+          "ever": 17
+        },
+        "24": {
+          "n": 504,
+          "extend": 206,
+          "equal": 183,
+          "none": 115,
+          "ever": 209
+        },
+        "25": {
+          "n": 397,
+          "extend": 158,
+          "equal": 152,
+          "none": 87,
+          "ever": 169
+        }
+      }
+    },
+    "F1": {
+      "audit": {
+        "opener": 776,
+        "nil": 56
+      },
+      "profileN": 35,
+      "profileOvers": 25,
+      "groups": {
+        "all": {
+          "n": 776,
+          "extend": 343,
+          "equal": 292,
+          "none": 141,
+          "ever": 324
+        },
+        "home": {
+          "n": 404,
+          "extend": 198,
+          "equal": 122,
+          "none": 84,
+          "ever": 138
+        },
+        "time30": {
+          "n": 201,
+          "extend": 93,
+          "equal": 87,
+          "none": 21,
+          "ever": 94
+        },
+        "close": {
+          "n": 385,
+          "extend": 180,
+          "equal": 141,
+          "none": 64,
+          "ever": 161
+        },
+        "23": {
+          "n": 279,
+          "extend": 121,
+          "equal": 110,
+          "none": 48,
+          "ever": 124
+        },
+        "away": {
+          "n": 372,
+          "extend": 145,
+          "equal": 170,
+          "none": 57,
+          "ever": 186
+        },
+        "time15": {
+          "n": 256,
+          "extend": 126,
+          "equal": 110,
+          "none": 20,
+          "ever": 131
+        },
+        "strong": {
+          "n": 244,
+          "extend": 112,
+          "equal": 79,
+          "none": 53,
+          "ever": 85
+        },
+        "time75": {
+          "n": 47,
+          "extend": 13,
+          "equal": 15,
+          "none": 19,
+          "ever": 15
+        },
+        "weak": {
+          "n": 114,
+          "extend": 36,
+          "equal": 58,
+          "none": 20,
+          "ever": 60
+        },
+        "time45": {
+          "n": 137,
+          "extend": 65,
+          "equal": 52,
+          "none": 20,
+          "ever": 55
+        },
+        "time60": {
+          "n": 90,
+          "extend": 38,
+          "equal": 26,
+          "none": 26,
+          "ever": 27
+        },
+        "profile": {
+          "n": 32,
+          "extend": 14,
+          "equal": 11,
+          "none": 7,
+          "ever": 11
+        },
+        "time90": {
+          "n": 45,
+          "extend": 8,
+          "equal": 2,
+          "none": 35,
+          "ever": 2
+        },
+        "24": {
+          "n": 292,
+          "extend": 134,
+          "equal": 118,
+          "none": 40,
+          "ever": 123
+        },
+        "25": {
+          "n": 205,
+          "extend": 88,
+          "equal": 64,
+          "none": 53,
+          "ever": 77
+        }
+      }
+    },
+    "F2": {
+      "audit": {
+        "opener": 828,
+        "nil": 88,
+        "ambiguous": 1
+      },
+      "profileN": 23,
+      "profileOvers": 12,
+      "groups": {
+        "all": {
+          "n": 828,
+          "extend": 312,
+          "equal": 319,
+          "none": 197,
+          "ever": 348
+        },
+        "away": {
+          "n": 372,
+          "extend": 124,
+          "equal": 159,
+          "none": 89,
+          "ever": 175
+        },
+        "time15": {
+          "n": 275,
+          "extend": 125,
+          "equal": 123,
+          "none": 27,
+          "ever": 137
+        },
+        "weak": {
+          "n": 116,
+          "extend": 35,
+          "equal": 56,
+          "none": 25,
+          "ever": 60
+        },
+        "23": {
+          "n": 333,
+          "extend": 131,
+          "equal": 128,
+          "none": 74,
+          "ever": 145
+        },
+        "home": {
+          "n": 456,
+          "extend": 188,
+          "equal": 160,
+          "none": 108,
+          "ever": 173
+        },
+        "time90": {
+          "n": 64,
+          "extend": 8,
+          "equal": 2,
+          "none": 54,
+          "ever": 2
+        },
+        "close": {
+          "n": 458,
+          "extend": 173,
+          "equal": 177,
+          "none": 108,
+          "ever": 197
+        },
+        "time45": {
+          "n": 140,
+          "extend": 53,
+          "equal": 51,
+          "none": 36,
+          "ever": 57
+        },
+        "strong": {
+          "n": 160,
+          "extend": 69,
+          "equal": 57,
+          "none": 34,
+          "ever": 61
+        },
+        "time75": {
+          "n": 50,
+          "extend": 13,
+          "equal": 10,
+          "none": 27,
+          "ever": 10
+        },
+        "time30": {
+          "n": 197,
+          "extend": 75,
+          "equal": 99,
+          "none": 23,
+          "ever": 108
+        },
+        "time60": {
+          "n": 102,
+          "extend": 38,
+          "equal": 34,
+          "none": 30,
+          "ever": 34
+        },
+        "profile": {
+          "n": 20,
+          "extend": 6,
+          "equal": 6,
+          "none": 8,
+          "ever": 7
+        },
+        "24": {
+          "n": 287,
+          "extend": 107,
+          "equal": 110,
+          "none": 70,
+          "ever": 114
+        },
+        "25": {
+          "n": 208,
+          "extend": 74,
+          "equal": 81,
+          "none": 53,
+          "ever": 89
+        }
+      }
+    },
+    "G1": {
+      "audit": {
+        "opener": 596,
+        "nil": 39,
+        "invalid": 1
+      },
+      "profileN": 50,
+      "profileOvers": 36,
+      "groups": {
+        "all": {
+          "n": 596,
+          "extend": 266,
+          "equal": 222,
+          "none": 108,
+          "ever": 246
+        },
+        "away": {
+          "n": 266,
+          "extend": 108,
+          "equal": 104,
+          "none": 54,
+          "ever": 115
+        },
+        "time60": {
+          "n": 60,
+          "extend": 22,
+          "equal": 21,
+          "none": 17,
+          "ever": 21
+        },
+        "close": {
+          "n": 258,
+          "extend": 99,
+          "equal": 108,
+          "none": 51,
+          "ever": 119
+        },
+        "23": {
+          "n": 228,
+          "extend": 109,
+          "equal": 91,
+          "none": 28,
+          "ever": 101
+        },
+        "home": {
+          "n": 330,
+          "extend": 158,
+          "equal": 118,
+          "none": 54,
+          "ever": 131
+        },
+        "time45": {
+          "n": 125,
+          "extend": 62,
+          "equal": 46,
+          "none": 17,
+          "ever": 49
+        },
+        "time30": {
+          "n": 154,
+          "extend": 77,
+          "equal": 62,
+          "none": 15,
+          "ever": 72
+        },
+        "time75": {
+          "n": 40,
+          "extend": 16,
+          "equal": 8,
+          "none": 16,
+          "ever": 8
+        },
+        "strong": {
+          "n": 204,
+          "extend": 124,
+          "equal": 46,
+          "none": 34,
+          "ever": 49
+        },
+        "time15": {
+          "n": 181,
+          "extend": 83,
+          "equal": 82,
+          "none": 16,
+          "ever": 93
+        },
+        "weak": {
+          "n": 80,
+          "extend": 20,
+          "equal": 45,
+          "none": 15,
+          "ever": 51
+        },
+        "time90": {
+          "n": 36,
+          "extend": 6,
+          "equal": 3,
+          "none": 27,
+          "ever": 3
+        },
+        "profile": {
+          "n": 43,
+          "extend": 13,
+          "equal": 23,
+          "none": 7,
+          "ever": 26
+        },
+        "24": {
+          "n": 215,
+          "extend": 86,
+          "equal": 79,
+          "none": 50,
+          "ever": 87
+        },
+        "25": {
+          "n": 153,
+          "extend": 71,
+          "equal": 52,
+          "none": 30,
+          "ever": 58
+        }
+      }
+    },
+    "I1": {
+      "audit": {
+        "opener": 949,
+        "nil": 84,
+        "ambiguous": 1
+      },
+      "profileN": 52,
+      "profileOvers": 36,
+      "groups": {
+        "all": {
+          "n": 949,
+          "extend": 388,
+          "equal": 369,
+          "none": 192,
+          "ever": 417
+        },
+        "away": {
+          "n": 438,
+          "extend": 169,
+          "equal": 187,
+          "none": 82,
+          "ever": 211
+        },
+        "time75": {
+          "n": 81,
+          "extend": 22,
+          "equal": 19,
+          "none": 40,
+          "ever": 19
+        },
+        "close": {
+          "n": 417,
+          "extend": 153,
+          "equal": 177,
+          "none": 87,
+          "ever": 198
+        },
+        "23": {
+          "n": 350,
+          "extend": 143,
+          "equal": 140,
+          "none": 67,
+          "ever": 159
+        },
+        "home": {
+          "n": 511,
+          "extend": 219,
+          "equal": 182,
+          "none": 110,
+          "ever": 206
+        },
+        "time15": {
+          "n": 291,
+          "extend": 136,
+          "equal": 131,
+          "none": 24,
+          "ever": 151
+        },
+        "weak": {
+          "n": 157,
+          "extend": 37,
+          "equal": 93,
+          "none": 27,
+          "ever": 105
+        },
+        "strong": {
+          "n": 338,
+          "extend": 186,
+          "equal": 82,
+          "none": 70,
+          "ever": 95
+        },
+        "time30": {
+          "n": 227,
+          "extend": 105,
+          "equal": 101,
+          "none": 21,
+          "ever": 114
+        },
+        "time90": {
+          "n": 60,
+          "extend": 8,
+          "equal": 9,
+          "none": 43,
+          "ever": 9
+        },
+        "time45": {
+          "n": 183,
+          "extend": 77,
+          "equal": 74,
+          "none": 32,
+          "ever": 87
+        },
+        "time60": {
+          "n": 107,
+          "extend": 40,
+          "equal": 35,
+          "none": 32,
+          "ever": 37
+        },
+        "profile": {
+          "n": 45,
+          "extend": 17,
+          "equal": 18,
+          "none": 10,
+          "ever": 21
+        },
+        "24": {
+          "n": 351,
+          "extend": 134,
+          "equal": 146,
+          "none": 71,
+          "ever": 162
+        },
+        "25": {
+          "n": 248,
+          "extend": 111,
+          "equal": 83,
+          "none": 54,
+          "ever": 96
+        }
+      }
+    },
+    "I2": {
+      "audit": {
+        "nil": 100,
+        "opener": 945
+      },
+      "profileN": 24,
+      "profileOvers": 15,
+      "groups": {
+        "all": {
+          "n": 945,
+          "extend": 337,
+          "equal": 421,
+          "none": 187,
+          "ever": 465
+        },
+        "home": {
+          "n": 500,
+          "extend": 192,
+          "equal": 202,
+          "none": 106,
+          "ever": 222
+        },
+        "time30": {
+          "n": 240,
+          "extend": 104,
+          "equal": 112,
+          "none": 24,
+          "ever": 126
+        },
+        "close": {
+          "n": 515,
+          "extend": 169,
+          "equal": 244,
+          "none": 102,
+          "ever": 269
+        },
+        "23": {
+          "n": 343,
+          "extend": 113,
+          "equal": 163,
+          "none": 67,
+          "ever": 179
+        },
+        "away": {
+          "n": 445,
+          "extend": 145,
+          "equal": 219,
+          "none": 81,
+          "ever": 243
+        },
+        "time15": {
+          "n": 287,
+          "extend": 115,
+          "equal": 154,
+          "none": 18,
+          "ever": 173
+        },
+        "time45": {
+          "n": 195,
+          "extend": 73,
+          "equal": 88,
+          "none": 34,
+          "ever": 96
+        },
+        "time60": {
+          "n": 105,
+          "extend": 27,
+          "equal": 39,
+          "none": 39,
+          "ever": 42
+        },
+        "profile": {
+          "n": 23,
+          "extend": 5,
+          "equal": 10,
+          "none": 8,
+          "ever": 10
+        },
+        "strong": {
+          "n": 190,
+          "extend": 91,
+          "equal": 66,
+          "none": 33,
+          "ever": 72
+        },
+        "time75": {
+          "n": 58,
+          "extend": 13,
+          "equal": 19,
+          "none": 26,
+          "ever": 19
+        },
+        "weak": {
+          "n": 121,
+          "extend": 30,
+          "equal": 64,
+          "none": 27,
+          "ever": 69
+        },
+        "time90": {
+          "n": 60,
+          "extend": 5,
+          "equal": 9,
+          "none": 46,
+          "ever": 9
+        },
+        "24": {
+          "n": 340,
+          "extend": 127,
+          "equal": 144,
+          "none": 69,
+          "ever": 161
+        },
+        "25": {
+          "n": 262,
+          "extend": 97,
+          "equal": 114,
+          "none": 51,
+          "ever": 125
+        }
+      }
+    },
+    "N1": {
+      "audit": {
+        "opener": 809,
+        "nil": 32
+      },
+      "profileN": 60,
+      "profileOvers": 45,
+      "groups": {
+        "all": {
+          "n": 809,
+          "extend": 383,
+          "equal": 320,
+          "none": 106,
+          "ever": 362
+        },
+        "home": {
+          "n": 457,
+          "extend": 222,
+          "equal": 165,
+          "none": 70,
+          "ever": 182
+        },
+        "time15": {
+          "n": 304,
+          "extend": 157,
+          "equal": 131,
+          "none": 16,
+          "ever": 148
+        },
+        "close": {
+          "n": 345,
+          "extend": 156,
+          "equal": 149,
+          "none": 40,
+          "ever": 164
+        },
+        "23": {
+          "n": 291,
+          "extend": 154,
+          "equal": 107,
+          "none": 30,
+          "ever": 126
+        },
+        "away": {
+          "n": 352,
+          "extend": 161,
+          "equal": 155,
+          "none": 36,
+          "ever": 180
+        },
+        "time45": {
+          "n": 147,
+          "extend": 82,
+          "equal": 54,
+          "none": 11,
+          "ever": 64
+        },
+        "weak": {
+          "n": 142,
+          "extend": 39,
+          "equal": 86,
+          "none": 17,
+          "ever": 97
+        },
+        "time30": {
+          "n": 190,
+          "extend": 92,
+          "equal": 82,
+          "none": 16,
+          "ever": 94
+        },
+        "strong": {
+          "n": 286,
+          "extend": 166,
+          "equal": 76,
+          "none": 44,
+          "ever": 89
+        },
+        "time60": {
+          "n": 84,
+          "extend": 37,
+          "equal": 31,
+          "none": 16,
+          "ever": 34
+        },
+        "time75": {
+          "n": 45,
+          "extend": 11,
+          "equal": 16,
+          "none": 18,
+          "ever": 16
+        },
+        "profile": {
+          "n": 56,
+          "extend": 21,
+          "equal": 24,
+          "none": 11,
+          "ever": 26
+        },
+        "time90": {
+          "n": 39,
+          "extend": 4,
+          "equal": 6,
+          "none": 29,
+          "ever": 6
+        },
+        "24": {
+          "n": 294,
+          "extend": 132,
+          "equal": 116,
+          "none": 46,
+          "ever": 127
+        },
+        "25": {
+          "n": 224,
+          "extend": 97,
+          "equal": 97,
+          "none": 30,
+          "ever": 109
+        }
+      }
+    },
+    "P1": {
+      "audit": {
+        "opener": 780,
+        "nil": 53
+      },
+      "profileN": 64,
+      "profileOvers": 43,
+      "groups": {
+        "all": {
+          "n": 780,
+          "extend": 328,
+          "equal": 296,
+          "none": 156,
+          "ever": 336
+        },
+        "home": {
+          "n": 420,
+          "extend": 186,
+          "equal": 145,
+          "none": 89,
+          "ever": 168
+        },
+        "time15": {
+          "n": 254,
+          "extend": 127,
+          "equal": 111,
+          "none": 16,
+          "ever": 127
+        },
+        "strong": {
+          "n": 297,
+          "extend": 164,
+          "equal": 77,
+          "none": 56,
+          "ever": 90
+        },
+        "23": {
+          "n": 287,
+          "extend": 113,
+          "equal": 117,
+          "none": 57,
+          "ever": 133
+        },
+        "away": {
+          "n": 360,
+          "extend": 142,
+          "equal": 151,
+          "none": 67,
+          "ever": 168
+        },
+        "close": {
+          "n": 317,
+          "extend": 114,
+          "equal": 134,
+          "none": 69,
+          "ever": 148
+        },
+        "profile": {
+          "n": 55,
+          "extend": 23,
+          "equal": 20,
+          "none": 12,
+          "ever": 22
+        },
+        "weak": {
+          "n": 110,
+          "extend": 32,
+          "equal": 61,
+          "none": 17,
+          "ever": 72
+        },
+        "time30": {
+          "n": 169,
+          "extend": 79,
+          "equal": 70,
+          "none": 20,
+          "ever": 84
+        },
+        "time75": {
+          "n": 51,
+          "extend": 12,
+          "equal": 12,
+          "none": 27,
+          "ever": 12
+        },
+        "time60": {
+          "n": 99,
+          "extend": 40,
+          "equal": 36,
+          "none": 23,
+          "ever": 38
+        },
+        "time90": {
+          "n": 50,
+          "extend": 7,
+          "equal": 6,
+          "none": 37,
+          "ever": 6
+        },
+        "time45": {
+          "n": 157,
+          "extend": 63,
+          "equal": 61,
+          "none": 33,
+          "ever": 69
+        },
+        "24": {
+          "n": 287,
+          "extend": 125,
+          "equal": 100,
+          "none": 62,
+          "ever": 115
+        },
+        "25": {
+          "n": 206,
+          "extend": 90,
+          "equal": 79,
+          "none": 37,
+          "ever": 88
+        }
+      }
+    },
+    "SC0": {
+      "audit": {
+        "opener": 592,
+        "nil": 38
+      },
+      "profileN": 57,
+      "profileOvers": 44,
+      "groups": {
+        "all": {
+          "n": 592,
+          "extend": 273,
+          "equal": 218,
+          "none": 101,
+          "ever": 258
+        },
+        "home": {
+          "n": 324,
+          "extend": 166,
+          "equal": 101,
+          "none": 57,
+          "ever": 120
+        },
+        "time30": {
+          "n": 170,
+          "extend": 99,
+          "equal": 58,
+          "none": 13,
+          "ever": 74
+        },
+        "strong": {
+          "n": 193,
+          "extend": 118,
+          "equal": 50,
+          "none": 25,
+          "ever": 58
+        },
+        "23": {
+          "n": 213,
+          "extend": 104,
+          "equal": 71,
+          "none": 38,
+          "ever": 88
+        },
+        "away": {
+          "n": 268,
+          "extend": 107,
+          "equal": 117,
+          "none": 44,
+          "ever": 138
+        },
+        "time45": {
+          "n": 123,
+          "extend": 55,
+          "equal": 48,
+          "none": 20,
+          "ever": 55
+        },
+        "time75": {
+          "n": 34,
+          "extend": 7,
+          "equal": 8,
+          "none": 19,
+          "ever": 9
+        },
+        "weak": {
+          "n": 93,
+          "extend": 36,
+          "equal": 41,
+          "none": 16,
+          "ever": 54
+        },
+        "close": {
+          "n": 288,
+          "extend": 110,
+          "equal": 122,
+          "none": 56,
+          "ever": 140
+        },
+        "time15": {
+          "n": 174,
+          "extend": 82,
+          "equal": 83,
+          "none": 9,
+          "ever": 98
+        },
+        "time60": {
+          "n": 56,
+          "extend": 26,
+          "equal": 17,
+          "none": 13,
+          "ever": 18
+        },
+        "time90": {
+          "n": 35,
+          "extend": 4,
+          "equal": 4,
+          "none": 27,
+          "ever": 4
+        },
+        "profile": {
+          "n": 51,
+          "extend": 17,
+          "equal": 27,
+          "none": 7,
+          "ever": 32
+        },
+        "24": {
+          "n": 218,
+          "extend": 96,
+          "equal": 86,
+          "none": 36,
+          "ever": 99
+        },
+        "25": {
+          "n": 161,
+          "extend": 73,
+          "equal": 61,
+          "none": 27,
+          "ever": 71
+        }
+      }
+    },
+    "SP1": {
+      "audit": {
+        "opener": 961,
+        "nil": 64
+      },
+      "profileN": 40,
+      "profileOvers": 33,
+      "groups": {
+        "all": {
+          "n": 961,
+          "extend": 358,
+          "equal": 398,
+          "none": 205,
+          "ever": 443
+        },
+        "away": {
+          "n": 418,
+          "extend": 140,
+          "equal": 200,
+          "none": 78,
+          "ever": 224
+        },
+        "time30": {
+          "n": 215,
+          "extend": 95,
+          "equal": 94,
+          "none": 26,
+          "ever": 104
+        },
+        "close": {
+          "n": 472,
+          "extend": 153,
+          "equal": 210,
+          "none": 109,
+          "ever": 230
+        },
+        "23": {
+          "n": 349,
+          "extend": 137,
+          "equal": 135,
+          "none": 77,
+          "ever": 156
+        },
+        "time60": {
+          "n": 110,
+          "extend": 33,
+          "equal": 41,
+          "none": 36,
+          "ever": 43
+        },
+        "strong": {
+          "n": 316,
+          "extend": 154,
+          "equal": 98,
+          "none": 64,
+          "ever": 107
+        },
+        "home": {
+          "n": 543,
+          "extend": 218,
+          "equal": 198,
+          "none": 127,
+          "ever": 219
+        },
+        "weak": {
+          "n": 157,
+          "extend": 43,
+          "equal": 85,
+          "none": 29,
+          "ever": 100
+        },
+        "time15": {
+          "n": 300,
+          "extend": 123,
+          "equal": 154,
+          "none": 23,
+          "ever": 175
+        },
+        "time45": {
+          "n": 183,
+          "extend": 72,
+          "equal": 82,
+          "none": 29,
+          "ever": 93
+        },
+        "time75": {
+          "n": 82,
+          "extend": 28,
+          "equal": 20,
+          "none": 34,
+          "ever": 21
+        },
+        "time90": {
+          "n": 71,
+          "extend": 7,
+          "equal": 7,
+          "none": 57,
+          "ever": 7
+        },
+        "profile": {
+          "n": 40,
+          "extend": 14,
+          "equal": 19,
+          "none": 7,
+          "ever": 20
+        },
+        "24": {
+          "n": 359,
+          "extend": 122,
+          "equal": 153,
+          "none": 84,
+          "ever": 164
+        },
+        "25": {
+          "n": 253,
+          "extend": 99,
+          "equal": 110,
+          "none": 44,
+          "ever": 123
+        }
+      }
+    },
+    "SP2": {
+      "audit": {
+        "opener": 1112,
+        "nil": 124,
+        "invalid": 1
+      },
+      "profileN": 24,
+      "profileOvers": 19,
+      "groups": {
+        "all": {
+          "n": 1112,
+          "extend": 409,
+          "equal": 432,
+          "none": 271,
+          "ever": 485
+        },
+        "away": {
+          "n": 456,
+          "extend": 135,
+          "equal": 215,
+          "none": 106,
+          "ever": 238
+        },
+        "time30": {
+          "n": 256,
+          "extend": 102,
+          "equal": 115,
+          "none": 39,
+          "ever": 128
+        },
+        "strong": {
+          "n": 186,
+          "extend": 86,
+          "equal": 49,
+          "none": 51,
+          "ever": 61
+        },
+        "23": {
+          "n": 412,
+          "extend": 156,
+          "equal": 155,
+          "none": 101,
+          "ever": 172
+        },
+        "home": {
+          "n": 656,
+          "extend": 274,
+          "equal": 217,
+          "none": 165,
+          "ever": 247
+        },
+        "time60": {
+          "n": 149,
+          "extend": 45,
+          "equal": 63,
+          "none": 41,
+          "ever": 66
+        },
+        "close": {
+          "n": 705,
+          "extend": 245,
+          "equal": 295,
+          "none": 165,
+          "ever": 330
+        },
+        "time45": {
+          "n": 218,
+          "extend": 93,
+          "equal": 83,
+          "none": 42,
+          "ever": 94
+        },
+        "time15": {
+          "n": 323,
+          "extend": 142,
+          "equal": 140,
+          "none": 41,
+          "ever": 165
+        },
+        "weak": {
+          "n": 147,
+          "extend": 47,
+          "equal": 65,
+          "none": 35,
+          "ever": 68
+        },
+        "time75": {
+          "n": 71,
+          "extend": 17,
+          "equal": 22,
+          "none": 32,
+          "ever": 23
+        },
+        "time90": {
+          "n": 95,
+          "extend": 10,
+          "equal": 9,
+          "none": 76,
+          "ever": 9
+        },
+        "profile": {
+          "n": 23,
+          "extend": 11,
+          "equal": 8,
+          "none": 4,
+          "ever": 11
+        },
+        "24": {
+          "n": 417,
+          "extend": 151,
+          "equal": 164,
+          "none": 102,
+          "ever": 189
+        },
+        "25": {
+          "n": 283,
+          "extend": 102,
+          "equal": 113,
+          "none": 68,
+          "ever": 124
+        }
+      }
+    }
+  },
+  "belgianTest": {
+    "total": {
+      "n": 420,
+      "direct": 0.181732311711132,
+      "extended": 0.18193080962896932,
+      "interval": [
+        -0.00021610224901031315,
+        0.0006459391173963422
+      ]
+    },
+    "first": {
+      "n": 220,
+      "direct": 0.18633642161013128,
+      "extended": 0.18657335249196103,
+      "interval": [
+        -0.00039829073981281825,
+        0.0009133050705907796
+      ]
+    },
+    "last": {
+      "n": 200,
+      "direct": 0.1766677908222327,
+      "extended": 0.17682401247967847,
+      "interval": [
+        -0.00032935794755597353,
+        0.0007118031285928449
+      ]
+    },
+    "profile": {
+      "n": 18,
+      "direct": 0.22151420024179916,
+      "extended": 0.22019628138744754,
+      "interval": [
+        -0.00566839551563989,
+        0.0030022474897820227
+      ]
+    }
+  },
+  "test": {
+    "total": {
+      "n": 9637,
+      "direct": 0.18608411835140973,
+      "extended": 0.18612926065741642,
+      "interval": [
+        -6.235520659728361e-05,
+        0.0001499534160458135
+      ]
+    },
+    "first": {
+      "n": 5516,
+      "direct": 0.1879027610924054,
+      "extended": 0.18797665540053066,
+      "interval": [
+        -9.791802963983873e-05,
+        0.00023602875276857688
+      ]
+    },
+    "last": {
+      "n": 4121,
+      "direct": 0.18364984672817938,
+      "extended": 0.18365650418980706,
+      "interval": [
+        -9.539356085658985e-05,
+        0.00011471738165476067
+      ]
+    },
+    "profile": {
+      "n": 422,
+      "direct": 0.20778686556668935,
+      "extended": 0.2075246793423121,
+      "interval": [
+        -0.0008429895288458684,
+        0.000286200648186694
+      ]
+    }
+  }
+}

@@ -51,7 +51,7 @@ def price(v):
     )
 
 
-def load(folder, extra):
+def load(folder, extra, *, include_minutes=False):
     manifest = {}
 
     def table(path):
@@ -119,6 +119,8 @@ def load(folder, extra):
             if g["goals"] != (int(r["Goals_H_FT"]), int(r["Goals_A_FT"])):
                 continue
             matched += 1
+            if include_minutes:
+                g["minutes"] = (r["Goals_H_Minutes"], r["Goals_A_Minutes"])
             g["prices"][:2] = [price(r["Odd_Over15_FT"]), price(r["Odd_BTTS_Yes"])]
         coverage[league] = [len(local), len(remote), matched]
         games.extend(local.values())

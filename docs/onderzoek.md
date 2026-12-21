@@ -1,6 +1,6 @@
 # Matchday · onderzoeksresultaten
 
-[Nieuwste proef per ploeg](m3/team-goals.md) · [Live dashboard](https://matchday-be.netlify.app/model-v2) · [Actuele meetgegevens](https://matchday-be.netlify.app/api/model-v2/report)
+[Nieuwste proef na de openingsgoal](m3/opening-goal.md) · [Live dashboard](https://matchday-be.netlify.app/model-v2) · [Actuele meetgegevens](https://matchday-be.netlify.app/api/model-v2/report)
 
 De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pro 2.0 verwijzen naar de oorspronkelijke, vastgelegde versie op GitHub. Simulaties, live metingen en productievoorspellingen hebben verschillende doelen. Een historische kandidaat wordt nooit automatisch actief in Matchday.
 
@@ -8,6 +8,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
+| [Na de openingsgoal](m3/opening-goal.md) | België apart, play-offs uitgesloten van de reguliere training. Geen duidelijke verbetering vóór de aftrap. | [JSON](m3/opening-goal.json) |
 | [Goals en nul goals per ploeg](m3/team-goals.md) | Het directe model blijft het nauwkeurigst voor Over 1,5 over alle duels. | [JSON](m3/team-goals.json) |
 | [Competitie, ploegsterkte en profiel](m3/dynamic-leagues.md) | 18.538 toetsduels. Sterkte geeft een kleine, onzekere verbetering. | [JSON](m3/dynamic-leagues.json) |
 | [Competitieverschillen](m3/league-effects.md) | Eigen basisniveau als referentie. Belgische play-offs apart bekeken. | [JSON](m3/league-effects.json) |
