@@ -69,3 +69,5 @@ Op `/model-v2` tellen voor beide methoden uitsluitend dezelfde afgewerkte wedstr
 Met `M3_SHADOW=false` stopt alleen de nieuwe registratie. De proef loopt tot de start van de geblindeerde Model 2.0-meting op 1 juli 2027 UTC. Vanaf dan worden geen nieuwe paren voor die periode geregistreerd en verdwijnt de vergelijking van het dashboard. De formele exports blijven beperkt tot de bestaande markten.
 
 Zie ook de [training op afhankelijkheid van tegengoals](contribution.md) met Pro als uitgangspunt.
+
+[Vervolgonderzoek met xG, schoten op doel en vergelijkbare tegenstanders](quality.md)

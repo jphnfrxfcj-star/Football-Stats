@@ -69,6 +69,8 @@ try {
           division,
           year,
           p: pair.m3_blend,
+          home: home.id,
+          away: away.id,
           a: profile(history, home.id),
           b: profile(history, away.id),
         };
