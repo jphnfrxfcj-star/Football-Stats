@@ -64,3 +64,48 @@ describe('Over 1.5 prospective comparison', () => {
     });
   });
 });
+
+import { registerM3 } from '../server/m3/register';
+import { vi } from 'vitest';
+import frozen from '../server/m3/quality-v1.json';
+import research from '../docs/m3/quality-results.json';
+
+it('matches the independent Python quality replay and isolates missing shots', () => {
+  expect(research.models['shots attack defence']).toMatchObject(frozen);
+  const games = league();
+  const target = asFixture(games[170], true);
+  const history = games.slice(0, 170).map((g) => asFixture(g));
+  const clock = () => Date.parse('2023-10-19T15:15:00Z');
+  const row = registerM3(history, target, clock);
+  expect(row.q_probability).toBeCloseTo(0.8317692864329254, 12);
+  expect(registerM3([...history, asFixture(games[171])].reverse(), target, clock)).toEqual(row);
+  const missing = registerM3(
+    history.map((f) => ({ ...f, statistics: null })),
+    target,
+    clock,
+  );
+  expect(missing).toMatchObject({
+    q_probability: null,
+    q_reason: 'missing-shots',
+    m3_blend: row.m3_blend,
+  });
+  try {
+    vi.stubEnv('M3_QUALITY_SHADOW', 'false');
+    expect(registerM3(history, target, clock)).toEqual(
+      predictM3(history, target, new Date(clock()).toISOString()),
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('flags the profile and both overlapping subgroups before kickoff', () => {
+  const games = league();
+  const target = asFixture(games[170], true);
+  const history = games.slice(0, 170).map((g) => {
+    const f = asFixture(g);
+    const home = [target.home.id, target.away.id].includes(f.home.id);
+    return { ...f, homeGoals: home ? 0 : 2, awayGoals: home ? 2 : 0 };
+  });
+  expect(registerM3(history, target, () => Date.parse('2023-10-19T15:15:00Z')).q_group).toBe(7);
+});

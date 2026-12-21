@@ -225,6 +225,7 @@ it('appends a frozen Over 1.5 pair exactly once without affecting Model 2.0', as
   expect(row.features).toMatchObject({
     m3_registered_at: new Date(now + 1000).toISOString(),
     m3_blend: expect.any(Number),
+    q_probability: expect.any(Number),
     m3_weighted: expect.any(Number),
   });
   expect(registerM3(history, scheduled, () => now + 16 * 60000)).toEqual({});

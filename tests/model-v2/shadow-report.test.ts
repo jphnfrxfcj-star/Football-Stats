@@ -178,7 +178,29 @@ it('compares only prospective Over 1.5 pairs on the latest eligible results', ()
     result('b', 0, 1),
     result('cancelled', 0, 0, 'cancelled'),
   ];
-  const report = buildShadowReport(fixtures, pairs, results, [], now).m3!;
+  const enriched = pairs.map((p) => ({
+    ...p,
+    q_version: p.fixture_id === 'b' ? null : 'over15-shots-opponents-v1',
+    q_probability: 0.7,
+    q_group: 5,
+  }));
+  const comparison = buildShadowReport(fixtures, enriched, results, [], now);
+  const report = comparison.m3!;
+  expect(comparison.quality?.all).toMatchObject({
+    settled: 1,
+    observed: 1,
+    pending: 1,
+    excluded: 3,
+    abstained: 1,
+    pro: 0.6,
+    candidate: 0.7,
+  });
+  expect(comparison.quality?.weak.proBrier).toBeCloseTo(0.16);
+  expect(comparison.quality?.dependent.candidateBrier).toBeCloseTo(0.09);
+  expect(comparison.quality?.weak8.settled).toBe(0);
+  expect(
+    buildShadowReport(fixtures, enriched, results, [], Date.parse('2027-07-01')).quality,
+  ).toBeUndefined();
   expect(report).toMatchObject({
     registered: 3,
     pending: 1,

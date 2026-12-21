@@ -1,3 +1,4 @@
+import { qualityRegistration } from './quality';
 import type { Fixture } from '../../src/domain/models';
 import { dueForRegistration } from '../model-v2/shadow';
 import { predictM3 } from './predict';
@@ -13,7 +14,11 @@ export function registerM3(
   const at = new Date(now).toISOString();
   try {
     const pair = predictM3(history, target, at);
-    return dueForRegistration(target, clock()) ? pair : {};
+    const extra =
+      process.env.M3_QUALITY_SHADOW === 'false'
+        ? {}
+        : qualityRegistration(history, target, at, pair.m3_blend);
+    return dueForRegistration(target, clock()) ? { ...pair, ...extra } : {};
   } catch {
     // Preserve the main registration even if the experimental calculation fails.
     return {
