@@ -19,6 +19,24 @@ const day = (f: Fixture) => f.sourceDate ?? f.kickoff.slice(0, 10);
 const includes = (f: Fixture, id: string) => f.home.id === id || f.away.id === id;
 const validScore = (n: number | null) => n !== null && Number.isInteger(n) && n >= 0;
 
+export function earlierFixtures(history: readonly Fixture[], target: Fixture, cutoff: number) {
+  const year = season(target);
+  // Restrict both methods to the same rolling five-season sample, even as the
+  // shared Model 2.0 archive grows. Use calendar days for the replay's H2H weights.
+  return history
+    .filter(
+      (f) =>
+        f.league.id === target.league.id &&
+        f.id !== target.id &&
+        season(f) >= year - 4 &&
+        season(f) <= year &&
+        f.status === 'finished' &&
+        Date.parse(f.kickoff) < cutoff &&
+        day(f) < day(target),
+    )
+    .sort((a, b) => day(b).localeCompare(day(a)) || b.id.localeCompare(a.id));
+}
+
 /** Paired pre-match forecasts for Over 1.5. The scheduler owns the registration window. */
 export function predictM3(
   history: readonly Fixture[],
@@ -45,20 +63,7 @@ export function predictM3(
     return abstain('invalid-target');
   if (target.availability) return abstain('degraded-source');
 
-  // Restrict both methods to the same rolling five-season sample, even as the
-  // shared Model 2.0 archive grows. Use calendar days for the replay's H2H weights.
-  const earlier = history
-    .filter(
-      (f) =>
-        f.league.id === target.league.id &&
-        f.id !== target.id &&
-        season(f) >= year - 4 &&
-        season(f) <= year &&
-        f.status === 'finished' &&
-        Date.parse(f.kickoff) < cutoff &&
-        day(f) < forecast.date,
-    )
-    .sort((a, b) => day(b).localeCompare(day(a)) || b.id.localeCompare(a.id));
+  const earlier = earlierFixtures(history, target, cutoff);
   if (earlier.some((f) => f.availability)) return abstain('degraded-source');
   if (earlier.some((f) => !validScore(f.homeGoals) || !validScore(f.awayGoals)))
     return abstain('missing-score');

@@ -38,3 +38,11 @@ node scripts/m3/contribution.mjs "$ARCHIVE" > /tmp/withteams.json
 python -B -m unittest discover -s scripts/m3
 OPENBLAS_NUM_THREADS=1 python scripts/m3/quality.py /tmp/withteams.json "$ARCHIVE" "$XG" > /tmp/quality-results.json
 ```
+
+## Parallelle praktijktest
+
+Vanaf de uitrol van `over15-shots-opponents-v1` tot 1 juli 2027 UTC vergelijkt de bestaande M3-taak Pro met de vaste variant `shots attack defence`. Geen xG in deze kandidaat. Dezelfde registratie op T−24 uur (±15 minuten) bevat de voorspelling, de acht invoerwaarden in trainingsvolgorde, de profielgroep en een eventuele reden voor onthouding. De taak vult oude registraties niet aan. Bij ontbrekende schoten blijft Pro beschikbaar. De vijf nationale Pro-competities nemen deel.
+
+Het [rapport](https://matchday-be.netlify.app/api/model-v2/report) bevat tijdens de proef een veld `quality`. Vergelijk de Brier-scores van dezelfde afgewerkte wedstrijden. De hoofdvraag is of de fout binnen `weak` afneemt. Controleer ook `all` op achteruitgang. De overlappende deelgroepen `weak8` en `dependent` zijn verkennend en volgen de definities hierboven. Nul afgewerkte wedstrijden geeft geen score. Nieuwe aftraptijden en afgekeurde registraties volgen de M3-uitsluitingen. De recentste uitslag telt. De proef kan geen automatische modelwissel veroorzaken.
+
+Uitschakelen kan met `M3_QUALITY_SHADOW=false`. De reguliere M3-proef blijft dan lopen.
