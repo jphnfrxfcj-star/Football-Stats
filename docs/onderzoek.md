@@ -25,6 +25,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
+| [Eerste weekendkeuze en strengere W4](combi2/selectie.md) | Grote verschillen tussen model en prijs gingen samen met overschatting. De 5%-variant selecteerde in het laatste seizoen slechts één ticket. | [JSON](combi2/selectie.json) |
 | [Weekendselectie W1–W5](combi2/weekend.md) | 63 weekenden. W2 eindigde positief over beide seizoenen samen, met een verlies in het eerste seizoen. | [JSON](combi2/weekend.json) |
 | [Spreiding tussen combi’s](combi2/spreiding.md) | Op 137 dagen met drie tickets per strategie daalde het aantal dagen met drie verliezen van 57 naar 41. | [JSON](combi2/spreiding.json) |
 | [Gemengde markten en betrouwbaarheid](combi2/onderzoek.md#gemengde-markten-en-betrouwbaarheid) | Kalibratie hielp in de laagste oddband en verslechterde de twee hogere banden. | [JSON](combi2/mixed.json) |

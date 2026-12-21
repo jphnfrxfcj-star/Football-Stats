@@ -148,7 +148,7 @@ def stats(series):
         allLost=sum(not any(t["won"] for t in tickets) for tickets in played),
         net=sum(profits),
         longest=longest,
-        drawdown=max(np.maximum.accumulate(cumulative) - cumulative),
+        drawdown=float(max(np.maximum.accumulate(cumulative) - cumulative)),
         tickets=summary(all_tickets),
         ranks=[summary([r[i] for r in played if len(r) > i]) for i in range(3)],
     )
@@ -167,7 +167,7 @@ def compare(rows):
     return results
 
 
-def run(folder, prices):
+def weekend_games(folder, prices, years=(24, 25)):
     games, _, manifest = load(folder, prices, footystats_over25=True)
     manifest["fstats.csv"] = manifest.pop(prices.name)
     reference = Path(__file__).resolve().parents[2] / "docs/m3/combo-study.json"
@@ -176,10 +176,9 @@ def run(folder, prices):
     rows = list(features(games, batch_key=batch_key))
     train(rows, True)
     pool = [g for g in rows if g["league"] in DIVISIONS and g["year"] >= 23]
-    by_year = {}
-    for year in (24, 25):
+    for year in years:
         prior = [g for g in pool if g["year"] < year]
-        params = [fit(prior, i) for i in range(3)]
+        params = [fit(prior, i) for i in range(3)] if prior else [(0, 1)] * 3
         current = [
             g
             for g in pool
@@ -191,10 +190,14 @@ def run(folder, prices):
             g["p"] = [
                 float(expit(a + b * logit(p))) for p, (a, b) in zip(g["rich"], params)
             ]
-        by_year[year] = [
-            simulate([g for g in batch if any(g["prices"])])
-            for _, batch in groupby(current, key=batch_key)
-        ]
+        for day, batch in groupby(current, key=batch_key):
+            yield year, day, [g for g in batch if any(g["prices"])]
+
+
+def run(folder, prices):
+    by_year = {}
+    for year, _, games in weekend_games(folder, prices):
+        by_year.setdefault(year, []).append(simulate(games))
     weekends = sum(by_year.values(), [])
     return dict(
         all=compare(weekends),
