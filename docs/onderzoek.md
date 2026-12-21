@@ -25,6 +25,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
+| [Twee wedstrijden uit verschillende competities W15–W19](combi2/duos.md) | W17 eindigde bovenaan. De eerste keuze was verlieslatend. | [JSON](combi2/duos.json) |
 | [Samenstelling W10–W14](combi2/samenstelling.md) | W10 had de meeste winstweekenden, W13 het hoogste rendement. Beide verloren in 2024/25. | [JSON](combi2/samenstelling.json) |
 | [Marktprijzen W6–W9](combi2/markt.md) | W6 schatte het gemiddelde trefpercentage goed in. W2 hield het hoogste historische rendement. | [JSON](combi2/markt.json) |
 | [Eerste weekendkeuze en strengere W4](combi2/selectie.md) | Grote verschillen tussen model en prijs gingen samen met overschatting. De 5%-variant selecteerde in het laatste seizoen slechts één ticket. | [JSON](combi2/selectie.json) |
