@@ -72,56 +72,63 @@ def choose(games, models, errors):
             y = labels(g)[i]
             errors.append((i, y, values))
             options.append((j, i, price, values))
-    series = []
-    for k in range(len(POLICIES)):
-        ordered = sorted((r for r in options if r[3][k] > 0), key=lambda r: -r[3][k])
-        picks = []
-        excluded = set()
-        for _ in range(2):
-            best = None
+    return [pick(games, options, k) for k in range(len(POLICIES))]
 
-            def visit(start, ids, teams, cents, p):
-                nonlocal best
-                if len(ids) >= 2 and cents >= 2 * 100 ** len(ids):
-                    odd = cents / 100 ** len(ids)
-                    rank = (-p, -odd, tuple(sorted(ids)))
-                    if best is None or rank < best:
-                        best = rank
-                    return
-                if len(ids) == 3:
-                    return
-                for pos in range(start, len(ordered)):
-                    j, i, price, values = ordered[pos]
-                    probability = p * values[k]
-                    if best and probability < -best[0] - 1e-14:
-                        break
-                    if j in excluded or cents * price > 4 * 100 ** (len(ids) + 1):
-                        continue
-                    clubs = {(games[j]["league"], t) for t in games[j]["teams"]}
-                    if not teams & clubs:
-                        visit(
-                            pos + 1,
-                            ids + [(j, i)],
-                            teams | clubs,
-                            cents * price,
-                            probability,
-                        )
 
-            visit(0, [], set(), 1, 1)
-            if best is None:
-                break
-            neg_p, neg_odd, ids = best
-            excluded.update(j for j, i in ids)
-            picks.append(
-                dict(
-                    ids=ids,
-                    p=-neg_p,
-                    odd=-neg_odd,
-                    won=all(labels(games[j])[i] for j, i in ids),
-                )
+def pick(games, options, k, *, minimum=2, maximum=3, distinct=False, accept=None):
+    ordered = sorted((r for r in options if r[3][k] > 0), key=lambda r: -r[3][k])
+    picks = []
+    excluded = set()
+    for _ in range(2):
+        best = None
+
+        def visit(start, ids, teams, cents, p):
+            nonlocal best
+            if len(ids) >= minimum and cents >= 2 * 100 ** len(ids):
+                odd = cents / 100 ** len(ids)
+                rank = (-p, -odd, tuple(sorted(ids)))
+                if accept is not None and not accept(ids):
+                    return
+                if best is None or rank < best:
+                    best = rank
+                return
+            if len(ids) == maximum:
+                return
+            for pos in range(start, len(ordered)):
+                j, i, price, values = ordered[pos]
+                probability = p * values[k]
+                if best and probability < -best[0] - 1e-14:
+                    break
+                if j in excluded or cents * price > 4 * 100 ** (len(ids) + 1):
+                    continue
+                if distinct and any(
+                    games[h]["league"] == games[j]["league"] for h, _ in ids
+                ):
+                    continue
+                clubs = {(games[j]["league"], t) for t in games[j]["teams"]}
+                if not teams & clubs:
+                    visit(
+                        pos + 1,
+                        ids + [(j, i)],
+                        teams | clubs,
+                        cents * price,
+                        probability,
+                    )
+
+        visit(0, [], set(), 1, 1)
+        if best is None:
+            break
+        neg_p, neg_odd, ids = best
+        excluded.update(j for j, i in ids)
+        picks.append(
+            dict(
+                ids=ids,
+                p=-neg_p,
+                odd=-neg_odd,
+                won=all(labels(games[j])[i] for j, i in ids),
             )
-        series.append(picks)
-    return series
+        )
+    return picks
 
 
 def report(rows):
