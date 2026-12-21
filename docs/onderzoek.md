@@ -2,6 +2,8 @@
 
 [Nieuwste proef na de openingsgoal](m3/opening-goal.md) · [Live dashboard](https://matchday-be.netlify.app/model-v2) · [Actuele meetgegevens](https://matchday-be.netlify.app/api/model-v2/report)
 
+[Implementatieplan Pro 3.0 met taken P1–P8](pro-3-implementatie.md)
+
 De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pro 2.0 verwijzen naar de oorspronkelijke, vastgelegde versie op GitHub. Simulaties, live metingen en productievoorspellingen hebben verschillende doelen. Een historische kandidaat wordt nooit automatisch actief in Matchday.
 
 ## Voorspellingen
