@@ -1,3 +1,4 @@
+import WeekendPanel from './WeekendPanel';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download } from 'lucide-react';
 import { api, isDemo } from '../api';
@@ -188,6 +189,7 @@ export default function ModelV2Page() {
           />
         )}
       </div>
+      {!isDemo && <WeekendPanel retry={retry} refresh={() => setRetry((n) => n + 1)} />}
       {isDemo ? (
         <div className="empty-state">
           <h3>{t('Alleen beschikbaar met echte gegevens')}</h3>
