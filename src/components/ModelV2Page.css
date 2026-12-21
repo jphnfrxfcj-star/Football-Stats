@@ -159,3 +159,65 @@
   cursor: pointer;
   border-top: 1px solid var(--border);
 }
+.weekend-panel {
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.weekend-panel :is(h2, h3, dl) {
+  margin: 0;
+}
+.weekend-panel p {
+  margin: 6px 0 14px;
+  color: #52635e;
+}
+.weekend-options {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.weekend-options button {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--green);
+  font: inherit;
+  cursor: pointer;
+}
+.weekend-options button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.weekend-panel .mv2-markets > div {
+  background: #eef4f1;
+  padding: 14px;
+  border-radius: 10px;
+}
+.weekend-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.weekend-panel dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.weekend-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.weekend-panel table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.weekend-panel :is(td, th) {
+  padding: 10px 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 12px;
+}
