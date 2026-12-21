@@ -1,5 +1,7 @@
 # Matchday · onderzoeksresultaten
 
+[Besluitlogboek combi’s — W17, historische afrekening en volgende toets](combi2/besluit.md)
+
 [Nieuwste proef na de openingsgoal](m3/opening-goal.md) · [Live dashboard](https://matchday-be.netlify.app/model-v2) · [Actuele meetgegevens](https://matchday-be.netlify.app/api/model-v2/report)
 
 [Implementatieplan Pro 3.0 met taken P1–P8](pro-3-implementatie.md)
