@@ -133,12 +133,12 @@ def load(folder, extra, *, include_minutes=False, footystats_over25=False):
     )
 
 
-def features(games):
+def features(games, *, batch_key=lambda g: g["day"]):
     hist = defaultdict(list)
-    for day, batch in groupby(games, key=lambda g: g["day"]):
-        now = date.fromisoformat(day).toordinal()
+    for _, batch in groupby(games, key=batch_key):
         pending = []
         for g in batch:
+            now = date.fromisoformat(g["day"]).toordinal()
             league = g["league"]
             h = [hist[league, t] for t in g["teams"]]
             x = []
