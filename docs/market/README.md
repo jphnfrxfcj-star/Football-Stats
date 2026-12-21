@@ -155,6 +155,7 @@ model top 3                                    n=  727 wk=245 odd 2.44 raak 0.41
 Zet de seizoensbestanden als `E0-2526.csv` in één map en het FootyStats-bestand als `f.csv` in een andere.
 
 ```sh
-cd "$FOOTYSTATS" && python scripts/market/over15_blind.py && python scripts/market/over15_model.py
-cd "$ARCHIVE" && python scripts/market/singles.py && python scripts/market/books.py .
+REPO=$PWD
+(cd "$FOOTYSTATS" && python "$REPO/scripts/market/over15_blind.py" && python "$REPO/scripts/market/over15_model.py")
+(cd "$ARCHIVE" && python "$REPO/scripts/market/singles.py" && python "$REPO/scripts/market/books.py" .)
 ```
