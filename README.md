@@ -1,5 +1,7 @@
 # Matchday — Football Intelligence
 
+[Centraal overzicht van de modelonderzoeken en combitests](docs/onderzoek.md)
+
 Voor AI-sessies en een actuele projectoverdracht: lees [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). De onderstaande uitbreidingsnotities zijn deels chronologisch.
 
 Voetbalanalyse met React, Vite, TypeScript, Netlify Functions en Supabase. De standaardprovider combineert **OpenFootball** (programma) en **Football-Data.co.uk** (uitslagen, historie en wedstrijdstatistieken). Hiervoor is **geen betaalde voetbal-API of API-key nodig**. Onze eigen engine berekent frequenties, gewogen scores, trends en transparante modelkansen; geen externe prediction-endpoints.

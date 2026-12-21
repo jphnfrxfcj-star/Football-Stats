@@ -1,0 +1,34 @@
+# Matchday · onderzoeksresultaten
+
+[Nieuwste proef per competitie](m3/dynamic-leagues.md) · [Live dashboard](https://matchday-be.netlify.app/model-v2) · [Actuele meetgegevens](https://matchday-be.netlify.app/api/model-v2/report)
+
+De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pro 2.0 verwijzen naar de oorspronkelijke, vastgelegde versie op GitHub. Simulaties, live metingen en productievoorspellingen hebben verschillende doelen. Een historische kandidaat wordt nooit automatisch actief in Matchday.
+
+## Voorspellingen
+
+| Onderzoek | Bevinding of status | Cijfers |
+| --- | --- | --- |
+| [Competitie, ploegsterkte en profiel](m3/dynamic-leagues.md) | 18.538 toetsduels. Sterkte geeft een kleine, onzekere verbetering. | [JSON](m3/dynamic-leagues.json) |
+| [Competitieverschillen](m3/league-effects.md) | Eigen basisniveau als referentie. Belgische play-offs apart bekeken. | [JSON](m3/league-effects.json) |
+| [Schoten, xG en zwakke tegenstanders](m3/quality.md) | Variant met schoten en tegenstanders loopt parallel mee zonder xG. | [JSON](m3/quality-results.json) |
+| [Afhankelijkheid van tegengoals](m3/contribution.md) | De getrainde correctie drukte de kans te sterk. | [JSON](m3/contribution-results.json) |
+| [Over 1,5 en M3](m3/README.md) | Oorspronkelijke vergelijking en registratie rond T−24 uur. | [JSON](m3/results.json) |
+| [Pro 2.0](https://github.com/jphnfrxfcj-star/Football-Stats/tree/43876fc109c19831e82f0d641f6c309fd12efd22/docs/pro2) | Tien kandidaten per markt en het voorbeeld Genoa–Udinese. | [Modellen](https://github.com/jphnfrxfcj-star/Football-Stats/blob/43876fc109c19831e82f0d641f6c309fd12efd22/docs/pro2/results.json) · [Profiel](https://github.com/jphnfrxfcj-star/Football-Stats/blob/43876fc109c19831e82f0d641f6c309fd12efd22/docs/pro2/weak-results.json) |
+| [Model 2.0 en meetplan](model-v2/decision.md) | [Elo](model-v2/05-elo-rating.md), [vorm](model-v2/06-team-form.md), [wedstrijdkalender](model-v2/07-fatigue-and-calendar.md), [statistieken](model-v2/08-match-statistics.md). | [M1](model-v2/m1/report.json.gz) · [M2](model-v2/m2/report.json.gz) · [Planning](model-v2/v1/planning.json) |
+
+## Combi’s
+
+| Onderzoek | Bevinding of status | Cijfers |
+| --- | --- | --- |
+| [Vorm, rust en competitieparen](m3/combo-matrix.md) | 575 dagen, aparte kalenderproef op 218 dagen. | [JSON](m3/combo-matrix.json) |
+| [Dagen overslaan en ticketgrootte](m3/combo-skip.md) | Geen overtuigend bewijs voor een vaste drempel of ticketgrootte. | [Filters](m3/combo-skip.json) · [Gelijke prijzen](m3/combo-matched.json) |
+| [Vier builders, elf seizoenen](m3/combo-study.md) | 18.992 keuzes, 9.459 unieke tickets. Over het hele oddbereik 2–4 was geen strategie winstgevend. | [JSON](m3/combo-study.json) |
+| [Eerste combitest](m3/combo-replay.md) | Twee Unibet-speeldagen en aparte Bet365-simulatie. | [Script](../scripts/m3/combo_replay.py) |
+| [Oorspronkelijke combiregels](combo-model-review.md) en [prijscontrole](combo-policy-review.md) | Historische frequenties en kansmodel afzonderlijk beoordelen. | [Audit](combo-model-audit.json) · [Prijsbeleid](combo-policy-audit.json) |
+
+## Opslag en gebruik
+
+- Historische rapporten en geaggregeerde cijfers staan in Git. De bronbestanden en afzonderlijke tickets staan niet allemaal in Git. Bewaar de bronarchieven apart voor een exacte herhaling. [Onderzoeksscripts](../scripts/m3)
+- De live proef bewaart nieuwe registraties en uitslagversies in Supabase. Het actuele rapport bevat de velden m3 en quality tijdens de technische proef. Raadpleeg [de projectcontext](../PROJECT_CONTEXT.md) voor de productieregels.
+- Vergelijk een lagere Brier-score op dezelfde duels. Rendement is een aparte maat en hangt af van prijzen. Tel overlappende proeven niet op. De prijsbron voor de grote Over 1,5- en BTTS-simulaties heeft geen vaste bookmaker of exact meetmoment.
+- Voeg bij een nieuwe proef een rij toe met de methode, de toetsperiode, de bevinding en een link naar de cijfers. Bewaar eerdere resultaten onder hun oorspronkelijke naam.

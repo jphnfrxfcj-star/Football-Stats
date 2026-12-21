@@ -1,5 +1,7 @@
 # Matchday — projectcontext en AI-overdracht
 
+[Onderzoeksregister met historische cijfers en live metingen](docs/onderzoek.md)
+
 Laatst inhoudelijk bijgewerkt: 20 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
