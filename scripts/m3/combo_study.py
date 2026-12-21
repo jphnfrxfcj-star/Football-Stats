@@ -124,6 +124,7 @@ def load(folder, extra, *, include_minutes=False, footystats_over25=False):
             g["prices"][:2] = [price(r["Odd_Over15_FT"]), price(r["Odd_BTTS_Yes"])]
             if footystats_over25:
                 g["prices"][2] = price(r["Odd_Over25_FT"])
+                g["opposite"] = [float(r[k] or 0) for k in ("Odd_Under15_FT", "Odd_BTTS_No", "Odd_Under25_FT")]
         coverage[league] = [len(local), len(remote), matched]
         games.extend(local.values())
     return (
