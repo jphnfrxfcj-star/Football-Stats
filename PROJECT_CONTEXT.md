@@ -1,6 +1,6 @@
 # Matchday — projectcontext en AI-overdracht
 
-Laatst inhoudelijk bijgewerkt: 20 december 2026. Dit document beschrijft de
+Laatst inhoudelijk bijgewerkt: 22 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
@@ -8,6 +8,14 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 ## Jupiler Pro League
 
 Wedstrijden en Analyse ondersteunen B1 via Football-Data.co.uk, met Basis op de beschikbare historie. Het programma combineert het Belgische deel van de rolling fixtures-CSV met het ESPN-scorebord bel.1 per dag (`server/providers/espn-schedule.ts`): een week terug tot drie weken vooruit voor gevraagde dagen, anders zeven dagen terug en veertien vooruit, 6 uur cache. ESPN vult alleen aan: bij dezelfde wedstrijd (seizoen + thuis- en uitploeg) krijgt de CSV voorrang; uitgestelde of afgelaste wedstrijden en onbekende clubnamen worden overgeslagen, nooit geraden. ESPN-namen zoals ‘Racing Genk’ en ‘Zulte-Waregem’ staan als alias in `belgianClubs`. De resultatencontrole gebruikt ESPN bel.1. Vanaf 2026/27 blijft de sleutel seizoen plus thuis- en uitploeg stabiel bij datumwijzigingen. Voor oudere Belgische seizoenen onderscheidt de speeldatum wedstrijden tussen dezelfde ploegen. Een onbekende Belgische clubnaam of ontbrekende bron blokkeert de andere competities niet. Fase 2: Unibet België-prijzen via de Kambi-lijst `football/belgium/jupiler_pro_league` (groep 1000094965; elke wedstrijd vraagt twee nagekeken clubnamen en exact dezelfde aftrap), en België telt mee in Spotlight en de combizoeker. Onbekende Unibet-clubnamen worden gelogd als ‘Unibet club not mapped’ en nooit geraden. Pro en de Model 2.0-registratie blijven buiten België: met Pro gekozen tonen Belgische rijen Basis.
+
+## Weekendtest (vrijdagtest)
+
+`/weekend` volgt drie vaste onderdelen zonder inzet: het slotprijsmodel (1X2 en Over/Under 2,5, odds 2–3, hoogstens drie per weekend), ‘Laatste 20’ (Over 1,5, odds 1,15–1,40, minstens 3% verwacht voordeel) en het oordeel ja/twijfel/nee van de gebruiker. Opzet, historische cijfers en beperkingen staan in [docs/vrijdagtest.md](docs/vrijdagtest.md). Geen effect op Basis, Pro, odds of combi’s, en los van de W17/W10-proef.
+
+- `netlify/functions/friday-trial.ts` start `friday-trial-background.ts` (`server/friday/run.ts`): vrijdag 11.00 UTC Over 1,5; vrijdag 18.10 en 20.10 of zaterdag 08.10 UTC de slotprijskeuzes, na de vrijdagse update van Football-Data; dinsdag 15.00 UTC en bij elke andere run de uitslagen. Een registratie is onveranderlijk. Uitzetten: `FRIDAY_TRIAL=false`.
+- 18 competities. Unibet-namen koppelen alleen via de nagekeken lijst in `server/friday/clubs.ts`; onbekende namen staan in `unmapped` van de registratie. De modellen (`model.json`, beginstand `state.json`) gelden voor 2026/27; hertrain ze vóór een nieuw seizoen met `scripts/friday/`.
+- Opslag in Netlify Blobs `matchday-friday-v1` (previews: `matchday-friday-test`). Oordelen staan apart (`…-oordeel`) onder de hash van een willekeurige browsercode. `/proef/oordeel` controleert de aftrap met de serverklok. Geen account of persoonsgegevens.
 
 ## Basis en Pro vergelijken
 
@@ -75,6 +83,7 @@ met voorkeur voor Unibet België en geen dure verplichte voetbal-API-licentie.
 | `/combis`    | Apart geladen pagina met maximaal negen compacte combivoorstellen, instelbare doelodds, historische drempel en variatie.                  |
 | `/odds`      | Apart geladen marktenoverzicht per geschatte modelkans, met beschikbare bookmakerprijzen en een link naar de analyse.                     |
 | `/model-v2`  | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                            |
+| `/weekend`   | Weekendtest: eigen oordeel over Over 1,5, slotprijsmodel en ‘Laatste 20’ met tussenstand.                                                 |
 
 ‘Ons model’ opent een uitlegvenster. ‘Matchanalyse’ mag niet hetzelfde modelvenster
 openen; op een matchpagina brengt die navigatie je naar boven in de huidige analyse.

@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Database,
   Check,
+  FlaskConical,
   Layers3,
 } from 'lucide-react';
 import { api, isDemo } from '../api';
@@ -578,6 +579,18 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           <span>
             <strong>{t('Combivoorstellen')}</strong>
             <small>{t('Doelodd 2.00–3.00 · één bookmaker')}</small>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      )}
+      {!isDemo && date >= today() && (
+        <button className="combi-teaser" onClick={() => navigate('/weekend')}>
+          <span className="combi-teaser-icon" aria-hidden="true">
+            <FlaskConical size={18} />
+          </span>
+          <span>
+            <strong>{t('Weekendtest')}</strong>
+            <small>{t('Jouw gevoel naast twee modellen')}</small>
           </span>
           <ArrowRight size={18} aria-hidden="true" />
         </button>
