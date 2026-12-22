@@ -28,7 +28,7 @@ De historische onderzoeken op deze tak vormen één naslagwerk. De links naar Pr
 | Onderzoek | Bevinding of status | Cijfers |
 | --- | --- | --- |
 | [Marktprijs als vertrekpunt, losse 2–3 en Over 1,5](market/README.md) | Geen aanpak aantoonbaar winstgevend. Prijsvergelijking gaf een aanwijzing, bij Belgische merken zelden. | [Uitvoer](market/README.md) |
-| zie [Slotprijsmodel](market/closing-model.md) |
+| [Slotprijsmodel voor losse weddenschappen 2–3](market/closing-model.md) | Eerste kandidaat: gemiddeld beter dan de slotprijs bij bet365. Winst niet bewezen. | [Uitvoer](market/closing-model.md) |
 | [Twee wedstrijden uit verschillende competities W15–W19](combi2/duos.md) | W17 eindigde bovenaan. De eerste keuze was verlieslatend. | [JSON](combi2/duos.json) |
 | [Samenstelling W10–W14](combi2/samenstelling.md) | W10 had de meeste winstweekenden, W13 het hoogste rendement. Beide verloren in 2024/25. | [JSON](combi2/samenstelling.json) |
 | [Marktprijzen W6–W9](combi2/markt.md) | W6 schatte het gemiddelde trefpercentage goed in. W2 hield het hoogste historische rendement. | [JSON](combi2/markt.json) |
