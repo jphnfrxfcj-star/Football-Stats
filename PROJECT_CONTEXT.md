@@ -75,15 +75,17 @@ met voorkeur voor Unibet België en geen dure verplichte voetbal-API-licentie.
 
 ## Routes en schermen
 
-| Route        | Gedrag                                                                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`          | Dashboard: programma met 1/X/2-odds, spotlight, combizoeker, combihistoriek. Datum-, competitie- en ploegkeuze met clublogo’s.            |
-| `/analyse`   | Wedstrijdkiezer met datum, competitie- en ploegkeuze; opent een echte matchanalyse.                                                       |
-| `/match/:id` | Matchanalyse, odds versus statistiek, concept-betbuilder, modelkansen, vorm, goalmarkten, wedstrijd- en spelerstatistieken, H2H en recap. |
-| `/combis`    | Apart geladen pagina met maximaal negen compacte combivoorstellen, instelbare doelodds, historische drempel en variatie.                  |
-| `/odds`      | Apart geladen marktenoverzicht per geschatte modelkans, met beschikbare bookmakerprijzen en een link naar de analyse.                     |
-| `/model-v2`  | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                            |
-| `/weekend`   | Weekendtest: eigen oordeel over Over 1,5, slotprijsmodel en ‘Laatste 20’ met tussenstand.                                                 |
+| Route         | Gedrag                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`           | Dashboard: programma met 1/X/2-odds, spotlight, combizoeker, combihistoriek. Datum-, competitie- en ploegkeuze met clublogo’s.                                                 |
+| `/analyse`    | Wedstrijdkiezer met datum, competitie- en ploegkeuze; opent een echte matchanalyse.                                                                                            |
+| `/match/:id`  | Matchanalyse, odds versus statistiek, concept-betbuilder, modelkansen, vorm, goalmarkten, wedstrijd- en spelerstatistieken, H2H en recap.                                      |
+| `/combis`     | Apart geladen pagina met maximaal negen compacte combivoorstellen, instelbare doelodds, historische drempel en variatie.                                                       |
+| `/odds`       | Apart geladen marktenoverzicht per geschatte modelkans, met beschikbare bookmakerprijzen en een link naar de analyse.                                                          |
+| `/model-v2`   | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                                                                 |
+| `/opvolging`  | Overzicht van alle tests en metingen met hun status; menu-item op elk toestel. Op telefoon en tablet vervangt het ‘Model’ in de tabbalk; ‘Ons model’ staat daar in deze lijst. |
+| `/weekend`    | Weekendtest: eigen oordeel over Over 1,5, slotprijsmodel en ‘Laatste 20’ met tussenstand.                                                                                      |
+| `/combiproef` | De virtuele W17/W10-weekendproef (stond eerder bovenaan `/model-v2`).                                                                                                          |
 
 ‘Ons model’ opent een uitlegvenster. ‘Matchanalyse’ mag niet hetzelfde modelvenster
 openen; op een matchpagina brengt die navigatie je naar boven in de huidige analyse.
@@ -228,6 +230,8 @@ verouderde historie wordt uitgesloten. Bij bronuitval blijven kansen zichtbaar
 zonder verzonnen prijzen; momentopnames worden als zodanig gelabeld. Dit overzicht
 wijzigt de selectie- en kwalificatieregels van de combizoeker niet.
 
+- Odds en decimalen volgen de taal (`src/lib/format.ts`): 1,85 in het Nederlands, 1.85 in het Engels. Marktnamen houden een punt (Over 2.5).
+- Elke pagina gebruikt `PageHeader`; gedeelde kaarten, koppen en knoppen staan in `src/uniform.css`. `PageBoundary` biedt herladen aan als een pagina niet laadt, bijvoorbeeld na een nieuwe release.
 - Programma toont compacte 1/X/2-prijzen, zonder prijstegels, onder de teams.
 - Gestarte en afgelopen wedstrijden staan onder ‘Gestart en afgelopen’, na de nog te spelen wedstrijden, zonder prijzen. Ze tonen Live/Einde met de (eind)stand; zonder livefeed heet een wedstrijd tot twee uur na de aftrap ‘Bezig’, daarna ‘Uitslag volgt’.
 - Matchanalyse: bronnen, ophaaltijden en bronopmerkingen staan achter één ⓘ ‘Bronnen en opmerkingen’ in de kop; meldingen over ontbrekende of verouderde data (DataNotice) blijven zichtbaar. Clublogo’s tonen geen afkorting meer; alleen zonder logo verschijnt de korte naam.

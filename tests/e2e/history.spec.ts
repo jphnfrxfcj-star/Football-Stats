@@ -38,7 +38,7 @@ test('saved proposals survive reload and expose result checking and export', asy
   await page.goto('/');
   const history = page.getByRole('region', { name: 'Combihistoriek' });
   await history.locator('summary').first().click();
-  await expect(history.getByText('×2.25')).toBeVisible();
+  await expect(history.getByText('×2,25')).toBeVisible();
   await expect(history.getByText(/Laatst gecontroleerd/)).toBeVisible();
   const download = page.waitForEvent('download');
   await history.getByRole('button', { name: 'Historiek exporteren' }).click();

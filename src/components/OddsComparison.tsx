@@ -1,3 +1,4 @@
+import { priceOr } from '../lib/format';
 import { t, locale } from '../i18n';
 import BetWorkbench from './BetWorkbench';
 import type { AnalysisResponse } from '../api';
@@ -116,7 +117,7 @@ export default function OddsComparison({
                           <th scope="row">{t(book)}</th>
                           {markets.map(([key]) => (
                             <td key={key}>
-                              {t(quotes.find((q) => q.market === key)?.decimal.toFixed(2) ?? '—')}
+                              {t(priceOr(quotes.find((q) => q.market === key)?.decimal))}
                             </td>
                           ))}
                           <td>

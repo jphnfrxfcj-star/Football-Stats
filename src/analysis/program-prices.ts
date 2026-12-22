@@ -1,3 +1,4 @@
+import { price } from '../lib/format';
 import { t, locale } from '../i18n';
 import type { Fixture } from '../domain/models';
 import type { OddsQuote, OddsSnapshot } from '../domain/spotlight';
@@ -34,7 +35,7 @@ export function programPrices(fixture: Fixture, report: OddsSnapshot | null, now
   const detail = selected
     .map(
       (q) =>
-        `${t(q.market === 'home' ? 'Thuis' : q.market === 'draw' ? 'Gelijk' : 'Uit')} ${q.decimal.toFixed(2)} · ${q.updatedAt ? new Date(q.updatedAt).toLocaleString(locale()) : t('tijdstip onbekend')}`,
+        `${t(q.market === 'home' ? 'Thuis' : q.market === 'draw' ? 'Gelijk' : 'Uit')} ${price(q.decimal)} · ${q.updatedAt ? new Date(q.updatedAt).toLocaleString(locale()) : t('tijdstip onbekend')}`,
     )
     .join('\n');
   return { bookmaker, quotes, snapshot, detail };

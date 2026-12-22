@@ -1,3 +1,4 @@
+import PageHeader from './PageHeader';
 import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
@@ -152,20 +153,20 @@ export default function MatchPicker({ navigate }: { navigate: (path: string) => 
   if (pageActive) applyDate(shared);
   return (
     <section aria-label={t('Wedstrijd kiezen voor analyse')}>
-      <div className="page-heading">
-        <div>
-          <h1>{t('Matchanalyse')}</h1>
-          <p>{t('Kies een wedstrijd om statistieken, odds en onderbouwing te bekijken.')}</p>
-        </div>
-        <RefreshButton
-          label="Programma bijwerken"
-          loading={loading && !championsOnly}
-          onClick={() => {
-            if (!championsOnly) setRetry((n) => n + 1);
-            if (showChampions) setCalendarRetry((n) => n + 1);
-          }}
-        />
-      </div>
+      <PageHeader
+        title="Matchanalyse"
+        subtitle="Kies een wedstrijd om statistieken, odds en onderbouwing te bekijken."
+        actions={
+          <RefreshButton
+            label="Programma bijwerken"
+            loading={loading && !championsOnly}
+            onClick={() => {
+              if (!championsOnly) setRetry((n) => n + 1);
+              if (showChampions) setCalendarRetry((n) => n + 1);
+            }}
+          />
+        }
+      />
       <FixtureFilters
         analysis
         date={date}

@@ -72,7 +72,7 @@ test('Analyse selects CL clubs, opens the shared dialog and clears filters on a 
   const row = cl.locator('.champions-row');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Real Madrid');
-  await expect(row).toContainText('1.55');
+  await expect(row).toContainText('1,55');
   await row.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();

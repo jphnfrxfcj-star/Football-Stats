@@ -10,7 +10,7 @@ test('filters, navigates, explains probabilities and switches windows', async ({
   });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Elke wedstrijd. Meer inzicht.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Wedstrijden', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Filter op ploeg' }).click();
   await page.getByRole('button', { name: 'Arsenal', exact: true }).click();
   await expect(page.locator('.fixture-row')).toHaveCount(1);
@@ -145,7 +145,7 @@ test('Unibet analysis compares prices and builds a joint-history concept without
   await expect(slip).toContainText('Gecombineerde prijs nog niet bevestigd');
   await slip.getByText('Bookmakerprijs toevoegen (optioneel)', { exact: true }).click();
   await slip.getByLabel('Gecombineerde bookmakerodd').fill('2,4');
-  await expect(slip).toContainText('Totale odd 2.40');
+  await expect(slip).toContainText('Totale odd 2,40');
   await slip.getByRole('button', { name: 'Verwijder Beide teams scoren' }).click();
   await expect(slip).not.toContainText('Totale odd');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -154,7 +154,7 @@ test('Unibet analysis compares prices and builds a joint-history concept without
 test('past dates and past match pages do not display odds or a builder', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Wedstrijddatum').fill('2026-09-11');
-  await expect(page.getByRole('heading', { name: 'Uitslagen & terugblik' })).toBeVisible();
+  await expect(page.getByText('Uitslagen & terugblik', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Odds en combibouwer' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Spotlight' })).toHaveCount(0);
   await page.locator('.fixture-row').first().click();

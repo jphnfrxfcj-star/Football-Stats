@@ -52,7 +52,7 @@ test('Odds separates CL prices from model markets and keeps distant CL dates', a
   await page.locator('.petrol-chips button', { hasText: 'Champions League' }).click();
   await expect(domestic).toHaveCount(0);
   await expect(page.getByLabel('Oddsenmarkt')).toHaveCount(0);
-  await expect(matches.locator('.fixture-odd strong')).toHaveText(['1.55', '3.85', '4.15']);
+  await expect(matches.locator('.fixture-odd strong')).toHaveText(['1,55', '3,85', '4,15']);
   await matches.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('tab', { name: 'Odds', exact: true })).toHaveAttribute(

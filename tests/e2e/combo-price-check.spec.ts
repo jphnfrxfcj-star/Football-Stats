@@ -79,8 +79,8 @@ test('keeps the homepage simple and makes advanced review useful even without a 
     await expect(finder.locator('.combo-card')).toHaveCount(3);
     await expect(finder.locator('.combo-assessment')).toHaveCount(0);
     for (const total of await finder.locator('.combo-total').allTextContents()) {
-      expect(Number(total.replace('×', ''))).toBeGreaterThanOrEqual(2);
-      expect(Number(total.replace('×', ''))).toBeLessThanOrEqual(3);
+      expect(Number(total.replace('×', '').replace(',', '.'))).toBeGreaterThanOrEqual(2);
+      expect(Number(total.replace('×', '').replace(',', '.'))).toBeLessThanOrEqual(3);
     }
   }
   await page.getByRole('button', { name: 'Combivoorstellen', exact: true }).click();
