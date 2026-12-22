@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+
+test.skip(
+  process.env.VITE_DEMO_MODE !== 'false',
+  'Start Vite with VITE_DEMO_MODE=false. All API responses are mocked.',
+);
+const soon = new Date(Date.now() + 86400000).toISOString();
+const past = new Date(Date.now() - 86400000).toISOString();
+const match = (id: string, league: string, home: string, away: string, extra = {}) => ({
+  id,
+  league,
+  home,
+  away,
+  kickoff: soon,
+  odd: 1.25,
+  market: 0.76,
+  pick: false,
+  judge: true,
+  hit: null,
+  ...extra,
+});
+const weeks = [
+  {
+    friday: '2027-01-01',
+    goals: [
+      match('1', 'E0', 'Hull City', 'Leeds United', { kickoff: past, hit: true, pick: true }),
+    ],
+    prices: [],
+  },
+  {
+    friday: '2027-01-08',
+    goals: [
+      match('2', 'D1', 'Borussia Mönchengladbach', 'SC Paderborn 07', { pick: true }),
+      match('3', 'B1', 'RAAL La Louvière', 'Sporting de Charleroi', { kickoff: past }),
+    ],
+    prices: [
+      {
+        id: '4',
+        league: 'E2',
+        home: 'Wycombe Wanderers',
+        away: 'Peterborough United',
+        kickoff: soon,
+        side: '>2.5',
+        odd: 2.1,
+        p: 0.49,
+        hit: null,
+        value: null,
+      },
+    ],
+  },
+];
+for (const [width, language] of [
+  [360, 'nl'],
+  [820, 'en'],
+  [1280, 'nl'],
+] as const)
+  test(`weekend judgements at ${width}px in ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript((l) => localStorage.setItem('matchday:language', l), language);
+    let stored: Record<string, unknown> = { '2027-01-01': { 1: { v: 'ja', at: '' } } };
+    const codes = new Set<string>();
+    await page.route('**/api/**', (route) => route.fulfill({ json: [] }));
+    await page.route('**/friday-report', (route) => route.fulfill({ json: weeks }));
+    await page.route('**/proef/oordeel', (route) => {
+      codes.add(route.request().headers()['x-proef-code']);
+      if (route.request().method() === 'POST') {
+        const { friday, id, verdict } = route.request().postDataJSON();
+        stored = { ...stored, [friday]: verdict ? { [id]: { v: verdict, at: '' } } : {} };
+      }
+      return route.fulfill({ json: stored });
+    });
+    await page.goto('/weekend');
+    const row = page.getByRole('group', { name: /Mönchengladbach/ });
+    const yes = row.getByRole('button', { name: language === 'nl' ? 'Ja' : 'Yes' });
+    await expect(yes).toBeEnabled();
+    await expect(yes).toHaveAttribute('aria-pressed', 'false');
+    await yes.click();
+    await expect(yes).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page
+        .getByRole('group', { name: /Charleroi/ })
+        .getByRole('button')
+        .first(),
+    ).toBeDisabled();
+    await expect(
+      page.getByText(language === 'nl' ? '1 van 2 beoordeeld' : '1 of 2 judged'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('row', { name: language === 'nl' ? /Jij: ja/ : /You: yes/ }),
+    ).toContainText('1/1');
+    expect(codes.size).toBe(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    if (process.env.SHOTS) await page.screenshot({ path: `/tmp/fr/w${width}.png`, fullPage: true });
+    await page.goto('/weekend#proef=3f2c1b7e-9a4d-4c55-8f0a-1d2e3f4a5b6c');
+    await page.reload();
+    await expect(yes).toBeEnabled();
+    expect(codes.has('3f2c1b7e-9a4d-4c55-8f0a-1d2e3f4a5b6c')).toBe(true);
+    expect(new URL(page.url()).hash).toBe('');
+  });

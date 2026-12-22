@@ -1,0 +1,133 @@
+.friday-page {
+  display: grid;
+  gap: 18px;
+}
+.friday-page .panel {
+  padding: 18px 20px;
+}
+.friday-page .panel-title {
+  padding: 0;
+  border: 0;
+}
+.friday-page .panel > p {
+  margin: 8px 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.friday-page .panel > .friday-problem {
+  color: #a45a10;
+  font-weight: 700;
+}
+.friday-group h3 {
+  margin: 18px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.friday-page ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.friday-page li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line-soft);
+  font-variant-numeric: tabular-nums;
+}
+.friday-page li strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.friday-page li small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.friday-choice {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 76px);
+  gap: 6px;
+}
+.friday-choice button {
+  min-height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.friday-choice button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+.friday-choice button:disabled {
+  cursor: default;
+}
+.friday-choice button:disabled:not([aria-pressed='true']) {
+  color: var(--color-text-soft);
+}
+.friday-picks li > :last-child {
+  flex: none;
+  max-width: 50%;
+  text-align: right;
+}
+.friday-page summary {
+  min-height: 44px;
+  align-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.friday-page table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.friday-page :is(th, td) {
+  padding: 10px 4px;
+  border-top: 1px solid var(--color-line-soft);
+  font-size: 12px;
+  text-align: right;
+  white-space: normal;
+}
+.friday-page thead :is(th, td) {
+  border-top: 0;
+}
+.friday-page th[scope='row'] {
+  padding-left: 0;
+  text-align: left;
+}
+.friday-link {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.friday-link .text-button {
+  min-height: 32px;
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .friday-page .panel {
+    padding: 16px;
+  }
+  .friday-group li {
+    display: block;
+  }
+  .friday-choice {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 10px;
+  }
+}

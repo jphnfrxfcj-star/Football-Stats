@@ -24,6 +24,7 @@ const MatchPage = lazy(() => import('./components/MatchPage'));
 const CombinationsPage = lazy(() => import('./components/CombinationsPage'));
 const MatchPicker = lazy(() => import('./components/MatchPicker'));
 const OddsPage = lazy(() => import('./components/OddsPage'));
+const FridayPage = lazy(() => import('./components/FridayPage'));
 const ModelV2Page = lazy(() => import('./components/ModelV2Page'));
 function Modal({ onClose }: { onClose: () => void }) {
   return (
@@ -229,7 +230,9 @@ export default function App() {
                       ? 'Odds & kansen'
                       : route === '/model-v2'
                         ? 'Pro-meting'
-                        : 'Wedstrijden',
+                        : route === '/weekend'
+                          ? 'Weekendtest'
+                          : 'Wedstrijden',
               )}
             </strong>
           </div>
@@ -279,6 +282,8 @@ export default function App() {
                   <OddsPage navigate={navigate} />
                 ) : path === '/model-v2' ? (
                   <ModelV2Page />
+                ) : path === '/weekend' ? (
+                  <FridayPage />
                 ) : (
                   <Dashboard navigate={navigate} />
                 )}
@@ -296,6 +301,16 @@ export default function App() {
             {t('Modelinschattingen zijn geen zekerheid.')}{' '}
             <a href="/clubs/CREDITS.md" target="_blank" rel="noreferrer">
               {t('Clublogo’s: bron en rechten')}
+            </a>
+            {' · '}
+            <a
+              href="/weekend"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/weekend');
+              }}
+            >
+              {t('Weekendtest')}
             </a>
             {' · '}
             <a

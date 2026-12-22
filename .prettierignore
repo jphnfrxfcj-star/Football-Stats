@@ -2,3 +2,5 @@ node_modules
 dist
 .netlify
 package-lock.json
+server/friday/*.json
+tests/fixtures
