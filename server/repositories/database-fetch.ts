@@ -86,6 +86,7 @@ export function databaseFetch(
             ...request,
             signal: request.signal ? AbortSignal.any([request.signal, timeout]) : timeout,
           }),
+          method + ' ' + resource + ' ' + (url.searchParams.get('cache_key') ?? url.searchParams.get('id') ?? '').slice(0, 220),
         );
       } catch (error) {
         if (request.signal?.aborted) throw error;
