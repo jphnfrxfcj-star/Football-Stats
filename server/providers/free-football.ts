@@ -702,7 +702,9 @@ export class FreeFootballProvider implements FootballDataProvider {
       dates.map(async (date) => {
         const url = this.scoreboardUrl(date);
         // Yesterday and today can still change by the minute, an older day no longer does.
-        const doc = await this.doc(url, date < settled ? 3600 : 300);
+        // What follows the # is never sent. It keeps this copy apart from the calendar of
+        // Belgium and Portugal: the same address, but stored for six hours.
+        const doc = await this.doc(url + '#results', date < settled ? 3600 : 300);
         return { date, url, doc };
       }),
     );
