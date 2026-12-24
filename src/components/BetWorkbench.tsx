@@ -1,4 +1,7 @@
 import { price, decimal } from '../lib/format';
+import type { BetSide } from '../domain/bets';
+import { fixtureDivision } from '../domain/competitions';
+import { addToDraft } from '../lib/bet-draft';
 import ClosingPrices from './ClosingPrices';
 import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
@@ -11,12 +14,25 @@ import {
   priceAssessment,
   type PricedMarket,
 } from '../analysis/bet-evidence';
+const noteSides: Record<PricedMarket, BetSide> = {
+  home: 'H',
+  draw: 'D',
+  away: 'A',
+  over05: '>0.5',
+  over15: '>1.5',
+  over25: '>2.5',
+  over35: '>3.5',
+  under25: '<2.5',
+  btts: 'BTTS',
+};
 export default function BetWorkbench({
   response,
   odds,
+  navigate,
 }: {
   response: AnalysisResponse;
   odds: OddsSnapshot | null;
+  navigate: (path: string) => void;
 }) {
   const [chosenBook, setBook] = useState<string | null>(null),
     [window, setWindow] = useState(10),
@@ -271,7 +287,25 @@ export default function BetWorkbench({
                 onClick={() => toggle(key)}
               >
                 {t(picked.includes(key) ? 'Verwijderen uit builder' : 'Toevoegen aan builder')}
-              </button>
+              </button>{' '}
+              {active && data.fixture.id.startsWith('free-fixture-') && (
+                <button
+                  className="secondary-button"
+                  onClick={() => {
+                    addToDraft({
+                      league: fixtureDivision(data.fixture),
+                      home: data.fixture.home.name,
+                      away: data.fixture.away.name,
+                      kickoff: data.fixture.kickoff,
+                      side: noteSides[key],
+                      odd: quote?.decimal ?? null,
+                    });
+                    navigate('/bets');
+                  }}
+                >
+                  {t('Noteer als bet')}
+                </button>
+              )}
             </div>
           </details>
         ))}

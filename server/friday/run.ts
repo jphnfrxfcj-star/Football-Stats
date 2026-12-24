@@ -206,6 +206,18 @@ export function priceRows(
   return { rows, picks };
 }
 
+/** Average closing chances without margin, for the groups that are complete. */
+export function closingChances({ prices }: Pick<Match, 'prices'>) {
+  const chances: Record<string, number> = {};
+  for (const group of [
+    ['H', 'D', 'A'],
+    ['>2.5', '<2.5'],
+  ])
+    fair(group.map((o) => prices['AvgC' + o])).forEach((chance, i) => {
+      if (Number.isFinite(chance)) chances[group[i]] = chance;
+    });
+  return chances;
+}
 /** Final score and closing chances from the season file; a moved match stays open. */
 export function outcomes(rows: Base[], season: Match[]): Record<string, Outcome> {
   const out: Record<string, Outcome> = {};
@@ -219,17 +231,7 @@ export function outcomes(rows: Base[], season: Match[]): Record<string, Outcome>
         m.date === row.date,
     );
     if (found.length !== 1) continue;
-    const p = found[0].prices;
-    const chances: Record<string, number> = {};
-    for (const group of [
-      ['H', 'D', 'A'],
-      ['>2.5', '<2.5'],
-    ]) {
-      fair(group.map((o) => p['AvgC' + o])).forEach((chance, i) => {
-        if (Number.isFinite(chance)) chances[group[i]] = chance;
-      });
-    }
-    out[row.id] = { goals: found[0].goals!, closing: chances };
+    out[row.id] = { goals: found[0].goals!, closing: closingChances(found[0]) };
   }
   return out;
 }
@@ -237,21 +239,32 @@ export function outcomes(rows: Base[], season: Match[]): Record<string, Outcome>
 export const storeName = (context: string) =>
   context === 'production' ? 'matchday-friday-v1' : 'matchday-friday-test';
 
-/** This season's files and one reader, with the same cache keys and refresh moments as the app. */
-export async function sources() {
+/** One reader with the same cache keys and refresh moments as the app. */
+function sourceReader() {
   const config = serverConfig();
   const repo = new Repository(config.supabaseUrl, config.supabaseKey);
   const service = new FootballService(new FreeFootballProvider(config.season), repo);
-  const source = async (
+  const read = async (
     url: string,
     key = 'free-football:source:v1:' + url,
     ttl = footballDataTtl(),
   ) => parseMatches((await service.cached(key, ttl, () => downloadSource(url))).text);
   const year = String(config.season).slice(-2) + String(config.season + 1).slice(-2);
+  return { read, year };
+}
+/** Results and prices of this season. */
+export async function seasonFiles(
+  of: readonly string[] = leagues,
+  { read, year } = sourceReader(),
+) {
   const season: Match[] = [];
-  for (const league of leagues)
-    season.push(...(await source(`https://www.football-data.co.uk/mmz4281/${year}/${league}.csv`)));
-  return { season, source };
+  for (const league of of)
+    season.push(...(await read(`https://www.football-data.co.uk/mmz4281/${year}/${league}.csv`)));
+  return season;
+}
+export async function sources() {
+  const reader = sourceReader();
+  return { season: await seasonFiles(leagues, reader), source: reader.read };
 }
 export const fixturesUrl = 'https://www.football-data.co.uk/fixtures.csv';
 
