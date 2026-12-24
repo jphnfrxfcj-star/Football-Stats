@@ -6,11 +6,8 @@ import { FootballService } from '../service';
 import { MultiLeagueProvider } from '../providers/multi-league';
 import { ResilientFootballProvider } from '../providers/resilient-football';
 import { orgSeasonReader } from '../providers/football-data-org';
-import {
-  downloadSource,
-  FreeFootballProvider,
-  type SourceReader,
-} from '../providers/free-football';
+import { FreeFootballProvider } from '../providers/free-football';
+import { sourceReader } from '../providers/source-reader';
 import { unibetMatchOdds } from '../providers/unibet';
 import { runShadow } from './shadow';
 import { supabaseShadowStore } from './supabase-store';
@@ -34,8 +31,7 @@ export async function runModelV2Shadow() {
   if (!(await repo.lock(lock))) return { skipped: true };
   try {
     let service: FootballService;
-    const read: SourceReader = (url, ttl) =>
-      service.cached(`free-football:source:v1:${url}`, ttl, () => downloadSource(url));
+    const read = sourceReader((key, ttl, load) => service.cached(key, ttl, load));
     const org = orgSeasonReader(
       config.season,
       process.env.FOOTBALL_DATA_ORG_KEY?.trim(),

@@ -13,7 +13,7 @@ const assets =
     ? pages?.oddspage
     : path === '/analyse'
       ? pages?.matchpicker
-      : /^\/match\/[a-zA-Z0-9-]{1,100}$/.test(path)
+      : /^\/match\/[a-zA-Z0-9.-]{1,100}$/.test(path)
         ? pages?.matchpage
         : undefined;
 for (const asset of assets?.split(' ') ?? []) {

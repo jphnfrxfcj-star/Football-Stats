@@ -10,14 +10,12 @@ import {
 import { MODEL_HASH } from '../../server/model-v2/features';
 import { modelV2Estimates, HISTORY_FROM } from '../../server/model-v2/estimates';
 import { withProProbabilities } from '../../src/analysis/pro';
-import {
-  downloadSource,
-  FreeFootballProvider,
-  type SourceReader,
-} from '../../server/providers/free-football';
+import { downloadSource, FreeFootballProvider } from '../../server/providers/free-football';
+import { sourceReader } from '../../server/providers/source-reader';
 import type { Division } from '../../src/domain/competitions';
 import type { Fixture } from '../../src/domain/models';
 import { orgSeasonReader } from '../../server/providers/football-data-org';
+import { withRequestScope, type RequestScope } from '../../server/request-scope';
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
 import { ResilientFootballProvider } from '../../server/providers/resilient-football';
@@ -27,7 +25,7 @@ import { getOdds } from '../../server/providers/odds';
 import { canonicalClubName } from '../../src/domain/club-names';
 import { playerReport } from '../../server/providers/espn-players';
 import { buildSpotlight } from '../../src/analysis/spotlight';
-import type { Context } from '@netlify/functions';
+import type { Config, Context } from '@netlify/functions';
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ServiceError } from '../../server/errors';
@@ -38,6 +36,8 @@ import { BusyError, FootballService } from '../../server/service';
 import { demoFixtures, demoLeague, demoMatch, today } from '../../src/demo/data';
 import { analyze, summarize } from '../../src/analysis/engine';
 import { probabilities } from '../../src/analysis/probability';
+// Close to the database: from the default region in Ohio every query crossed the ocean twice.
+export const config: Config = { region: 'dub' };
 const dateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -49,7 +49,8 @@ const idSchema = z
   .string()
   .min(1)
   .max(100)
-  .regex(/^[a-zA-Z0-9-]+$/);
+  // The dot belongs to "St. Gilloise".
+  .regex(/^[a-zA-Z0-9.-]+$/);
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -73,10 +74,10 @@ function getService() {
   if (service) return service;
   const config = serverConfig();
   const repository = new Repository(config.supabaseUrl, config.supabaseKey);
-  const read: SourceReader = (url, ttl) =>
-    service!.cached(`free-football:source:v1:${url}`, ttl, () =>
-      measurePhase('source', () => downloadSource(url)),
-    );
+  const read = sourceReader(
+    (key, ttl, load) => service!.cached(key, ttl, load),
+    (url) => measurePhase('source', () => downloadSource(url)),
+  );
   const org = orgSeasonReader(
     config.season,
     process.env.FOOTBALL_DATA_ORG_KEY?.trim(),
@@ -104,7 +105,22 @@ function getService() {
   service = new FootballService(provider, repository);
   return service;
 }
-async function route(request: Request, context: Context) {
+class RateLimitError extends Error {}
+/** These answer from stored copies. Whatever they still have to fetch waits at a lock. */
+const storedFirst = [
+  'program',
+  'fixtures',
+  'match',
+  'odds-board',
+  'spotlight',
+  'markets',
+  'odds',
+  'leagues',
+  'champions-league',
+  'champions-odds',
+  'model-v2/estimates',
+];
+async function route(request: Request, context: Context, scope: RequestScope) {
   try {
     const url = new URL(request.url);
     const path = url.pathname
@@ -132,14 +148,18 @@ async function route(request: Request, context: Context) {
     if (svc) {
       const ip = context.ip ?? 'unknown';
       const bucket = createHash('sha256').update(ip).digest('hex');
-      const allowed = await measurePhase('rate_limit', () =>
+      scope.admitted = measurePhase('rate_limit', () =>
         Promise.all([
           svc.repo.rateLimit(`${isSync ? 'sync' : 'read'}:${bucket}`, isSync ? 5 : 60, 60),
           svc.repo.rateLimit('global:api', 300, 60),
         ]),
-      );
-      if (allowed.some((value) => !value))
-        return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+      ).then((allowed) => {
+        if (allowed.some((value) => !value)) throw new RateLimitError();
+      });
+      // The handler checks the outcome; until then a refusal is not an unhandled error.
+      scope.admitted.catch(() => undefined);
+      if (!storedFirst.some((name) => name === path[0] || name === path.slice(0, 2).join('/')))
+        await scope.admitted;
     }
     if (path[0] === 'champions-odds' && path.length === 1) {
       const date = dateSchema.parse(url.searchParams.get('date'));
@@ -454,27 +474,38 @@ async function route(request: Request, context: Context) {
     }
     return json({ error: 'Endpoint niet gevonden' }, 404);
   } catch (error) {
-    if (error instanceof z.ZodError) return json({ error: 'Ongeldige API-parameters' }, 400);
-    if (error instanceof BusyError) return json({ error: error.message, code: 'SYNC_BUSY' }, 503);
-    if (error instanceof ServiceError) {
-      console.error('API request failed', error.code);
-      return json({ error: error.message, code: error.code }, 503);
-    }
-    console.error('API request failed', error instanceof Error ? error.message : 'Unknown error');
-    return json(
-      {
-        error:
-          'Gegevens zijn tijdelijk niet beschikbaar. Controleer de serverconfiguratie of probeer later opnieuw.',
-      },
-      503,
-    );
+    return failure(error);
   }
+}
+function failure(error: unknown) {
+  if (error instanceof RateLimitError)
+    return json({ error: 'Te veel verzoeken. Probeer later opnieuw.' }, 429);
+  if (error instanceof z.ZodError) return json({ error: 'Ongeldige API-parameters' }, 400);
+  if (error instanceof BusyError) return json({ error: error.message, code: 'SYNC_BUSY' }, 503);
+  if (error instanceof ServiceError) {
+    console.error('API request failed', error.code);
+    return json({ error: error.message, code: error.code }, 503);
+  }
+  console.error('API request failed', error instanceof Error ? error.message : 'Unknown error');
+  return json(
+    {
+      error:
+        'Gegevens zijn tijdelijk niet beschikbaar. Controleer de serverconfiguratie of probeer later opnieuw.',
+    },
+    503,
+  );
 }
 
 // Only successful public reads are shared. Errors and authenticated writes remain no-store.
 export default async function handler(request: Request, context: Context) {
+  const scope: RequestScope = {};
+  // A synchronisation is about the storing itself, so that one waits for every step.
+  if (request.method === 'GET' && context.waitUntil)
+    scope.waitUntil = (work) => context.waitUntil(work);
   return withServerTiming(async () => {
-    const response = await route(request, context);
+    const answer = await withRequestScope(scope, () => route(request, context, scope));
+    // However quickly a stored answer was found, a visitor over the limit does not get it.
+    const response = await (scope.admitted ?? Promise.resolve()).then(() => answer, failure);
     if (
       request.method === 'GET' &&
       response.status === 200 &&

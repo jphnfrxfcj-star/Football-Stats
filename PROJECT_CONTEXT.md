@@ -312,7 +312,7 @@ wijzigen). Een omleiding naar localhost wordt vóór de vervolgaanvraag geweiger
   waarnemingstijd. Ontbrekende statistieken/ruststanden wissen bekende gegevens
   niet wanneer de bevestigde eindstand gelijk blijft.
 - Dezelfde terugval geldt bij de nachtelijke programma-update; de rapportage telt
-  `fallbackFixtures`. Namespace multiprovider `v4`, compacte combihistorie `v5`;
+  `fallbackFixtures`. Namespace multiprovider `v6`, compacte combihistorie `v5`;
   de compacte cache bewaart ook beschikbaarheidsstatus, waarschuwingen en tijdstip.
 - Bronmeldingen verschijnen bij programma, wedstrijdkiezer, analyse, spotlight en
   combivoorstellen, in Nederlands en Engels. Echte odds blijven onafhankelijk nodig.
@@ -432,8 +432,15 @@ van daadwerkelijke brondekking. Benoem ontbrekende wedstrijden en dekking.
 - Navigatie bewaart de drie bezochte overzichtsschermen en maximaal vijf recent geopende matchanalyses in het tabblad, inclusief filters, voorstellen en open details. Browser terug/vooruit herstelt de scrollpositie per geschiedenisitem, ook voor analysesectielinks; ‘Terug naar overzicht’ gebruikt de herkomst en valt bij een directe matchlink terug op `/analyse`. Een volledige browserrefresh wist deze paginastatus.
 - Programma en analyse delen een begrensde browsergeheugencache (32 antwoorden, vijf minuten) met samenvoeging van gelijktijdige aanvragen. Fouten worden niet gecachet. ‘Programma bijwerken’ en de analyse-refresh omzeilen deze geheugencache; bestaande gegevens blijven bij mislukking zichtbaar. Bewaarde schermen verversen niet automatisch door navigatie. Odds en hun oorspronkelijke observatietijd blijven onder de bestaande actualiteitsregels vallen.
 - F1–F3 gebruiken bij de eerste schermwissel de gekozen datum. Odds toont nationale markten van vandaag tot en met dertien dagen vooruit. Voor latere dagen toont de liveversie alleen de Europese lijstprijzen. Voor een dag in het verleden vraagt Matchanalyse geen odds aan. Verborgen pagina’s verwerken een gewijzigde datum zodra ze weer zichtbaar worden. Programma en Matchanalyse kunnen een lopende wedstrijdlezing van dezelfde datum delen. Komt de lijst van Matchanalyse, dan vraagt het programma odds apart op. Bij uitval blijft de eigen route beschikbaar.
-- F4 leest voor eendaagse Odds en Spotlight de dagcache en de voorbereide historiek parallel. Als de dagcache leeg is en de historiek nog niet beschikbaar is, vervalt het ophalen van historische gegevens en prijzen. Een reeds beschikbare historische cache kan direct antwoorden. Meerdaagse aanvragen blijven de volledige periode gebruiken.
+- F4 leest voor eendaagse Odds en Spotlight de dagcache en de voorbereide historiek parallel. Als de dagcache leeg is en de historiek nog niet beschikbaar is, vervalt het ophalen van historische gegevens en prijzen. Een reeds beschikbare historische cache kan direct antwoorden. Meerdaagse aanvragen: zie F6.
 - F5 laat de browser bij directe bezoeken aan Odds, Matchanalyse en een individuele wedstrijd de bijbehorende JavaScript- en eventuele CSS-bestanden voorladen. De productiebuild zet de bestandsnamen op het vroege script in de HTML. De homepage laadt de andere schermen pas bij navigatie.
+- F6 haalt de wachttijd weg bij matchanalyse en combi’s. `netlify/functions/api.ts` draait in Dublin (`config.region`), dicht bij de database. Geplande taken en alles met Netlify Blobs blijven in de standaardregio.
+  - Wat alleen voor een volgend bezoek nodig is (kopie bewaren, wedstrijden opslaan, log, slot vrijgeven) gebeurt na het antwoord: `afterResponse` in `server/request-scope.ts`. Het slot blijft tot de kopie is bewaard. Geplande taken en synchronisaties wachten wel op elke stap. ‘Niet gevonden’ wordt niet bewaard.
+  - De aanvraaglimiet loopt tegelijk met het lezen van bewaarde kopieën. Elk slot wacht erop, dus bronaanvragen en berekeningen starten pas na toestemming; wie over de limiet zit, krijgt altijd 429.
+  - Van elk seizoensbestand bestaat naast de volledige CSV (voor de prijsmodellen) een kopie met alleen de kolommen die `normalizeCsv` leest: `free-football:results:v1`, zie `server/providers/source-reader.ts`. Leest `normalizeCsv` een nieuwe kolom, voeg die daar toe en verhoog de versie.
+  - Kopieën die een berekening tegelijk nodig heeft, komen met één databasevraag (`Repository.cached`, adres hoogstens 4000 tekens aan sleutels). Bronbestanden worden niet meer na elkaar gelezen; `downloadSource` haalt er per server hoogstens acht tegelijk op. De extra aftraptijden van Football-data.org worden alleen voor komende wedstrijden gelezen, niet voor de historie; de voorbereiding vernieuwt ze voordat ze verlopen.
+  - Matchanalyse neemt een komende wedstrijd uit de bewaarde dag (hoogstens vijf minuten oud). Combi’s en Odds over meerdere dagen worden samengesteld uit de voorbereide dagen; alleen ontbrekende dagen worden berekend. Bij een latere startdatum vallen de laatste dagen buiten de voorbereide week: de eerste keer duurt dan enkele seconden.
+  - De build schrijft `dist/_headers`: elk bestand met een hash in de naam blijft een jaar op het toestel. Gebruik daarvoor geen `/assets/*`: Netlify beantwoordt een bestand van een vorige versie met de homepage, en die mag nooit onder de naam van een script bewaard blijven.
 - De livebuild start de eerste aanvraag voor programma, analyse of odds tijdens het laden van de interface (`src/lib/prefetch.ts`). Bij de eerste interne klik naar Analyse, Odds of een matchanalyse start dezelfde aanvraag tegelijk met de schermcode; bewaarde schermen en de demo slaan dit over. Analyse en Odds delen dezelfde dagaanvraag en hergebruiken het antwoord maximaal 15 seconden. Handmatig vernieuwen slaat opgeslagen antwoorden over. Model V2 laadt op Odds alleen voor ondersteunde markten en hergebruikt schattingen tot 30 minuten na generatie. De server verwerkt maximaal twee competities tegelijk voor schattingen en groepeert onafhankelijke databaseaanvragen per vijf.
 
 - Bij komende wedstrijden vernieuwt het bovenste refresh-icoon ‘Analyse en odds bijwerken’ beide bronnen. De laadstatus blijft actief tot beide klaar zijn. Gedeeltelijke bronuitval behoudt eerdere gegevens met een foutmelding; oorspronkelijke bron-/prijstijden blijven intact. De afzonderlijke oddsrefresh blijft beschikbaar.
@@ -503,7 +510,8 @@ bookmakerprijzen; productieproblemen mogen niet stil terugvallen op demo.
 - Vertaal geen IDs, enumwaarden, bookmakerwaarden, berekeningen of opgeslagen records.
   Vertaalde `<option>`-elementen hebben een expliciete oorspronkelijke `value`.
 - Raw bron-JSON blijft ongewijzigd. Onbekende brontekst blijft behouden; geen gokvertaling.
-- Clublogo’s staan lokaal in `public/clubs`; bron/rechten in `CREDITS.md`. Ontbrekende
+- Clublogo’s staan lokaal in `public/clubs`, hoogstens 150 px en 128 kleuren (het grootste
+  logo in de app is 50 px op een scherm met factor 3); bron/rechten in `CREDITS.md`. Ontbrekende
   afbeeldingen vallen terug op een schild. Favicon: SVG + ICO; Apple-touchicoon aanwezig.
 - Nieuwe schermen testen op minimaal 390 px en een smallere telefoonbreedte; geen
   paginabrede horizontale overflow. Tabellen/carrousels mogen lokaal scrollen.

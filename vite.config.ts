@@ -45,6 +45,26 @@ export default defineConfig(({ mode }) => {
           ];
         },
       },
+      {
+        name: 'matchday-asset-cache',
+        apply: 'build' as const,
+        generateBundle: {
+          order: 'post' as const,
+          // The name of these files contains a hash of the content, so a phone may keep them.
+          // Listed one by one and not as /assets/*: Netlify answers a file of an earlier
+          // release with the homepage, and that must never be kept under a script's name.
+          handler(_options, bundle) {
+            this.emitFile({
+              type: 'asset',
+              fileName: '_headers',
+              source: Object.keys(bundle)
+                .filter((name) => name.startsWith('assets/'))
+                .map((name) => `/${name}\n  Cache-Control: public, max-age=31536000, immutable\n`)
+                .join(''),
+            });
+          },
+        },
+      },
     ],
     build: live
       ? {

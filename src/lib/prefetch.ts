@@ -24,6 +24,6 @@ export function prefetchScreen(path: string, selectedDate?: string) {
   if (path === '/analyse') void readFixtures(date).catch(() => {});
   if (path === '/odds' || (path === '/analyse' && date >= today))
     void cachedRead('odds-board?date=' + date + '&days=1', undefined, false, 15000).catch(() => {});
-  if (/^\/match\/[a-zA-Z0-9-]{1,100}$/.test(path))
+  if (/^\/match\/[a-zA-Z0-9.-]{1,100}$/.test(path))
     void cachedRead(path.slice(1) + '/analysis').catch(() => {});
 }

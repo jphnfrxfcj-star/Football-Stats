@@ -1,4 +1,5 @@
-import { fixtureDivision } from '../src/domain/competitions';
+import { divisions, fixtureDivision } from '../src/domain/competitions';
+import { afterResponse } from './request-scope';
 import { measurePhase, countTiming } from './timing';
 import { packMarketHistory, unpackMarketHistory, type MarketHistory } from './market-history';
 import { buildOddsBoard } from '../src/analysis/odds-board';
@@ -66,19 +67,39 @@ export class FootballService {
           'Gegevens worden gesynchroniseerd. Probeer het over enkele seconden opnieuw.',
         );
       }
+      const release = () => this.maintenance('unlock', () => this.repo.unlock(key));
+      const log = (status: 'success' | 'error') =>
+        this.maintenance('log', () => this.repo.log(key, status, this.provider.name));
+      let data: T;
       try {
         const again = await measurePhase('cache_read', () => this.repo.cached<T>(key, table));
-        if (again !== null) return again;
-        const data = await measurePhase('cache_load', loader);
-        await measurePhase('cache_write', () => this.repo.cache(key, data, ttl, table));
-        await this.maintenance('log', () => this.repo.log(key, 'success', this.provider.name));
-        return data;
+        if (again !== null) {
+          await afterResponse('unlock', release);
+          return again;
+        }
+        data = await measurePhase('cache_load', loader);
       } catch (error) {
-        await this.maintenance('log', () => this.repo.log(key, 'error', this.provider.name));
+        await afterResponse('unlock', async () => {
+          await log('error');
+          await release();
+        });
         throw error;
-      } finally {
-        await this.maintenance('unlock', () => this.repo.unlock(key));
       }
+      // The lock stays until the copy is stored, so a second visitor never repeats the work.
+      await afterResponse('store', async () => {
+        try {
+          // "Not found" is an answer for this visitor; the table only holds real results.
+          if (data !== null && data !== undefined)
+            await measurePhase('cache_write', () => this.repo.cache(key, data, ttl, table));
+          await log('success');
+        } catch (error) {
+          await log('error');
+          throw error;
+        } finally {
+          await release();
+        }
+      });
+      return data;
     })();
     this.inFlight.set(flightKey, job);
     try {
@@ -86,6 +107,20 @@ export class FootballService {
     } finally {
       this.inFlight.delete(flightKey);
     }
+  }
+  /** A stored copy for work that already runs under the lock of its caller. */
+  private async stored<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+    const known = await measurePhase('cache_read', () => this.repo.cached<T>(key));
+    if (known !== null) {
+      countTiming('cache_hit');
+      return known;
+    }
+    countTiming('cache_miss');
+    const data = await measurePhase('cache_load', load);
+    await afterResponse('store', () =>
+      measurePhase('cache_write', () => this.repo.cache(key, data, ttl)),
+    );
+    return data;
   }
   private scope() {
     return (
@@ -102,13 +137,13 @@ export class FootballService {
     return this.cached(`${this.scope()}:leagues`, 86400, () => this.provider.leagues());
   }
   fixtures(date: string) {
-    return this.cached(`${this.scope()}:fixtures:${date}`, 300, async () => {
+    return this.cached(this.fixturesKey(date), 300, async () => {
       return this.repo.saveFixtures(await this.provider.fixtures(date));
     });
   }
   /** Keep preparation separate from visitor locks so a slow background run cannot block a visit. */
   async prepareProgram(date: string) {
-    const key = `${this.scope()}:fixtures:${date}`;
+    const key = this.fixturesKey(date);
     const preparationKey = `program-prewarm:${key}`;
     if (!(await this.repo.lock(preparationKey))) return { skipped: true };
     try {
@@ -130,7 +165,7 @@ export class FootballService {
       const fixtures = await this.repo.saveFixtures(await load(dates));
       await this.repo.cachePrograms(
         dates.map((date) => ({
-          key: `${this.scope()}:fixtures:${date}`,
+          key: this.fixturesKey(date),
           fixtures: fixtures.filter((f) => f.sourceDate === date),
         })),
         300,
@@ -140,10 +175,26 @@ export class FootballService {
       await this.maintenance('unlock', () => this.repo.unlock(lock));
     }
   }
+  private fixturesKey(date: string) {
+    return `${this.scope()}:fixtures:${date}`;
+  }
+  /**
+   * An upcoming match from the stored list of its day. That list is at most five minutes old
+   * and is prepared for today and the next seven days, so no season has to be read again.
+   */
+  private async listedFixture(saved: Fixture) {
+    if (!saved.sourceDate || !isUpcoming(saved)) return undefined;
+    const day = await measurePhase('cache_read', () =>
+      this.repo.cached<Fixture[]>(this.fixturesKey(saved.sourceDate!)),
+    );
+    return day?.find((f) => f.id === saved.id && isUpcoming(f));
+  }
   async fixture(id: string) {
     const saved = await this.repo.fixture(id);
     if (saved && !saved.refs.some((r) => r.provider === this.provider.name)) return null;
     if (saved?.status === 'finished') return saved;
+    const listed = saved && (await this.listedFixture(saved));
+    if (listed) return listed;
     return this.cached(`${this.scope()}:fixture:${id}`, 120, async () => {
       const prefix = this.provider.fixtureIdPrefix;
       const ext = saved
@@ -152,7 +203,7 @@ export class FootballService {
           ? id.slice(prefix.length)
           : null;
       if (!ext) return null;
-      const raw = await this.provider.fixture(ext);
+      const raw = await this.provider.fixture(ext, saved?.sourceDate);
       if (!raw) return null;
       const leagues = await this.leagues();
       if (!leagues.some((l) => l.id === raw.league.id)) return null;
@@ -191,7 +242,7 @@ export class FootballService {
     const fixture = await this.fixture(id);
     if (!fixture) return null;
     const { homeHistory, awayHistory, h2h } = this.provider.matchHistory
-      ? await this.cached(
+      ? await this.stored(
           `${this.scope()}:match-history:v1:${id}:${fixture.kickoff}`,
           21600,
           async () => {
@@ -426,8 +477,43 @@ export class FootballService {
       knownMiss,
     );
   }
+  /**
+   * Several days are put together from the separately stored days, which the scheduled task
+   * keeps ready for a week. Only days without a stored history are calculated here.
+   */
+  private async marketMatches(date: string, days: number, knownMiss = false) {
+    if (days === 1) return unpackMarketHistory(await this.marketHistory(date, 1, knownMiss));
+    const dates = Array.from({ length: days }, (_, i) =>
+      new Date(Date.parse(date) + i * 86400000).toISOString().slice(0, 10),
+    );
+    const ready = await measurePhase('cache_read', () =>
+      Promise.all(
+        dates.map(async (day) => {
+          const [history, fixtures] = await Promise.all([
+            this.repo.cached<MarketHistory>(this.marketKey(day, 1)).catch(() => null),
+            this.repo.cached<Fixture[]>(this.fixturesKey(day)).catch(() => null),
+          ]);
+          if (history) return unpackMarketHistory(history);
+          // A day without coming matches has nothing to prepare.
+          return Array.isArray(fixtures) && !fixtures.some((f) => isUpcoming(f)) ? [] : null;
+        }),
+      ),
+    );
+    const first = ready.indexOf(null);
+    if (first >= 0) {
+      const span = ready.lastIndexOf(null) - first + 1;
+      const rows = unpackMarketHistory(await this.marketHistory(dates[first], span));
+      for (let i = first; i < first + span; i++)
+        ready[i] ??= rows.filter(
+          ({ fixture: f }) => (f.sourceDate ?? f.kickoff.slice(0, 10)) === dates[i],
+        );
+    }
+    // The order of one calculation over all days: per competition, then by kickoff.
+    const order = (m: MatchData) => divisions.indexOf(fixtureDivision(m.fixture));
+    return ready.flatMap((matches) => matches ?? []).sort((a, b) => order(a) - order(b));
+  }
   async markets(date: string, window: number, days = 1, minimumRate = 100) {
-    const matches = unpackMarketHistory(await this.marketHistory(date, days));
+    const matches = await this.marketMatches(date, days);
     const odds = await (
       matches.some((m) => isUpcoming(m.fixture))
         ? getOdds(
@@ -458,17 +544,15 @@ export class FootballService {
     date: string,
     days: number,
     key: string,
-    load: (knownMiss: boolean) => Promise<H>,
+    load: (knownMiss: boolean) => Promise<T[]>,
     unpack: (history: H) => T[],
   ) {
     const upcoming = (rows: Fixture[]) => rows.filter((f) => isUpcoming(f));
     const prices = (rows: Fixture[]) => getOdds(this, undefined, rows).catch(() => null);
     let started: { fixtures: Fixture[]; odds: ReturnType<typeof prices> } | undefined;
     const history = async (): Promise<T[]> => {
-      if (days !== 1 || !this.repo.cached) return unpack(await load(false));
-      const program = this.repo
-        .cached<Fixture[]>(`${this.scope()}:fixtures:${date}`)
-        .catch(() => null);
+      if (days !== 1 || !this.repo.cached) return load(false);
+      const program = this.repo.cached<Fixture[]>(this.fixturesKey(date)).catch(() => null);
       const prepared = measurePhase('cache_read', () => this.repo.cached<H>(key));
       const first = await Promise.race([
         program.then((rows) => ({ rows })),
@@ -489,7 +573,7 @@ export class FootballService {
       }
       const value = await prepared;
       if (value !== null) countTiming('cache_hit');
-      return unpack(value ?? (await load(true)));
+      return value !== null ? unpack(value) : load(true);
     };
     const matches = await history();
     const fixtures = upcoming(matches.map((m) => m.fixture));
@@ -534,7 +618,7 @@ export class FootballService {
       date,
       days,
       this.marketKey(date, days),
-      (miss) => this.marketHistory(date, days, miss),
+      (miss) => this.marketMatches(date, days, miss),
       unpackMarketHistory,
     );
     return buildOddsBoard(matches, odds);
@@ -572,13 +656,10 @@ export class FootballService {
         'provider_cache',
         knownMiss,
       );
-    const { matches, odds } = await this.previewWithOdds(
-      date,
-      1,
-      this.spotlightKey(date),
-      history,
-      (rows) => rows,
-    );
+    const { matches, odds } = await this.previewWithOdds<
+      SpotlightMatches,
+      SpotlightMatches[number]
+    >(date, 1, this.spotlightKey(date), history, (rows) => rows);
     return buildSpotlight(adjust ? await adjust(matches) : matches, odds);
   }
   async sync(id: string) {
@@ -612,6 +693,7 @@ export class FootballService {
 }
 
 const previewTTL = 900;
+type SpotlightMatches = Parameters<typeof buildSpotlight>[0];
 function spotlightModels(rows: MatchData[]) {
   return rows.map((data) => {
     const analysis = analyze(data);

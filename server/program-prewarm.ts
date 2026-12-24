@@ -5,7 +5,7 @@ import { serverConfig } from './config';
 import { Repository } from './repositories/supabase';
 import { MultiLeagueProvider } from './providers/multi-league';
 import { ResilientFootballProvider } from './providers/resilient-football';
-import { downloadSource } from './providers/free-football';
+import { sourceReader } from './providers/source-reader';
 import { FootballService } from './service';
 
 export function programDate(now = new Date()) {
@@ -30,8 +30,7 @@ export async function runProgramPrewarm() {
   const config = serverConfig();
   const repo = new Repository(config.supabaseUrl, config.supabaseKey, true);
   let service: FootballService;
-  const read = (url: string, ttl: number) =>
-    service.cached(`free-football:source:v1:${url}`, ttl, () => downloadSource(url));
+  const read = sourceReader((key, ttl, load) => service.cached(key, ttl, load));
   const org = orgSeasonReader(
     config.season,
     process.env.FOOTBALL_DATA_ORG_KEY?.trim(),

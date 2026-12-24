@@ -1,6 +1,7 @@
 import { MemoryCache } from './memory-cache';
 import { preserveResult } from './preserve-result';
 import { databaseFetch, rollbackCodes } from './database-fetch';
+import { afterResponse, requestAdmitted } from '../request-scope';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ServiceError } from '../errors';
 import type { Fixture, League, ProviderRef, Team } from '../../src/domain/models';
@@ -15,13 +16,15 @@ async function runFixtureBatch(jobs: BatchJob[]) {
   }
 }
 
+type StoredCopy = { data: unknown; expires_at: string };
+type SharedRead = { keys: string[]; copies: Promise<Map<string, StoredCopy>> };
 export class Repository {
   readonly db: SupabaseClient;
   private memory = new MemoryCache();
   constructor(
     url: string,
     key: string,
-    private readonly preparingOdds = false,
+    private readonly preparing = false,
   ) {
     this.db = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -63,9 +66,10 @@ export class Repository {
   // seconds left. Apply a shorter read window only in its private repository.
   // Visitor expiry and stored observation times stay untouched, even on failure.
   private readExpiry(key: string, expires: number) {
-    return this.preparingOdds &&
-      /^odds:unibet-be:(list|event):/.test(key) &&
-      !key.endsWith(':last-good')
+    if (!this.preparing) return expires;
+    // This source can take seconds; renewed in time, no visitor has to wait for it.
+    if (key.startsWith('football-data-org:v1:')) return expires - 330000;
+    return /^odds:unibet-be:(list|event):/.test(key) && !key.endsWith(':last-good')
       ? expires - 255000
       : expires;
   }
@@ -107,17 +111,56 @@ export class Repository {
     this.assert(error);
     return keys.every((key) => data?.some((row) => row.cache_key === key));
   }
+  private reads = new Map<string, SharedRead>();
+  /**
+   * Copies asked for at the same moment are read with one query. A calculation needs dozens
+   * of documents at once, and a server opens a new connection for every parallel query.
+   */
+  private read(table: string, key: string): Promise<StoredCopy | undefined> {
+    let read = this.reads.get(table);
+    // Documents are named after their URL, and the address of one query is limited to 8 kB.
+    if (!read || read.keys.includes(key) || read.keys.join().length + key.length > 4000) {
+      const keys: string[] = [];
+      const opened: SharedRead = {
+        keys,
+        copies: Promise.resolve()
+          // After everything that continues in this same turn has asked for its copy.
+          .then(() => new Promise<void>((resolve) => process.nextTick(resolve)))
+          .then(() => {
+            if (this.reads.get(table) === opened) this.reads.delete(table);
+            return this.readCopies(table, keys);
+          }),
+      };
+      this.reads.set(table, (read = opened));
+    }
+    read.keys.push(key);
+    return read.copies.then((copies) => copies.get(key));
+  }
+  private async readCopies(table: string, keys: string[]) {
+    const now = new Date().toISOString();
+    if (keys.length === 1) {
+      const { data, error } = await this.db
+        .from(table)
+        .select('data,expires_at')
+        .eq('cache_key', keys[0])
+        .gt('expires_at', now)
+        .maybeSingle();
+      this.assert(error);
+      return new Map<string, StoredCopy>(data ? [[keys[0], data]] : []);
+    }
+    const { data, error } = await this.db
+      .from(table)
+      .select('cache_key,data,expires_at')
+      .in('cache_key', keys)
+      .gt('expires_at', now);
+    this.assert(error);
+    return new Map<string, StoredCopy>((data ?? []).map((row) => [row.cache_key, row]));
+  }
   async cached<T>(key: string, table = 'provider_cache'): Promise<T | null> {
     const localKey = `${table}:${key}`;
     const local = this.memory.get<T>(localKey);
     if (local !== null) return local;
-    const { data, error } = await this.db
-      .from(table)
-      .select('data,expires_at')
-      .eq('cache_key', key)
-      .gt('expires_at', new Date().toISOString())
-      .maybeSingle();
-    this.assert(error);
+    const data = await this.read(table, key);
     if (!data) return null;
     const expires = this.readExpiry(key, Date.parse(data.expires_at));
     if (expires <= Date.now()) return null;
@@ -149,6 +192,8 @@ export class Repository {
     for (const row of rows) this.memory.set('provider_cache:' + row.cache_key, row.data, expires);
   }
   async lock(key: string) {
+    // Every source request and heavy calculation starts here, so the rate limit does too.
+    await requestAdmitted();
     const { data, error } = await this.db.rpc('acquire_sync_lock', { lock_key: key });
     this.assert(error);
     return data === true;
@@ -309,6 +354,11 @@ export class Repository {
       const known = new Map((stored ?? []).map((row) => [row.id, row.data as Fixture]));
       fixtures = fixtures.map((f) => preserveResult(f, known.get(f.id)));
     }
+    // The answer is complete here; storing it only matters for later visits.
+    await afterResponse('save-fixtures', () => this.storeFixtures(fixtures));
+    return fixtures;
+  }
+  private async storeFixtures(fixtures: Fixture[]) {
     const teams = [
       ...new Map(fixtures.flatMap((f) => [f.home, f.away]).map((t) => [t.id, t])).values(),
     ];
@@ -384,7 +434,6 @@ export class Repository {
       dependents.push(() => upsert('team_match_stats', teamStats));
     }
     await runFixtureBatch(dependents);
-    return fixtures;
   }
   async withStats(fixtures: Fixture[], provider: string): Promise<Fixture[]> {
     if (!fixtures.length) return [];

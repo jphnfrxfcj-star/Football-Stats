@@ -67,8 +67,13 @@ const aliases: Record<string, string[]> = {
   Wolves: ['Wolverhampton Wanderers FC'],
   Norwich: ['Norwich City FC'],
 };
+// Five seasons of eight leagues ask for a name more than twenty thousand times.
+const canonicalNames = new Map<string, string>();
+for (const [canonical, others] of Object.entries(aliases))
+  for (const name of [canonical, ...others])
+    if (!canonicalNames.has(name)) canonicalNames.set(name, canonical);
 export function freeTeam(name: string): Team {
-  const canonical = Object.keys(aliases).find((k) => k === name || aliases[k].includes(name));
+  const canonical = canonicalNames.get(name);
   if (!canonical)
     throw new ServiceError(
       'SOURCE_TEAM_UNKNOWN',
@@ -134,12 +139,17 @@ function zoneFormatter(timeZone: string) {
   }
   return formatter;
 }
+// Many matches share a day and an hour, and the same seasons are read again and again.
+const kickoffs = new Map<string, string>();
 /** Both feeds publish English fixtures in UK local time. Date-only fixtures retain unknown time. */
 export function londonKickoff(
   date: string,
   time?: string,
   timeZone = 'Europe/London',
 ): { kickoff: string; kickoffKnown: boolean } {
+  const moment = `${timeZone} ${date} ${time}`;
+  const known = kickoffs.get(moment);
+  if (known) return { kickoff: known, kickoffKnown: true };
   isoDay.parse(date);
   if (!time?.trim()) return { kickoff: `${date}T00:00:00.000Z`, kickoffKnown: false };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
@@ -156,7 +166,10 @@ export function londonKickoff(
     );
     guess += desired - represented;
   }
-  return { kickoff: new Date(guess).toISOString(), kickoffKnown: true };
+  const kickoff = new Date(guess).toISOString();
+  if (kickoffs.size >= 20000) kickoffs.clear();
+  kickoffs.set(moment, kickoff);
+  return { kickoff, kickoffKnown: true };
 }
 export function baseFixture(
   year: number,
@@ -490,7 +503,22 @@ export function footballDataTtl(now = Date.now()): number {
 export function isFootballDataUrl(url: string) {
   return /^https:\/\/(www\.)?football-data\.co\.uk\//.test(url);
 }
-export async function downloadSource(url: string): Promise<SourceDocument> {
+const downloading = { now: 0, waiting: [] as (() => void)[] };
+/** At most eight downloads at a time, however many documents one calculation asks for. */
+async function inTurn<T>(download: () => Promise<T>): Promise<T> {
+  if (downloading.now < 8) downloading.now++;
+  else await new Promise<void>((resolve) => downloading.waiting.push(resolve));
+  try {
+    return await download();
+  } finally {
+    const next = downloading.waiting.shift();
+    if (next) next();
+    else downloading.now--;
+  }
+}
+export const downloadSource = (url: string): Promise<SourceDocument> =>
+  inTurn(() => downloadNow(url));
+async function downloadNow(url: string): Promise<SourceDocument> {
   try {
     const signal = AbortSignal.timeout(15000);
     const origin = new URL(url);
@@ -570,45 +598,73 @@ export class FreeFootballProvider implements FootballDataProvider {
     );
     return [...past.flat(), ...(await this.seasonFixtures())];
   }
-  private async results(year: number) {
-    const url = this.csvUrl(year);
-    return normalizeCsv(
-      await this.doc(url, year === this.year ? footballDataTtl() : 2592000),
-      year,
-      url,
-      false,
-      this.division,
-    );
+  // A finished season never changes: reading it once serves every request of this instance.
+  private seasons = new Map<number, Promise<Fixture[]>>();
+  private results(year: number): Promise<Fixture[]> {
+    const read = async () => {
+      const url = this.csvUrl(year);
+      const document = await this.doc(url, year === this.year ? footballDataTtl() : 2592000);
+      return normalizeCsv(document, year, url, false, this.division);
+    };
+    if (year === this.year) return read();
+    const known = this.seasons.get(year);
+    if (known) return known;
+    const rows = read().catch((error) => {
+      this.seasons.delete(year);
+      throw error;
+    });
+    this.seasons.set(year, rows);
+    return rows;
+  }
+  private scoreboardUrl(day: string) {
+    return `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${competitions[this.division].espn}/scoreboard?dates=${day.replaceAll('-', '')}&limit=100`;
   }
   /** Scheduled ESPN events for upcoming days (Belgium, Portugal); a missing day never blocks the rest. */
   private async espnSchedule(date?: string | readonly string[]) {
-    const days = espnScheduleDates(date);
     const rows: Fixture[] = [];
-    for (let i = 0; i < days.length; i += 3) {
-      const batch = await Promise.allSettled(
-        days.slice(i, i + 3).map(async (day) => {
-          const url = `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${competitions[this.division].espn}/scoreboard?dates=${day.replaceAll('-', '')}&limit=100`;
-          const doc = await this.doc(url, 21600);
-          return scheduleFromScoreboard(
-            JSON.parse(doc.text),
-            url,
-            doc.fetchedAt,
-            this.year,
-            this.division,
-          );
-        }),
-      );
-      for (const item of batch)
-        if (item.status === 'fulfilled') rows.push(...item.value);
-        else console.warn('ESPN schedule unavailable', { division: this.division });
-    }
+    const days = await Promise.allSettled(
+      espnScheduleDates(date).map(async (day) => {
+        const url = this.scoreboardUrl(day);
+        const doc = await this.doc(url, 21600);
+        return scheduleFromScoreboard(
+          JSON.parse(doc.text),
+          url,
+          doc.fetchedAt,
+          this.year,
+          this.division,
+        );
+      }),
+    );
+    for (const day of days)
+      if (day.status === 'fulfilled') rows.push(...day.value);
+      else console.warn('ESPN schedule unavailable', { division: this.division });
     return rows;
   }
-  async seasonFixtures(date?: string | readonly string[]) {
+  // One calculation needs the season more than once: for the matches and for their history.
+  private season = new Map<boolean, { expires: number; rows: Promise<Fixture[]> }>();
+  private sharedSeason(kickoffs: boolean): Promise<Fixture[]> {
+    // The complete season also serves a history, never the other way round.
+    for (const complete of [true, kickoffs]) {
+      const known = this.season.get(complete);
+      if (known && known.expires > Date.now()) return known.rows;
+    }
+    const rows = this.readSeason(undefined, kickoffs);
+    const shared = { expires: Date.now() + 60000, rows };
+    this.season.set(kickoffs, shared);
+    rows.catch(() => {
+      if (this.season.get(kickoffs) === shared) this.season.delete(kickoffs);
+    });
+    return rows;
+  }
+  async seasonFixtures(date?: string | readonly string[]): Promise<Fixture[]> {
+    return date ? this.readSeason(date) : this.sharedSeason(true);
+  }
+  /** `kickoffs: false` is for a history: only finished matches count there. */
+  private async readSeason(date?: string | readonly string[], kickoffs = true) {
     this.recentResultChecksFailed = 0;
     const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[this.division].file}.1.json`;
     const fixtureUrl = 'https://www.football-data.co.uk/fixtures.csv';
-    const [schedule, results, upcoming] = await Promise.all([
+    const [schedule, results, upcoming, org] = await Promise.all([
       // ESPN's scoreboard replaces a missing or dateless OpenFootball calendar and fills the
       // days beyond the short Football-Data horizon; the CSV keeps priority where both exist.
       espnCalendars.includes(this.division)
@@ -618,11 +674,10 @@ export class FreeFootballProvider implements FootballDataProvider {
       this.doc(fixtureUrl, footballDataTtl()).then((d) =>
         normalizeCsv(d, this.year, fixtureUrl, true, this.division),
       ),
+      kickoffs && this.org ? this.org(this.division).catch(() => []) : [],
     ]);
-    let rows = mergeFixtures(schedule, results, upcoming);
     // A second schedule source only completes kickoffs that are still unknown.
-    if (this.org && rows.some((f) => f.status === 'scheduled' && f.kickoffKnown === false))
-      rows = fillKickoffs(rows, await this.org(this.division).catch(() => []));
+    let rows = fillKickoffs(mergeFixtures(schedule, results, upcoming), org);
     // A program request needs only its day; historical repair remains in full-season callers.
     if (date) {
       const days = new Set(typeof date === 'string' ? [date] : date);
@@ -642,52 +697,49 @@ export class FreeFootballProvider implements FootballDataProvider {
           .map((f) => f.sourceDate!),
       ),
     ];
-    for (let i = 0; i < dates.length; i += 2) {
-      const batch = await Promise.allSettled(
-        dates.slice(i, i + 2).map(async (date) => {
-          const url = `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${competitions[this.division].espn}/scoreboard?dates=${date.replaceAll('-', '')}&limit=100`;
-          const doc = await this.doc(url, 300);
-          return { date, url, doc };
-        }),
-      );
-      for (const item of batch) {
-        if (item.status === 'rejected') {
-          this.recentResultChecksFailed++;
-          console.warn('Recent result source unavailable', { division: this.division });
-        }
-        if (item.status === 'fulfilled') {
-          const { date, url, doc } = item.value;
-          try {
-            const updated = applyResults(
-              rows.filter((f) => f.sourceDate === date),
-              JSON.parse(doc.text),
-              url,
-              doc.fetchedAt,
-            );
-            const map = new Map(updated.map((f) => [f.id, f]));
-            rows = rows.map((f) => map.get(f.id) ?? f);
-          } catch {
-            this.recentResultChecksFailed++;
-            console.warn('Recent result source could not be normalized', {
-              division: this.division,
-              date,
-            });
-          }
-        }
+    const settled = new Date(now - 86400000).toISOString().slice(0, 10);
+    const checks = await Promise.allSettled(
+      dates.map(async (date) => {
+        const url = this.scoreboardUrl(date);
+        // Yesterday and today can still change by the minute, an older day no longer does.
+        const doc = await this.doc(url, date < settled ? 3600 : 300);
+        return { date, url, doc };
+      }),
+    );
+    for (const check of checks) {
+      if (check.status === 'rejected') {
+        this.recentResultChecksFailed++;
+        console.warn('Recent result source unavailable', { division: this.division });
+        continue;
+      }
+      const { date, url, doc } = check.value;
+      try {
+        const updated = applyResults(
+          rows.filter((f) => f.sourceDate === date),
+          JSON.parse(doc.text),
+          url,
+          doc.fetchedAt,
+        );
+        const map = new Map(updated.map((f) => [f.id, f]));
+        rows = rows.map((f) => map.get(f.id) ?? f);
+      } catch {
+        this.recentResultChecksFailed++;
+        console.warn('Recent result source could not be normalized', {
+          division: this.division,
+          date,
+        });
       }
     }
     return rows;
   }
-  private async historical(season?: Fixture[]) {
-    const sets = await Promise.all(
-      Array.from({ length: 5 }, (_, i) => this.results(this.year - i)),
-    );
+  private async historical(known?: Fixture[]) {
+    const [season, ...sets] = await Promise.all([
+      known ?? this.sharedSeason(false),
+      ...Array.from({ length: 5 }, (_, i) => this.results(this.year - i)),
+    ]);
     return mergeFixtures(
       [],
-      [
-        ...sets.flat(),
-        ...(season ?? (await this.seasonFixtures())).filter((f) => f.status === 'finished'),
-      ],
+      [...sets.flat(), ...season.filter((f) => f.status === 'finished')],
       [],
     );
   }
@@ -697,8 +749,12 @@ export class FreeFootballProvider implements FootballDataProvider {
   async fixtures(date: string | readonly string[]) {
     return this.seasonFixtures(date);
   }
-  async fixture(id: string) {
-    return (await this.seasonFixtures()).find((f) => f.refs[0].externalId === id) ?? null;
+  async fixture(id: string, day?: string) {
+    const find = (rows: Fixture[]) => rows.find((f) => f.refs[0].externalId === id) ?? null;
+    const known = find(await this.seasonFixtures());
+    // ESPN's calendar is read two weeks ahead, while the program shows three.
+    if (known || !day || !espnCalendars.includes(this.division)) return known;
+    return find(await this.seasonFixtures(day));
   }
   async previewData(date: string): Promise<MatchData[]> {
     return this.previewRange(date, 1);
@@ -709,16 +765,16 @@ export class FreeFootballProvider implements FootballDataProvider {
     const fixtures = season.filter((f) => f.sourceDate! >= date && f.sourceDate! < end);
     if (!fixtures.length) return [];
     const history = await this.historical(season);
+    const playedBy = (id: string) => (f: Fixture) => f.home.id === id || f.away.id === id;
     return fixtures.map((fixture) => {
-      const rows = before(history, fixture.kickoff);
-      const includes = (f: Fixture, id: string) => f.home.id === id || f.away.id === id;
+      const [home, away] = [fixture.home, fixture.away].map(({ id }) =>
+        before(history.filter(playedBy(id)), fixture.kickoff),
+      );
       return {
         fixture,
-        homeHistory: rows.filter((f) => includes(f, fixture.home.id)).slice(0, 60),
-        awayHistory: rows.filter((f) => includes(f, fixture.away.id)).slice(0, 60),
-        h2h: rows
-          .filter((f) => includes(f, fixture.home.id) && includes(f, fixture.away.id))
-          .slice(0, 10),
+        homeHistory: home.slice(0, 60),
+        awayHistory: away.slice(0, 60),
+        h2h: home.filter(playedBy(fixture.away.id)).slice(0, 10),
         source: 'live',
         sourceLabel: this.label,
         updatedAt: new Date().toISOString(),
