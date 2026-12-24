@@ -24,7 +24,7 @@ export class Repository {
   constructor(
     url: string,
     key: string,
-    private readonly preparingOdds = false,
+    private readonly preparing = false,
   ) {
     this.db = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -66,9 +66,10 @@ export class Repository {
   // seconds left. Apply a shorter read window only in its private repository.
   // Visitor expiry and stored observation times stay untouched, even on failure.
   private readExpiry(key: string, expires: number) {
-    return this.preparingOdds &&
-      /^odds:unibet-be:(list|event):/.test(key) &&
-      !key.endsWith(':last-good')
+    if (!this.preparing) return expires;
+    // This source can take seconds; renewed in time, no visitor has to wait for it.
+    if (key.startsWith('football-data-org:v1:')) return expires - 330000;
+    return /^odds:unibet-be:(list|event):/.test(key) && !key.endsWith(':last-good')
       ? expires - 255000
       : expires;
   }

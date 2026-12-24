@@ -76,3 +76,20 @@ it('renews expiring week prices under the worker lock while visitors retain the 
   expect(await worker.cached('fixtures')).toEqual(row(key, 0).data);
   expect(await visitor.cached(key)).toEqual(row(key, 0).data);
 });
+it('renews the second kickoff source before a visitor finds it expired', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  const now = Date.now();
+  let left = 340000;
+  vi.stubGlobal('fetch', async () =>
+    Response.json({ data: ['season'], expires_at: new Date(now + left).toISOString() }),
+  );
+  const read = (preparing: boolean, key: string) =>
+    new Repository('https://test.supabase.co', 'test', preparing).cached(key);
+  const key = 'football-data-org:v1:2026:E0';
+  expect(await read(true, key)).toEqual(['season']);
+  // Less than one round of the five-minute worker left.
+  left = 320000;
+  expect(await read(true, key)).toBeNull();
+  expect(await read(false, key)).toEqual(['season']);
+  expect(await read(true, 'free-football:source:v1:x')).toEqual(['season']);
+});
