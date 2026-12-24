@@ -19,7 +19,9 @@ export async function handle(
   now = Date.now(),
 ): Promise<PriceBetaResponse> {
   const data = (await store.get(betaKey, { type: 'json' })) as PriceBeta | null;
-  if (data && now - Date.parse(data.checkedAt) < betaFresh) return { busy: false, data };
+  // An empty list is checked again sooner: the market prices may have appeared since.
+  if (data && now - Date.parse(data.checkedAt) < (data.matches.length ? betaFresh : pause))
+    return { busy: false, data };
   const last = await store.getWithMetadata(startKey, { type: 'json' });
   const { at = 0, refused = false } =
     (last?.data as { at: number; refused?: boolean } | undefined) ?? {};

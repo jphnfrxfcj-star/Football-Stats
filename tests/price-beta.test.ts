@@ -69,7 +69,10 @@ it('starts at most one calculation per five minutes and keeps the previous resul
   expect(await call(now)).toEqual({ busy: true, data: null });
   expect(await call(now + 60000)).toEqual({ busy: true, data: null });
   expect(starts).toBe(1);
-  const first = { checkedAt: new Date(now + 90000).toISOString(), matches: [] };
+  const first = {
+    checkedAt: new Date(now + 90000).toISOString(),
+    matches: [match('1', [outcome('H', 2, 0.5)])],
+  };
   store.data.set('beta/latest', first);
   expect(await call(now + 120000)).toEqual({ busy: false, data: first });
   expect(await call(now + 40 * 60000)).toEqual({ busy: true, data: first });
