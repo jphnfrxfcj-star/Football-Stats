@@ -217,14 +217,7 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     );
     // Without rows the next slot may try again; nothing is filled in afterwards.
     const save = async (name: string, version: string, content: { rows: unknown[] }) => {
-      console.log(
-        'Friday trial',
-        process.env.AWS_REGION,
-        friday,
-        name,
-        events.length,
-        content.rows.length,
-      );
+      console.log('Friday trial', friday, name, events.length, content.rows.length);
       if (content.rows.length)
         await store.setJSON(
           `${friday}/${name}`,

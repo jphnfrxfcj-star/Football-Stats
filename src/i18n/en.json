@@ -985,7 +985,6 @@
   "Waarde": "Value",
   "Waarde {0}": "Value {0}",
   "Nu geen enkele odd met verwacht voordeel. Dat komt vaak voor.": "No odds with an expected edge right now. That happens often.",
-  "Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Waarde is het verwachte rendement aan de odd van Unibet.": "Now is the market probability, Close the expected probability at kickoff. Value is the expected return at the Unibet odds.",
   "Odds van Unibet die volgens het model hoger staan dan ze bij de aftrap waard zijn. Alleen odds van 1,50 tot 4,00.": "Unibet odds the model considers higher than their worth at kickoff. Only odds from 1.50 to 4.00.",
   "Raadpleeg dit model per wedstrijd": "Consult this model per match",
   "Raadpleeg het nieuwe model per wedstrijd": "Consult the new model per match",
@@ -998,6 +997,7 @@
   "Slotprijsmodel bèta": "Closing price model beta",
   "Verwacht voordeel": "Expected edge",
   "Zelfde regel, met het nieuwe model. Dat kijkt ook hoe de odds bij de vorige wedstrijden van beide ploegen bewogen.": "Same rule with the new model. It also looks at how odds moved in both teams’ previous matches.",
-  "Unibet geeft nu geen odds door. Probeer het later opnieuw.": "Unibet is not providing odds right now. Try again later.",
-  "Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.": "Unibet is not providing new odds right now. These are the last known ones."
+  "Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.": "Unibet is not providing new odds right now. These are the last known ones.",
+  "Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Vanaf is de laagste odd die volgens het model waarde heeft.": "Now is the market probability, Close the expected probability at kickoff. From is the lowest price with value according to the model.",
+  "Unibet geeft nu geen odds door. Vergelijk zelf hieronder: een odd boven Vanaf heeft volgens het model waarde.": "Unibet is not providing odds right now. Compare below: a price above From has value according to the model."
 }

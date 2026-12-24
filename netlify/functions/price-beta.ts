@@ -19,15 +19,16 @@ export async function handle(
   now = Date.now(),
 ): Promise<PriceBetaResponse> {
   const data = (await store.get(betaKey, { type: 'json' })) as PriceBeta | null;
-  // An empty list is checked again sooner: the market prices may have appeared since.
-  if (data && now - Date.parse(data.checkedAt) < (data.matches.length ? betaFresh : pause))
-    return { busy: false, data };
   const last = await store.getWithMetadata(startKey, { type: 'json' });
   const { at = 0, refused = false } =
     (last?.data as { at: number; refused?: boolean } | undefined) ?? {};
-  // A finished run is newer than its start; a failed one waits for the pause to end.
-  if (now - at < pause && refused) return { busy: false, data, refused };
-  if (now - at < pause) return { busy: !data || Date.parse(data.checkedAt) < at, data };
+  const age = data ? now - Date.parse(data.checkedAt) : Infinity;
+  // An empty list, or one without Unibet prices, is checked again sooner.
+  const complete = data?.matches.some((m) => m.outcomes.some((o) => o.odd !== null));
+  if (age < (complete ? betaFresh : pause)) return { busy: false, data, refused };
+  if (now - at < pause)
+    // A finished run is newer than its start; a failed one waits for the pause to end.
+    return { busy: !refused && (!data || Date.parse(data.checkedAt) < at), data, refused };
   const claimed = await store.setJSON(
     startKey,
     { at: now },

@@ -3,13 +3,14 @@ import { isDemo } from '../api';
 import {
   bestPrices,
   expectedValue,
+  fairOdd,
   largestMove,
   type BetaMatch,
   type PriceBeta,
   type PriceBetaResponse,
 } from '../domain/priceBeta';
 import { locale, t, tr } from '../i18n';
-import { price } from '../lib/format';
+import { price, priceOr } from '../lib/format';
 import { kickoffTime, leagueNames, percent, sideNames, signedPercent } from '../lib/trial-labels';
 import PageHeader from './PageHeader';
 import RefreshButton from './RefreshButton';
@@ -43,20 +44,23 @@ function MatchDetails({ match }: { match: BetaMatch }) {
           <thead>
             <tr>
               <td />
-              <th scope="col">{t('Odd')}</th>
               <th scope="col">{t('Nu')}</th>
               <th scope="col">{t('Slot')}</th>
-              <th scope="col">{t('Waarde')}</th>
+              <th scope="col">{t('Vanaf')}</th>
+              <th scope="col">Unibet</th>
             </tr>
           </thead>
           <tbody>
             {match.outcomes.map((o) => (
-              <tr key={o.side} className={expectedValue(o) > 0 ? 'beta-positive' : undefined}>
+              <tr
+                key={o.side}
+                className={(expectedValue(o) ?? 0) > 0 ? 'beta-positive' : undefined}
+              >
                 <th scope="row">{t(sideNames[o.side])}</th>
-                <td>{price(o.odd)}</td>
                 <td>{percent(o.now)}</td>
                 <td>{percent(o.close)}</td>
-                <td>{signedPercent(expectedValue(o))}</td>
+                <td>{price(fairOdd(o))}</td>
+                <td>{priceOr(o.odd)}</td>
               </tr>
             ))}
           </tbody>
@@ -112,6 +116,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
   const now = Date.now();
   const matches = (data?.matches ?? []).filter((m) => Date.parse(m.kickoff) > now);
   const best = bestPrices(matches, now).slice(0, 10);
+  const priced = matches.some((m) => m.outcomes.some((o) => o.odd !== null));
   const leagues = [...new Set(matches.map((m) => m.league))].sort((a, b) =>
     leagueNames[a].localeCompare(leagueNames[b]),
   );
@@ -139,11 +144,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
       ) : !data ? (
         failed ? (
           <ErrorBox
-            message={t(
-              refused
-                ? 'Unibet geeft nu geen odds door. Probeer het later opnieuw.'
-                : 'Het slotprijsmodel kon niet worden geladen.',
-            )}
+            message={t('Het slotprijsmodel kon niet worden geladen.')}
             retry={() => setRetry((n) => n + 1)}
           />
         ) : (
@@ -165,11 +166,6 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
         </div>
       ) : (
         <>
-          {refused && (
-            <p className="beta-note" role="status">
-              {t('Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.')}
-            </p>
-          )}
           <section className="panel">
             <div className="panel-title">
               <h2>{t('Verwacht voordeel')}</h2>
@@ -189,11 +185,20 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
                 'Odds van Unibet die volgens het model hoger staan dan ze bij de aftrap waard zijn. Alleen odds van 1,50 tot 4,00.',
               )}
             </p>
-            {!best.length ? (
+            {refused && (
+              <p role="status">
+                {t(
+                  priced
+                    ? 'Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.'
+                    : 'Unibet geeft nu geen odds door. Vergelijk zelf hieronder: een odd boven Vanaf heeft volgens het model waarde.',
+                )}
+              </p>
+            )}
+            {!priced ? null : !best.length ? (
               <strong>{t('Nu geen enkele odd met verwacht voordeel. Dat komt vaak voor.')}</strong>
             ) : (
               <ul className="friday-picks">
-                {best.map(({ match, outcome }) => (
+                {best.map(({ match, side, odd, value }) => (
                   <li key={match.id}>
                     <div>
                       <strong>
@@ -205,9 +210,9 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
                     </div>
                     <div>
                       <strong>
-                        {t(sideNames[outcome.side])} · {price(outcome.odd)}
+                        {t(sideNames[side])} · {price(odd)}
                       </strong>
-                      <small>{tr('Waarde {0}', [signedPercent(expectedValue(outcome))])}</small>
+                      <small>{tr('Waarde {0}', [signedPercent(value)])}</small>
                     </div>
                   </li>
                 ))}
@@ -221,7 +226,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
             </div>
             <p>
               {t(
-                'Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Waarde is het verwachte rendement aan de odd van Unibet.',
+                'Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Vanaf is de laagste odd die volgens het model waarde heeft.',
               )}
             </p>
             <label className="beta-filter">

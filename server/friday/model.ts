@@ -12,6 +12,8 @@ type Num = number | null;
 export type Match = {
   league: string;
   date: string;
+  /** Kickoff in UK time, only in fixtures.csv and recent season files. */
+  time?: string;
   home: string;
   away: string;
   goals: [number, number] | null;
@@ -56,6 +58,7 @@ export function parseMatches(text: string): Match[] {
       {
         league: r.Div,
         date: `${d[3]}-${d[2]}-${d[1]}`,
+        time: r.Time?.match(/^\d{2}:\d{2}$/)?.[0],
         home: r.HomeTeam,
         away: r.AwayTeam,
         goals: home === null || away === null ? null : ([home, away] as [number, number]),

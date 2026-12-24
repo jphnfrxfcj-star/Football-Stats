@@ -152,13 +152,19 @@ for (const [width, language] of [
       kickoff,
       outcomes: rows,
     }));
+    const unpriced = matches.map((m) => ({
+      ...m,
+      outcomes: (m.outcomes as object[]).map((o) => ({ ...o, odd: null })),
+    }));
     let calls = 0;
     await page.route('**/proef/slotprijs', (route) =>
       route.fulfill({
         json:
           calls++ === 0
             ? { busy: true, data: null }
-            : { busy: false, data: { checkedAt: past, matches } },
+            : calls < 4
+              ? { busy: false, data: { checkedAt: past, matches } }
+              : { busy: false, refused: true, data: { checkedAt: past, matches: unpriced } },
       }),
     );
     await page.goto('/slotprijs');
@@ -175,6 +181,16 @@ for (const [width, language] of [
       await page.screenshot({ path: `/tmp/fr2/beta-${width}.png`, fullPage: true });
     await page.locator('.beta-filter select').selectOption('D1');
     await expect(rows).toHaveCount(1);
+    // Without Unibet the chances and the lowest price with value remain.
+    calls = 9;
+    await page.locator('.page-header .refresh-button').click();
+    await expect(best).toHaveCount(0);
+    await expect(
+      page.getByText(language === 'nl' ? 'Vergelijk zelf hieronder' : 'Compare below'),
+    ).toBeVisible();
+    await expect(rows).toHaveCount(1);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `/tmp/fr2/geen-${width}.png`, fullPage: true });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
