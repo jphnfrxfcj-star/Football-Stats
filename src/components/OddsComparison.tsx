@@ -19,11 +19,13 @@ export default function OddsComparison({
   response,
   refreshKey = 0,
   onLoadingChange,
+  navigate,
 }: {
   id: string;
   response: AnalysisResponse;
   refreshKey?: number;
   onLoadingChange?: (loading: boolean) => void;
+  navigate: (path: string) => void;
 }) {
   const [report, setReport] = useState<OddsSnapshot | null>(null),
     [error, setError] = useState(''),
@@ -61,7 +63,7 @@ export default function OddsComparison({
         title={t('Bookmakerodds')}
         aside={<span className="subtle">{t('90 minuten · decimale odds')}</span>}
       />
-      {report && <BetWorkbench key={id} response={response} odds={report} />}
+      {report && <BetWorkbench key={id} response={response} odds={report} navigate={navigate} />}
       {!report && !loading && (
         <div className="player-invitation">
           <BarChart3 size={24} />

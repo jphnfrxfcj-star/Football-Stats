@@ -4,6 +4,9 @@ import { betaMatches } from '../server/friday/beta';
 import type { Match } from '../server/friday/model';
 import { fileEvents, kickoffOf, priceRows } from '../server/friday/run';
 import { weekendEvents, type Event } from '../server/friday/unibet';
+import { competitionLeague, type Division } from '../src/domain/competitions';
+import type { Fixture } from '../src/domain/models';
+import { closingMatch } from '../src/lib/closing-prices';
 import { bestPrices, fairOdd, largestMove, type BetaMatch } from '../src/domain/priceBeta';
 
 const now = Date.parse('2027-01-08T19:00:00Z');
@@ -84,6 +87,25 @@ it('starts at most one calculation per five minutes and keeps the previous resul
   store.data.set('beta/started', { at: now + 90 * 60000, refused: true });
   expect(await call(now + 91 * 60000)).toMatchObject({ busy: false, data: first, refused: true });
   expect(starts).toBe(3);
+  // The match page only needs the chances and starts a new run after three hours.
+  const quiet = (at: number) => handle(store as never, async () => (starts++, true), at, true);
+  expect(await quiet(now + 170 * 60000)).toEqual({ busy: false, data: first, refused: true });
+  expect(await quiet(now + 190 * 60000)).toMatchObject({ busy: true, data: first });
+  expect(starts).toBe(4);
+});
+it('finds a match only by both clubs, the league and the day', () => {
+  const fixture = (home: string, division: Division, at = kickoff) =>
+    ({
+      home: { name: home },
+      away: { name: 'Leeds' },
+      kickoff: at,
+      league: competitionLeague(division),
+    }) as Fixture;
+  const list = [match('1', [])];
+  expect(closingMatch(list, fixture('Hull', 'E0'))?.id).toBe('1');
+  expect(closingMatch(list, fixture('Everton', 'E0'))).toBeNull();
+  expect(closingMatch(list, fixture('Hull', 'SP1'))).toBeNull();
+  expect(closingMatch(list, fixture('Hull', 'E0', '2027-01-12T15:00:00Z'))).toBeNull();
 });
 it('stops after three refused lists instead of storing an empty weekend', async () => {
   let asked = 0;

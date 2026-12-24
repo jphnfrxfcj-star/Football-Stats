@@ -1,15 +1,13 @@
 import type { Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
-import { ownLeagues, type FridayWeek, type PricePick } from '../../src/domain/fridayReport';
+import type { FridayWeek, PricePick } from '../../src/domain/fridayReport';
 import {
+  forJudgement,
   storeName,
   type GoalsRecord,
   type PriceRecord,
   type Results,
 } from '../../server/friday/run';
-
-export const forJudgement = (row: { league: string; over: number }) =>
-  ownLeagues.includes(row.league) && row.over >= 1.15 && row.over <= 1.4;
 
 function pricePicks(record: PriceRecord | null, results: Results | null): PricePick[] | null {
   if (!record) return null;
@@ -100,7 +98,7 @@ export default async (request: Request, context: Context) => {
   return Response.json(await readFridays(store), {
     headers: {
       'Cache-Control': 'public, max-age=60',
-      'Netlify-CDN-Cache-Control': 'public, s-maxage=300',
+      'Netlify-CDN-Cache-Control': 'public, s-maxage=60',
     },
   });
 };

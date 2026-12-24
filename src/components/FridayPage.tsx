@@ -1,6 +1,5 @@
 import { price } from '../lib/format';
 import { kickoffTime, leagueNames, percent, sideNames, signedPercent } from '../lib/trial-labels';
-import { readTrialCode, sharedCode } from '../lib/trial-code';
 import PageHeader from './PageHeader';
 import { useEffect, useState, type ReactNode } from 'react';
 import { isDemo } from '../api';
@@ -16,7 +15,9 @@ import {
   type Verdict,
 } from '../domain/fridayReport';
 import { t, tr } from '../i18n';
+import PushPanel from './PushPanel';
 import RefreshButton from './RefreshButton';
+import { TrialCodeLink, useTrialCode } from './TrialCode';
 import WeekendTeams from './WeekendTeams';
 import { ErrorBox, Loading } from './ui';
 import './FridayPage.css';
@@ -99,15 +100,12 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
   const [weeks, setWeeks] = useState<FridayWeek[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [code] = useState(readTrialCode);
+  const code = useTrialCode();
   const [mine, setMine] = useState<Judgements | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (sharedCode.test(window.location.hash))
-      window.history.replaceState(window.history.state, '', window.location.pathname);
     const timer = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(timer);
   }, []);
@@ -269,6 +267,8 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
             )}
           </section>
 
+          <PushPanel />
+
           <PriceSection
             title="Slotprijsmodel 1 · odds 2–3"
             about="Zoekt vrijdagavond in jouw acht competities odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen."
@@ -363,21 +363,11 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
           </section>
 
           {code && (
-            <p className="friday-link">
-              {t('Je oordelen staan anoniem onder een code in deze browser.')}{' '}
-              <button
-                type="button"
-                className="text-button"
-                onClick={() =>
-                  navigator.clipboard
-                    .writeText(`${window.location.origin}/weekend#proef=${code}`)
-                    .then(() => setCopied(true))
-                    .catch(() => setProblem('De link kon niet worden gekopieerd.'))
-                }
-              >
-                {t(copied ? 'Link gekopieerd' : 'Kopieer link voor een ander toestel')}
-              </button>
-            </p>
+            <TrialCodeLink
+              code={code}
+              path="/weekend"
+              about="Je oordelen staan anoniem onder een code in deze browser."
+            />
           )}
         </>
       )}

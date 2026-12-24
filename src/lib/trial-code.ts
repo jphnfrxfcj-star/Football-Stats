@@ -15,3 +15,14 @@ export function readTrialCode() {
     return shared ?? null;
   }
 }
+/** Takes over the code from a pasted link; the app on a home screen cannot open that link itself. */
+export function adoptTrialCode(text: string): boolean {
+  const code = /(?:^|proef=)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(text.trim())?.[1];
+  if (!code) return false;
+  try {
+    localStorage.setItem(storageKey, code.toLowerCase());
+    return true;
+  } catch {
+    return false;
+  }
+}

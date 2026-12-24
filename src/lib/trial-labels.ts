@@ -25,8 +25,12 @@ export const sideNames: Record<string, string> = {
   H: 'Thuis wint',
   D: 'Gelijkspel',
   A: 'Uit wint',
+  '>0.5': 'Over 0.5 goals',
+  '>1.5': 'Over 1.5 goals',
   '>2.5': 'Over 2.5 goals',
+  '>3.5': 'Over 3.5 goals',
   '<2.5': 'Under 2.5 goals',
+  BTTS: 'Beide teams scoren',
 };
 const oneDecimal = {
   style: 'percent',

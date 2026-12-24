@@ -3,8 +3,7 @@ import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { verdicts, type Judgements } from '../../src/domain/fridayReport';
-import { storeName, type GoalsRecord } from '../../server/friday/run';
-import { forJudgement } from './friday-report';
+import { forJudgement, storeName, type GoalsRecord } from '../../server/friday/run';
 
 // Anonymous: a random code from the browser is the only link to a set of judgements.
 export const config: Config = {
