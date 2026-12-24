@@ -1,4 +1,5 @@
 import { getStore } from '@netlify/blobs';
+import { ownLeagues } from '../../src/domain/fridayReport';
 import { serverConfig } from '../config';
 import { downloadSource, footballDataTtl, FreeFootballProvider } from '../providers/free-football';
 import { Repository } from '../repositories/supabase';
@@ -100,8 +101,13 @@ export function goalsRows(
         under,
         market: 1 / over / (1 / over + 1 / under),
         p,
-        // Fixed before the trial: price 1.15–1.40 and at least 3% expected value.
-        pick: p !== null && over >= 1.15 && over <= 1.4 && p * over - 1 >= 0.03,
+        // Fixed before the trial: own competitions, price 1.15–1.40, at least 3% expected value.
+        pick:
+          p !== null &&
+          ownLeagues.includes(e.league) &&
+          over >= 1.15 &&
+          over <= 1.4 &&
+          p * over - 1 >= 0.03,
       },
     ];
   });
@@ -146,9 +152,11 @@ export function priceRows(
   const rows = pricedRows(upcoming(events, friday, now), early, predict);
   const value = (i: number) => rows[i].p * rows[i].odd - 1;
   const matches = new Set<string>();
-  // Fixed before the trial: odds 2–3, positive value, one outcome per match, three per weekend.
+  // Fixed before the trial: own competitions, odds 2–3, positive value, one outcome per match,
+  // three per weekend. The other competitions are stored for a later comparison.
   const picks = rows
     .map((_, i) => i)
+    .filter((i) => ownLeagues.includes(rows[i].league))
     .filter((i) => rows[i].odd >= 2 && rows[i].odd <= 3 && value(i) > 0)
     .sort((a, b) => value(b) - value(a))
     .filter((i) => !matches.has(rows[i].id) && matches.add(rows[i].id))

@@ -1,3 +1,5 @@
+/** Target competitions: selections and judgements come from these eight only. */
+export const ownLeagues = ['E0', 'SP1', 'I1', 'D1', 'F1', 'B1', 'N1', 'P1'];
 export const verdicts = ['ja', 'twijfel', 'nee'] as const;
 export type Verdict = (typeof verdicts)[number];
 export type GoalMatch = {

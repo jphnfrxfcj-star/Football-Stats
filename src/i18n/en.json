@@ -919,7 +919,6 @@
   "Je oordelen konden niet worden geladen. Werk de pagina bij.": "Could not load your judgements. Refresh the page.",
   "Deze wedstrijd is al begonnen. Je oordeel staat vast.": "This match has started. Your judgement is final.",
   "Je oordeel is niet bewaard. Probeer het opnieuw.": "Your judgement was not saved. Try again.",
-  "Zoekt vrijdagavond odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen.": "On Friday evening, looks for odds the model expects to drop before kickoff. At most three per weekend, often none.",
   "Nog geen registratie voor dit weekend.": "Nothing recorded for this weekend yet.",
   "Dit weekend geen keuze.": "No selection this weekend.",
   "Modelkans {0}": "Model probability {0}",
@@ -974,7 +973,6 @@
   "Laatste meting: {0}": "Last measurement: {0}",
   "Berekend {0}": "Calculated {0}",
   "Bèta · voorspelt waar de odds naartoe gaan tegen de aftrap. Winst is niet bewezen.": "Beta · predicts where odds will move before kickoff. Profit is not proven.",
-  "Drie modellen en jouw gevoel, elk weekend naast de odds van Unibet. Zonder inzet.": "Three models and your own hunch, compared with Unibet odds every weekend. No stakes.",
   "Het model heeft de eerste marktprijzen nodig. Die verschijnen meestal op vrijdag voor het weekend en op dinsdag voor de week.": "The model needs early market prices. They usually appear on Friday for the weekend and on Tuesday for midweek.",
   "Het model rekent met de odds van nu. Dat duurt ongeveer een halve minuut.": "The model is working with current odds. This takes about half a minute.",
   "Het slotprijsmodel kon niet worden geladen.": "Could not load the closing price model.",
@@ -999,5 +997,9 @@
   "Zelfde regel, met het nieuwe model. Dat kijkt ook hoe de odds bij de vorige wedstrijden van beide ploegen bewogen.": "Same rule with the new model. It also looks at how odds moved in both teams’ previous matches.",
   "Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.": "Unibet is not providing new odds right now. These are the last known ones.",
   "Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Vanaf is de laagste odd die volgens het model waarde heeft.": "Now is the market probability, Close the expected probability at kickoff. From is the lowest price with value according to the model.",
-  "Unibet geeft nu geen odds door. Vergelijk zelf hieronder: een odd boven Vanaf heeft volgens het model waarde.": "Unibet is not providing odds right now. Compare below: a price above From has value according to the model."
+  "Unibet geeft nu geen odds door. Vergelijk zelf hieronder: een odd boven Vanaf heeft volgens het model waarde.": "Unibet is not providing odds right now. Compare below: a price above From has value according to the model.",
+  "Zoekt vrijdagavond in jouw acht competities odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen.": "On Friday evening, looks in your eight competitions for odds the model expects to drop before kickoff. At most three per weekend, often none.",
+  "Drie modellen en jouw gevoel naast de odds van Unibet. Voor de grote vijf, België, Nederland en Portugal, zonder inzet.": "Three models and your own hunch next to Unibet odds. For the big five, Belgium, the Netherlands and Portugal, without stakes.",
+  "Jouw competities": "Your competitions",
+  "Geen wedstrijden in deze selectie.": "No matches in this selection."
 }

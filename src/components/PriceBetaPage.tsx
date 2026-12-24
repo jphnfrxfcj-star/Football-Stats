@@ -9,6 +9,7 @@ import {
   type PriceBeta,
   type PriceBetaResponse,
 } from '../domain/priceBeta';
+import { ownLeagues } from '../domain/fridayReport';
 import { locale, t, tr } from '../i18n';
 import { price, priceOr } from '../lib/format';
 import { kickoffTime, leagueNames, percent, sideNames, signedPercent } from '../lib/trial-labels';
@@ -77,7 +78,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
   const [failed, setFailed] = useState(false);
   const [refused, setRefused] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [league, setLeague] = useState('');
+  const [league, setLeague] = useState('own');
   useEffect(() => {
     if (isDemo || !active) return;
     const controller = new AbortController();
@@ -114,13 +115,16 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
   }, [active, retry]);
 
   const now = Date.now();
-  const matches = (data?.matches ?? []).filter((m) => Date.parse(m.kickoff) > now);
-  const best = bestPrices(matches, now).slice(0, 10);
-  const priced = matches.some((m) => m.outcomes.some((o) => o.odd !== null));
-  const leagues = [...new Set(matches.map((m) => m.league))].sort((a, b) =>
+  const coming = (data?.matches ?? []).filter((m) => Date.parse(m.kickoff) > now);
+  const leagues = [...new Set(coming.map((m) => m.league))].sort((a, b) =>
     leagueNames[a].localeCompare(leagueNames[b]),
   );
-  const chosen = leagues.includes(league) ? league : '';
+  const chosen = league === 'all' || leagues.includes(league) ? league : 'own';
+  const matches = coming.filter((m) =>
+    chosen === 'own' ? ownLeagues.includes(m.league) : chosen === 'all' || m.league === chosen,
+  );
+  const best = bestPrices(matches, now).slice(0, 10);
+  const priced = matches.some((m) => m.outcomes.some((o) => o.odd !== null));
   return (
     <div className="friday-page beta-page">
       <PageHeader
@@ -155,7 +159,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
             </p>
           </div>
         )
-      ) : !matches.length ? (
+      ) : !coming.length ? (
         <div className="empty-state">
           <h3>{t('Nog geen wedstrijden')}</h3>
           <p>
@@ -166,6 +170,18 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
         </div>
       ) : (
         <>
+          <label className="beta-filter">
+            <span>{t('Competitie')}</span>
+            <select value={chosen} onChange={(e) => setLeague(e.target.value)}>
+              <option value="own">{t('Jouw competities')}</option>
+              <option value="all">{t('Alle competities')}</option>
+              {leagues.map((l) => (
+                <option key={l} value={l}>
+                  {leagueNames[l]}
+                </option>
+              ))}
+            </select>
+          </label>
           <section className="panel">
             <div className="panel-title">
               <h2>{t('Verwacht voordeel')}</h2>
@@ -194,7 +210,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
                 )}
               </p>
             )}
-            {!priced ? null : !best.length ? (
+            {!priced && refused ? null : !best.length ? (
               <strong>{t('Nu geen enkele odd met verwacht voordeel. Dat komt vaak voor.')}</strong>
             ) : (
               <ul className="friday-picks">
@@ -229,23 +245,11 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
                 'Nu is de kans volgens de markt, Slot de verwachte kans bij de aftrap. Vanaf is de laagste odd die volgens het model waarde heeft.',
               )}
             </p>
-            <label className="beta-filter">
-              <span>{t('Competitie')}</span>
-              <select value={chosen} onChange={(e) => setLeague(e.target.value)}>
-                <option value="">{t('Alle competities')}</option>
-                {leagues.map((l) => (
-                  <option key={l} value={l}>
-                    {leagueNames[l]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!matches.length && <strong>{t('Geen wedstrijden in deze selectie.')}</strong>}
             <ul className="beta-matches">
-              {matches
-                .filter((m) => !chosen || m.league === chosen)
-                .map((m) => (
-                  <MatchDetails key={m.id} match={m} />
-                ))}
+              {matches.map((m) => (
+                <MatchDetails key={m.id} match={m} />
+              ))}
             </ul>
           </section>
         </>

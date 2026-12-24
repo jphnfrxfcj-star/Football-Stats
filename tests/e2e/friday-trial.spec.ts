@@ -144,6 +144,7 @@ for (const [width, language] of [
       ['1', 'E0', 'Manchester United', 'Nottingham Forest', soon, outcomes],
       ['2', 'D1', 'Borussia Mönchengladbach', 'SC Paderborn 07', soon, outcomes.slice(1)],
       ['3', 'E0', 'Hull City', 'Leeds United', past, outcomes],
+      ['4', 'E3', 'Crawley Town', 'Gillingham', soon, outcomes],
     ].map(([id, league, home, away, kickoff, rows]) => ({
       id,
       league,
@@ -175,6 +176,10 @@ for (const [width, language] of [
     await expect(best).toContainText('+2');
     const rows = page.locator('.beta-matches > li');
     await expect(rows).toHaveCount(2);
+    await page.locator('.beta-filter select').selectOption('all');
+    await expect(rows).toHaveCount(3);
+    await expect(best).toHaveCount(2);
+    await page.locator('.beta-filter select').selectOption('own');
     await rows.first().locator('summary').click();
     await expect(rows.first().getByRole('row')).toHaveCount(4);
     if (process.env.SHOTS)
@@ -184,11 +189,12 @@ for (const [width, language] of [
     // Without Unibet the chances and the lowest price with value remain.
     calls = 9;
     await page.locator('.page-header .refresh-button').click();
+    await page.locator('.beta-filter select').selectOption('own');
     await expect(best).toHaveCount(0);
     await expect(
       page.getByText(language === 'nl' ? 'Vergelijk zelf hieronder' : 'Compare below'),
     ).toBeVisible();
-    await expect(rows).toHaveCount(1);
+    await expect(rows).toHaveCount(2);
     if (process.env.SHOTS)
       await page.screenshot({ path: `/tmp/fr2/geen-${width}.png`, fullPage: true });
     expect(

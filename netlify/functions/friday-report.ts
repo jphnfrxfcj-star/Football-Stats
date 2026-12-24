@@ -1,6 +1,6 @@
 import type { Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
-import type { FridayWeek, PricePick } from '../../src/domain/fridayReport';
+import { ownLeagues, type FridayWeek, type PricePick } from '../../src/domain/fridayReport';
 import {
   storeName,
   type GoalsRecord,
@@ -8,9 +8,8 @@ import {
   type Results,
 } from '../../server/friday/run';
 
-const judged = ['E0', 'SP1', 'I1', 'D1', 'F1', 'B1'];
 export const forJudgement = (row: { league: string; over: number }) =>
-  judged.includes(row.league) && row.over >= 1.15 && row.over <= 1.4;
+  ownLeagues.includes(row.league) && row.over >= 1.15 && row.over <= 1.4;
 
 function pricePicks(record: PriceRecord | null, results: Results | null): PricePick[] | null {
   if (!record) return null;

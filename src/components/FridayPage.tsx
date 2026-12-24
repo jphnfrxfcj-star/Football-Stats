@@ -179,7 +179,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
       <PageHeader
         back={{ label: 'Opvolging', onClick: () => navigate('/opvolging') }}
         title="Weekendtest"
-        subtitle="Drie modellen en jouw gevoel, elk weekend naast de odds van Unibet. Zonder inzet."
+        subtitle="Drie modellen en jouw gevoel naast de odds van Unibet. Voor de grote vijf, België, Nederland en Portugal, zonder inzet."
         actions={
           !isDemo && (
             <RefreshButton
@@ -273,7 +273,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
 
           <PriceSection
             title="Slotprijsmodel 1 · odds 2–3"
-            about="Zoekt vrijdagavond odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen."
+            about="Zoekt vrijdagavond in jouw acht competities odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen."
             latest={latest?.prices}
             all={picks}
           />

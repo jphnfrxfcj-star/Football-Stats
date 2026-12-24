@@ -4,19 +4,26 @@ Vastgelegd op 22 december 2026, vóór de eerste registratie. Virtueel; geen bew
 
 ## Onderdelen
 
-| Onderdeel        | Regel                                                                                        | Historische toets                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Slotprijsmodel 1 | Verwachte slotkans × Unibet-odd > 1, odd 2–3, één keuze per duel, hoogstens drie per weekend | 190 keuzes bij bet365 (2021/22–dec. 2026): +2,2% tegenover de slotkans (95% +1,1 tot +3,3), rendement +7,9% |
-| Laatste 20       | Kans × Unibet-odd ≥ 1,03, odd 1,15–1,40                                                      | 583 duels (juli 2023–maart 2026): +3,3% (95% −0,4 tot +6,9); beste van tien bekeken varianten               |
-| Eigen oordeel    | Ja, twijfel of nee vóór de aftrap; grote vijf en België, odd 1,15–1,40                       | Geen                                                                                                        |
+| Onderdeel        | Regel                                                                                                                              | Historische toets                                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Slotprijsmodel 1 | Verwachte slotkans × Unibet-odd > 1, odd 2–3, één keuze per duel, hoogstens drie per weekend, alleen de acht competities hieronder | Vergelijkbaar model bij bet365 (2021/22–dec. 2026): 139 keuzes, +0,6% tegenover de slotkans (95% −0,5 tot +1,8), rendement +14,0% (−6,3 tot +33,7)     |
+| Slotprijsmodel 2 | Zelfde regel, prijzen en duels; alleen het model verschilt                                                                         | 218 keuzes bij bet365: +0,6% tegenover de slotkans (95% −0,3 tot +1,5), rendement +4,9% (−10,3 tot +20,0)                                              |
+| Laatste 20       | Kans × Unibet-odd ≥ 1,03, odd 1,15–1,40, alleen de acht competities                                                                | 351 duels (juli 2023–maart 2026): +0,6% (95% −4,5 tot +5,5); over 17 competities 583 duels, +3,3% (−0,4 tot +6,9), de beste van tien bekeken varianten |
+| Eigen oordeel    | Ja, twijfel of nee vóór de aftrap; de acht competities, odd 1,15–1,40                                                              | Geen                                                                                                                                                   |
 
 De historische cijfers zijn mee gebruikt om de regels te kiezen. Alleen de nieuwe weekends zijn een onafhankelijke toets.
+
+## Competities
+
+De test richt zich op acht competities: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Jupiler Pro League, Eredivisie en Primeira Liga. Sinds 24 december, vóór de eerste registratie, komen alle keuzes en oordelen daaruit (`ownLeagues`). Getraind wordt op alle 18: alleen op de acht trainen voorspelt de koersbeweging daar slechter (verband 0,29 en 0,25 tegenover 0,31 en 0,26). De prijzen en kansen van de andere tien worden mee vastgelegd, zonder keuze, voor een latere vergelijking.
+
+In de acht is het historische voordeel kleiner dan over alle 18 (+0,6% tegenover +1,6% bij model 2) en niet aantoonbaar.
 
 ## Model
 
 - Bron: Football-Data.co.uk, 18 competities, 2010/11 tot 16 december 2026. Kenmerken komen uit eerdere speeldagen.
 - Slotprijsmodel: 150 LightGBM-bomen per uitkomst op vroege marktprijzen en vorm. Doel is de marktgemiddelde slotkans zonder marge. Het voordeel verdween zonder vormkenmerken.
-- Het voordeel zat vooral buiten de grote competities; in de grote vijf en België was het niet aantoonbaar. Daarom volgt de test alle 18.
+- Het voordeel zat vooral buiten de grote competities.
 - Laatste 20: logistische regressie op goals, schoten, schoten op doel en Over 1,5 van de laatste 20 duels van beide ploegen, plus het competitiegemiddelde.
 - `tests/friday-model.test.ts` toont dat de server dezelfde kenmerken en kansen berekent als de training.
 

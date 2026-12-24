@@ -116,7 +116,10 @@ it('applies the same rule to any model and skips matches without one early price
     stats: [],
     prices: {},
   }));
+  const other: Event = { ...event('7', 'Arsenal'), league: 'E2' };
+  early.push({ ...early[3], league: 'E2' });
   const events = [
+    other,
     event('1', 'Hull'),
     event('2', 'Everton'),
     event('3', 'Fulham'),
@@ -129,7 +132,9 @@ it('applies the same rule to any model and skips matches without one early price
     D: { market: 0.3, p: 0.5 },
     A: { market: 0.3, p: 0.35 },
   }));
-  expect(rows).toHaveLength(12);
+  // Another competition is stored but never selected.
+  expect(rows).toHaveLength(15);
+  expect(rows[0]).toMatchObject({ league: 'E2', p: 0.45 });
   // The draw at 3.4 has value but falls outside odds 2–3; at most three matches remain.
   expect(picks.map((i) => rows[i].id + rows[i].side)).toEqual(['4H', '1H', '2H']);
 });
