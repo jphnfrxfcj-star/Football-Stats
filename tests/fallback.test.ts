@@ -116,7 +116,9 @@ function setup({
   const repo = {
     rateLimit: vi.fn(async () => true),
     storedSeason: vi.fn(async (leagueId?: string) =>
-      leagueId === 'free-league-b1' ? [] : [normalizeOrg(doc(), 2026, 'E0')[0]],
+      ['free-league-b1', 'free-league-p1'].includes(leagueId ?? '')
+        ? []
+        : [normalizeOrg(doc(), 2026, 'E0')[0]],
     ),
     storedLeagueHistory: vi.fn(async () => []),
   };
@@ -138,9 +140,9 @@ function setup({
 it('uses the independent schedule when CSV fails, without querying historical data', async () => {
   const { provider, repo, read } = setup();
   const f = await provider.fixtures('2026-09-18');
-  expect(f).toHaveLength(5);
+  expect(f).toHaveLength(6);
   expect(f.every((f) => f.availability?.source === 'OpenFootball')).toBe(true);
-  expect(read).toHaveBeenCalledTimes(5);
+  expect(read).toHaveBeenCalledTimes(6);
   expect(repo.storedLeagueHistory).not.toHaveBeenCalled();
 });
 it('does not hide database authentication failures behind a fallback', async () => {
@@ -235,7 +237,6 @@ it('uses independently verified seasons for automatic history without mixing in 
       const u = new URL(url),
         year = Number(u.searchParams.get('season'));
       const code = u.pathname.split('/')[3];
-      if (code === 'BSA') return new Response(null, { status: 403 });
       return new Response(
         JSON.stringify({
           matches: [
@@ -257,12 +258,15 @@ it('uses independently verified seasons for automatic history without mixing in 
   );
   const old = normalizeOrg(doc({ ...match, status: 'FINISHED' }), 2026, 'E0')[0];
   repo.storedLeagueHistory.mockResolvedValue([old] as never);
-  const data = await provider.previewRange('2026-09-18', 1);
+  const all = await provider.previewRange('2026-09-18', 1);
+  // The Eredivisie uses OpenFootball and saved history; the quota stays with the main leagues.
+  const data = all.filter((d) => d.fixture.league.id !== 'free-league-n1');
+  expect(all).toHaveLength(6);
   expect(data).toHaveLength(5);
   expect(data.every((d) => d.availability?.status === 'fallback')).toBe(true);
   expect(data[0].homeHistory).toHaveLength(1);
   expect(data[0].homeHistory[0].kickoff).toBe('2025-09-18T19:00:00Z');
-  expect(repo.rateLimit).toHaveBeenCalledTimes(11);
+  expect(repo.rateLimit).toHaveBeenCalledTimes(10);
 });
 it('marks history incomplete when a previous fixture still has no confirmed result', async () => {
   const { provider } = setup({ key: 'test-key' });

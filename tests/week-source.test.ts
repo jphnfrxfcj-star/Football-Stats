@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { MultiLeagueProvider } from '../server/providers/multi-league';
-import { divisions } from '../src/domain/competitions';
+import { divisions, espnCalendars } from '../src/domain/competitions';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -37,11 +37,11 @@ it('collects selected days in one pass per league without repairing unrequested 
   const rows = await provider.fixtures(dates);
   expect(rows.map((f) => f.sourceDate)).toEqual(['2026-12-16', '2026-12-19']);
   expect(read.mock.calls.filter(([url]) => url.includes('githubusercontent'))).toHaveLength(
-    divisions.filter((division) => division !== 'B1').length,
+    divisions.length - espnCalendars.length,
   );
-  // ESPN is only read for the Belgian schedule of the requested days, never for result repair.
+  // ESPN is only read for the Belgian and Portuguese schedule of the requested days, never for result repair.
   const espn = read.mock.calls.map(([url]) => url).filter((url) => url.includes('espn.com'));
-  expect(espn.every((url) => url.includes('/bel.1/'))).toBe(true);
+  expect(espn.every((url) => /\/(bel|por)\.1\//.test(url))).toBe(true);
   expect([...new Set(espn.map((url) => url.match(/dates=(\d+)/)![1]))].sort()).toEqual([
     '20261216',
     '20261219',

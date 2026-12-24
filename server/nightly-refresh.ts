@@ -4,7 +4,7 @@ import { serverConfig } from './config';
 import type { Fixture } from '../src/domain/models';
 import { Repository } from './repositories/supabase';
 import { ResilientFootballProvider } from './providers/resilient-football';
-import { MultiLeagueProvider } from './providers/multi-league';
+import { multiNamespace, MultiLeagueProvider } from './providers/multi-league';
 import { FootballService } from './service';
 import { sourceUnavailable } from './errors';
 import {
@@ -112,8 +112,8 @@ export async function runNightlyRefresh() {
       const { error } = await repo.db
         .from(table)
         .delete()
-        .like('cache_key', `free-football:multi:v4:${config.season}:%`)
-        .not('cache_key', 'like', `free-football:multi:v4:${config.season}:fixtures:%`);
+        .like('cache_key', `${multiNamespace(config.season)}:%`)
+        .not('cache_key', 'like', `${multiNamespace(config.season)}:fixtures:%`);
       if (error) throw new Error('Derived cache invalidation failed');
     }
     const report = { updatedAt: new Date().toISOString(), results, failed };

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { competitionLeague, divisions } from '../../src/domain/competitions';
+import {
+  competitionLeague,
+  divisions,
+  extraDivisions,
+  fixtureDivision,
+} from '../../src/domain/competitions';
 import { modelV2Estimates } from '../../server/model-v2/estimates';
 import { shadowPredictions } from '../../server/model-v2/features';
 import { predictM3 } from '../../server/m3/predict';
@@ -101,9 +106,11 @@ it('overlaps at most two league histories and preserves division order despite a
   release();
   const result = await task;
   expect(peak).toBe(2);
-  expect(called).toEqual(divisions.filter((division) => division !== 'B1'));
+  expect(called).toEqual(divisions.filter((division) => !extraDivisions.includes(division)));
   expect(Object.keys(result.fixtures)).toEqual(
-    fixtures.filter((f, i) => i !== 1 && f.league.id !== 'free-league-b1').map((f) => f.id),
+    fixtures
+      .filter((f, i) => i !== 1 && !extraDivisions.includes(fixtureDivision(f)))
+      .map((f) => f.id),
   );
   expect(result.generatedAt).toBe(new Date(before).toISOString());
 });

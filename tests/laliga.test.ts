@@ -49,6 +49,8 @@ it('exposes both leagues and routes Spanish history only through SP1 sources', a
     'Ligue 1',
     'Bundesliga',
     'Jupiler Pro League',
+    'Eredivisie',
+    'Primeira Liga',
   ]);
   await provider.history('barcelona', '2026-09-14T10:00:00Z');
   expect(urls.some((u) => u.endsWith('/SP1.csv'))).toBe(true);

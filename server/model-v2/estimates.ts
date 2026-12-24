@@ -1,4 +1,9 @@
-import { divisions, fixtureDivision, type Division } from '../../src/domain/competitions';
+import {
+  divisions,
+  extraDivisions,
+  fixtureDivision,
+  type Division,
+} from '../../src/domain/competitions';
 import type { Fixture } from '../../src/domain/models';
 import { shadowPredictions, MODEL_HASH, type ShadowMarket } from './features';
 import { HISTORY_FROM } from './shadow';
@@ -40,7 +45,7 @@ export async function modelV2Estimates(
   const targets = fixtures.filter(
     (f) =>
       f.id.startsWith('free-fixture-') &&
-      fixtureDivision(f) !== 'B1' &&
+      !extraDivisions.includes(fixtureDivision(f)) &&
       f.status === 'scheduled' &&
       f.kickoffKnown !== false &&
       Date.parse(f.kickoff) > now,

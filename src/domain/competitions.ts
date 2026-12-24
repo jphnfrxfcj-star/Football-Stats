@@ -61,9 +61,36 @@ export const competitions = {
     unibet: 'football/belgium/jupiler_pro_league',
     group: 1000094965,
   },
+  N1: {
+    name: 'Eredivisie',
+    country: 'Nederland',
+    file: 'nl',
+    timezone: 'Europe/Amsterdam',
+    espn: 'ned.1',
+    apiId: '88',
+    unibet: 'football/netherlands/eredivisie',
+    group: 1000094980,
+  },
+  P1: {
+    name: 'Primeira Liga',
+    country: 'Portugal',
+    file: 'pt',
+    timezone: 'Europe/Lisbon',
+    espn: 'por.1',
+    apiId: '94',
+    unibet: 'football/portugal/primeira_liga',
+    group: 1000095042,
+  },
 } as const;
 export type Division = keyof typeof competitions;
 export const divisions = Object.keys(competitions) as Division[];
+/**
+ * Leagues next to the five main ones. A missing source leaves only that league out, and
+ * Model 2.0 (Pro) was not measured on them, so Basis applies.
+ */
+export const extraDivisions: readonly Division[] = ['B1', 'N1', 'P1'];
+/** OpenFootball has no usable calendar here: no file for Belgium, no real dates for Portugal. */
+export const espnCalendars: readonly Division[] = ['B1', 'P1'];
 export function competitionLeague(division: Division): League {
   const c = competitions[division];
   return {
@@ -197,7 +224,80 @@ export const belgianClubs: Record<string, string[]> = {
   Waregem: ['Zulte Waregem', 'SV Zulte Waregem', 'Zulte-Waregem'],
   Westerlo: ['KVC Westerlo'],
 };
-export const additionalClubs = { ...italianClubs, ...frenchClubs, ...germanClubs, ...belgianClubs };
+export const dutchClubs: Record<string, string[]> = {
+  AZ: ['AZ Alkmaar'],
+  Ajax: ['AFC Ajax', 'Ajax Amsterdam'],
+  Cambuur: ['SC Cambuur', 'SC Cambuur-Leeuwarden', 'Cambuur Leeuwarden'],
+  'ADO Den Haag': ['Den Haag'],
+  Excelsior: ['SBV Excelsior', 'Excelsior Rotterdam'],
+  Feyenoord: ['Feyenoord Rotterdam'],
+  'Fortuna Sittard': ['For Sittard'],
+  'Go Ahead Eagles': [],
+  Groningen: ['FC Groningen'],
+  Heerenveen: ['SC Heerenveen'],
+  'NEC Nijmegen': ['Nijmegen', 'NEC'],
+  PSV: ['PSV Eindhoven'],
+  'Sparta Rotterdam': [],
+  Telstar: ['Telstar 1963', 'SC Telstar'],
+  Twente: ['FC Twente', "FC Twente '65"],
+  Utrecht: ['FC Utrecht'],
+  'Willem II': ['Willem II Tilburg'],
+  'PEC Zwolle': ['Zwolle'],
+  'Almere City': ['Almere City FC'],
+  Emmen: ['FC Emmen'],
+  Heracles: ['Heracles Almelo'],
+  'NAC Breda': ['NAC'],
+  'RKC Waalwijk': ['Waalwijk'],
+  Vitesse: ['SBV Vitesse', 'Vitesse Arnhem'],
+  Volendam: ['FC Volendam'],
+};
+export const portugueseClubs: Record<string, string[]> = {
+  'Academico Viseu': ['Académico de Viseu', 'Académico de Viseu FC', 'Académico Viseu'],
+  Alverca: ['FC Alverca'],
+  Arouca: ['FC Arouca'],
+  Benfica: ['SL Benfica', 'Sport Lisboa e Benfica'],
+  Braga: ['Sp Braga', 'Sporting Clube de Braga', 'SC Braga', 'S.C. Braga', 'Sporting Braga'],
+  'Casa Pia': ['Casa Pia AC'],
+  Estoril: ['GD Estoril Praia', 'Estoril Praia'],
+  'Estrela Amadora': ['Estrela', 'CF Estrela da Amadora', 'CF Estrela', 'Estrela da Amadora'],
+  Famalicao: ['FC Famalicão', 'FC Famalicao', 'Famalicão'],
+  'Gil Vicente': ['Gil Vicente FC'],
+  Maritimo: ['CS Marítimo', 'Marítimo', 'Marítimo Funchal'],
+  Moreirense: ['Moreirense FC'],
+  Nacional: ['CD Nacional', 'C.D. Nacional', 'Nacional Madeira'],
+  Porto: ['FC Porto'],
+  'Rio Ave': ['Rio Ave FC'],
+  'Santa Clara': ['CD Santa Clara'],
+  'Sporting CP': ['Sp Lisbon', 'Sporting Clube de Portugal', 'Sporting Lisbon'],
+  'Vitoria Guimaraes': [
+    'Guimaraes',
+    'Vitória Guimarães',
+    'Vitória de Guimarães',
+    'Vitória de Guimaraes',
+    'Vitória SC',
+  ],
+  AVS: ['AVS Futebol SAD'],
+  Boavista: ['Boavista FC'],
+  Chaves: ['GD Chaves'],
+  Farense: ['SC Farense'],
+  'Pacos Ferreira': ['FC Paços de Ferreira', 'Paços de Ferreira'],
+  Portimonense: ['Portimonense SC'],
+  Tondela: ['CD Tondela'],
+  Vizela: ['FC Vizela'],
+};
+/** Per division; England and Spain keep their own lists. */
+export const clubGroups = {
+  I1: italianClubs,
+  F1: frenchClubs,
+  D1: germanClubs,
+  B1: belgianClubs,
+  N1: dutchClubs,
+  P1: portugueseClubs,
+};
+export const additionalClubs: Record<string, string[]> = Object.assign(
+  {},
+  ...Object.values(clubGroups),
+);
 export const additionalClubName = (name: string) =>
   Object.keys(additionalClubs).find(
     (k) => k === name.trim() || additionalClubs[k].includes(name.trim()),

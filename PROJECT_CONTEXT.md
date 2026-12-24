@@ -9,6 +9,16 @@ chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatte
 
 Wedstrijden en Analyse ondersteunen B1 via Football-Data.co.uk, met Basis op de beschikbare historie. Het programma combineert het Belgische deel van de rolling fixtures-CSV met het ESPN-scorebord bel.1 per dag (`server/providers/espn-schedule.ts`): een week terug tot drie weken vooruit voor gevraagde dagen, anders zeven dagen terug en veertien vooruit, 6 uur cache. ESPN vult alleen aan: bij dezelfde wedstrijd (seizoen + thuis- en uitploeg) krijgt de CSV voorrang; uitgestelde of afgelaste wedstrijden en onbekende clubnamen worden overgeslagen, nooit geraden. ESPN-namen zoals ‘Racing Genk’ en ‘Zulte-Waregem’ staan als alias in `belgianClubs`. De resultatencontrole gebruikt ESPN bel.1. Vanaf 2026/27 blijft de sleutel seizoen plus thuis- en uitploeg stabiel bij datumwijzigingen. Voor oudere Belgische seizoenen onderscheidt de speeldatum wedstrijden tussen dezelfde ploegen. Een onbekende Belgische clubnaam of ontbrekende bron blokkeert de andere competities niet. Fase 2: Unibet België-prijzen via de Kambi-lijst `football/belgium/jupiler_pro_league` (groep 1000094965; elke wedstrijd vraagt twee nagekeken clubnamen en exact dezelfde aftrap), en België telt mee in Spotlight en de combizoeker. Onbekende Unibet-clubnamen worden gelogd als ‘Unibet club not mapped’ en nooit geraden. Pro en de Model 2.0-registratie blijven buiten België: met Pro gekozen tonen Belgische rijen Basis.
 
+## Eredivisie en Primeira Liga
+
+Sinds 24 december 2026 staan N1 en P1 in Wedstrijden, Analyse, Odds, Spotlight en Combi's, met dezelfde opzet als België (`extraDivisions` in `src/domain/competitions.ts`):
+
+- Uitslagen en statistieken: Football-Data.co.uk, vijf seizoenen. Kalender: OpenFootball `nl.1` voor Nederland; ESPN `por.1` voor Portugal (`espnCalendars`), omdat OpenFootball daar één plaatshouderdatum per speelronde geeft.
+- Een bronstoring in België, Nederland of Portugal laat alleen die competitie weg en activeert de terugvalbron niet. De terugvalbron gebruikt voor deze drie geen quotum van Football-data.org.
+- Model 2.0 (Pro) is niet op deze competities gemeten: Basis geldt. De bookmakerprijzen uit `fixtures.csv` tellen er niet mee; odds komen van Unibet.
+- Clubnamen koppelen alleen via `dutchClubs` en `portugueseClubs`. `tests/ned-por.test.ts` controleert alle clubs van de laatste vijf seizoenen en dat geen naam bij twee clubs hoort.
+- Bij een nieuwe competitie gaat de versie in `multiNamespace` omhoog, anders blijven bewaarde speeldagen zonder die competitie staan. De nachtelijke taak wist dezelfde sleutels.
+
 ## Weekendtest (vrijdagtest)
 
 `/weekend` volgt vaste onderdelen zonder inzet: slotprijsmodel 1 en 2 (1X2 en Over/Under 2,5, odds 2–3, hoogstens drie per weekend), ‘Laatste 20’ (Over 1,5, odds 1,15–1,40, minstens 3% verwacht voordeel) en het oordeel ja/twijfel/nee van de gebruiker. Opzet, historische cijfers en beperkingen staan in [docs/vrijdagtest.md](docs/vrijdagtest.md). Geen effect op Basis, Pro, odds of combi’s, en los van de W17/W10-proef.
