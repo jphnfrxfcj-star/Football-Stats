@@ -51,7 +51,7 @@ export async function runBeta(context: string) {
   } catch (error) {
     if (!(error instanceof UnibetRefused)) throw error;
     // Keep the previous list and tell the page why there is no newer one.
-    console.warn('Price beta: Unibet refused', process.env.AWS_REGION, error.message);
+    console.warn('Price beta: Unibet refused', error.message);
     await store.setJSON(startKey, { at: now, refused: true });
     return;
   }
@@ -61,5 +61,5 @@ export async function runBeta(context: string) {
     checkedAt: new Date().toISOString(),
     matches,
   } satisfies PriceBeta);
-  console.log('Price beta', process.env.AWS_REGION, events.length, matches.length);
+  console.log('Price beta', events.length, matches.length);
 }

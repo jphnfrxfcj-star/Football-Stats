@@ -133,8 +133,8 @@ export async function weekendEvents(
       if (wanted(event)) events.push(event);
     }
   }
-  for (let i = 0; i < events.length; i += 5) {
-    const batch = events.slice(i, i + 5);
+  for (let i = 0; i < events.length; i += 10) {
+    const batch = events.slice(i, i + 10);
     try {
       const raw = await read(`betoffer/event/${batch.map((e) => e.id).join(',')}.json`);
       const observedAt = new Date().toISOString();
