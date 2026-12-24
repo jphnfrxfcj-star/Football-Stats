@@ -16,6 +16,8 @@ async function runFixtureBatch(jobs: BatchJob[]) {
   }
 }
 
+type StoredCopy = { data: unknown; expires_at: string };
+type SharedRead = { keys: string[]; copies: Promise<Map<string, StoredCopy>> };
 export class Repository {
   readonly db: SupabaseClient;
   private memory = new MemoryCache();
@@ -108,17 +110,56 @@ export class Repository {
     this.assert(error);
     return keys.every((key) => data?.some((row) => row.cache_key === key));
   }
+  private reads = new Map<string, SharedRead>();
+  /**
+   * Copies asked for at the same moment are read with one query. A calculation needs dozens
+   * of documents at once, and a server opens a new connection for every parallel query.
+   */
+  private read(table: string, key: string): Promise<StoredCopy | undefined> {
+    let read = this.reads.get(table);
+    // Documents are named after their URL, and the address of one query is limited to 8 kB.
+    if (!read || read.keys.includes(key) || read.keys.join().length + key.length > 4000) {
+      const keys: string[] = [];
+      const opened: SharedRead = {
+        keys,
+        copies: Promise.resolve()
+          // After everything that continues in this same turn has asked for its copy.
+          .then(() => new Promise<void>((resolve) => process.nextTick(resolve)))
+          .then(() => {
+            if (this.reads.get(table) === opened) this.reads.delete(table);
+            return this.readCopies(table, keys);
+          }),
+      };
+      this.reads.set(table, (read = opened));
+    }
+    read.keys.push(key);
+    return read.copies.then((copies) => copies.get(key));
+  }
+  private async readCopies(table: string, keys: string[]) {
+    const now = new Date().toISOString();
+    if (keys.length === 1) {
+      const { data, error } = await this.db
+        .from(table)
+        .select('data,expires_at')
+        .eq('cache_key', keys[0])
+        .gt('expires_at', now)
+        .maybeSingle();
+      this.assert(error);
+      return new Map<string, StoredCopy>(data ? [[keys[0], data]] : []);
+    }
+    const { data, error } = await this.db
+      .from(table)
+      .select('cache_key,data,expires_at')
+      .in('cache_key', keys)
+      .gt('expires_at', now);
+    this.assert(error);
+    return new Map<string, StoredCopy>((data ?? []).map((row) => [row.cache_key, row]));
+  }
   async cached<T>(key: string, table = 'provider_cache'): Promise<T | null> {
     const localKey = `${table}:${key}`;
     const local = this.memory.get<T>(localKey);
     if (local !== null) return local;
-    const { data, error } = await this.db
-      .from(table)
-      .select('data,expires_at')
-      .eq('cache_key', key)
-      .gt('expires_at', new Date().toISOString())
-      .maybeSingle();
-    this.assert(error);
+    const data = await this.read(table, key);
     if (!data) return null;
     const expires = this.readExpiry(key, Date.parse(data.expires_at));
     if (expires <= Date.now()) return null;
