@@ -161,16 +161,19 @@ Uitklapblokken hebben een chevron rechts; uitleg opent via een ⓘ-knop in een o
 
 ## Competities en bronnen
 
-De gratis multiprovider ondersteunt vijf competities, centraal gedefinieerd in
+De gratis multiprovider ondersteunt acht competities, centraal gedefinieerd in
 `src/domain/competitions.ts`:
 
-| Divisie | Competitie     | ESPN-code | Legacy API-ID |
-| ------- | -------------- | --------- | ------------- |
-| E0      | Premier League | eng.1     | 39            |
-| SP1     | La Liga        | esp.1     | 140           |
-| I1      | Serie A        | ita.1     | 135           |
-| F1      | Ligue 1        | fra.1     | 61            |
-| D1      | Bundesliga     | ger.1     | 78            |
+| Divisie | Competitie         | ESPN-code | Legacy API-ID |
+| ------- | ------------------ | --------- | ------------- |
+| E0      | Premier League     | eng.1     | 39            |
+| SP1     | La Liga            | esp.1     | 140           |
+| I1      | Serie A            | ita.1     | 135           |
+| F1      | Ligue 1            | fra.1     | 61            |
+| D1      | Bundesliga         | ger.1     | 78            |
+| B1      | Jupiler Pro League | bel.1     | 144           |
+| N1      | Eredivisie         | ned.1     | 88            |
+| P1      | Primeira Liga      | por.1     | 94            |
 
 - **OpenFootball**: seizoensprogramma’s en beschikbare uitslagen.
 - **Football-Data.co.uk**: CSV met eindstanden, ruststanden, historie,
@@ -179,7 +182,7 @@ De gratis multiprovider ondersteunt vijf competities, centraal gedefinieerd in
   gecachet tot dinsdag 14.00 of vrijdag 18.00 UTC (`footballDataTtl`); de nachtelijke
   update hergebruikt een bewaarde kopie. Recente uitslagen komen tussendoor van ESPN.
 - **Football-data.org**: onafhankelijke terugval voor programma en uitslagen van
-  onze vijf competities. Servervariabele `FOOTBALL_DATA_ORG_KEY`; nooit `VITE_`.
+  de vijf grote competities. Servervariabele `FOOTBALL_DATA_ORG_KEY`; nooit `VITE_`.
   Huidig seizoen 15 minuten gecachet, vorig seizoen één dag; gedeeld maximum
   negen aanvragen per minuut. Geen bookmakerodds of verzonnen wedstrijdstatistieken.
   Vult ook onbekende aftrappen aan (alleen bevestigde tijden, `fillKickoffs`).
