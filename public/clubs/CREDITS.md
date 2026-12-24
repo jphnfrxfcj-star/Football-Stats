@@ -11,3 +11,5 @@ Bundesliga: ESPN-teamlogo’s via de publieke `ger.1/teams`-feed, opgehaald op 2
 Champions League 2026/27 — De aanvullende ESPN-teamlogo’s komen uit de publieke kalender `uefa.champions/scoreboard`. Opgehaald op 19 december 2026 via `https://a.espncdn.com/i/teamlogos/soccer/500/{id}.png` en bewaard als `cl-{ESPN-team-id}.v1.png`. Dezelfde rechtenvermelding geldt.
 
 Jupiler Pro League — De huidige clubs en clubs uit de beschikbare Belgische historie gebruiken ESPN-teamlogo’s uit de publieke competitiefeed `bel.1/teams`. De bestanden heten `be-{ESPN-team-id}.v1.png`. Het logo van RWD Molenbeek komt van [Wikimedia](https://en.wikipedia.org/wiki/File:RWDM_Brussels_logo.png). Dezelfde rechtenvermelding geldt.
+
+Weekendtest en slotprijsmodel — De logo’s van clubs uit de Eredivisie, Primeira Liga, Süper Lig, Super League, Scottish Premiership en de lagere divisies in Engeland, Duitsland, Spanje, Italië en Frankrijk zijn ESPN-teamlogo’s uit de publieke feeds `<competitie>/teams`. Opgehaald op 24 december 2026 via `https://a.espncdn.com/i/teamlogos/soccer/500/{id}.png`, verkleind naar 96 px en bewaard als `espn-{ESPN-team-id}.v1.png`. Dezelfde rechtenvermelding geldt.

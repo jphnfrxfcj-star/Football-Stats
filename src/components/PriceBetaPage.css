@@ -48,6 +48,24 @@
 .beta-page .beta-move strong {
   font-size: 13px;
 }
+@media (max-width: 480px) {
+  /* The movement gets its own line, so that long club names stay on one line. */
+  .beta-page .beta-matches summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .beta-page .beta-matches summary::after {
+    grid-area: 1 / 2 / span 2;
+  }
+  .beta-page .beta-move {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    max-width: none;
+    text-align: left;
+  }
+}
 .beta-page .beta-matches details[open] {
   padding-bottom: 12px;
 }

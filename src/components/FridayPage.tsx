@@ -17,6 +17,7 @@ import {
 } from '../domain/fridayReport';
 import { t, tr } from '../i18n';
 import RefreshButton from './RefreshButton';
+import WeekendTeams from './WeekendTeams';
 import { ErrorBox, Loading } from './ui';
 import './FridayPage.css';
 
@@ -63,9 +64,7 @@ function PriceSection({
           {latest.map((p) => (
             <li key={p.id}>
               <div>
-                <strong>
-                  {p.home} – {p.away}
-                </strong>
+                <WeekendTeams league={p.league} home={p.home} away={p.away} />
                 <small>
                   {leagueNames[p.league]} · {kickoffTime(p.kickoff)}
                 </small>
@@ -235,9 +234,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
                         return (
                           <li key={m.id}>
                             <div className="friday-match">
-                              <strong>
-                                {m.home} – {m.away}
-                              </strong>
+                              <WeekendTeams league={m.league} home={m.home} away={m.away} />
                               <small>
                                 {kickoffTime(m.kickoff)} · {t('odd')} {price(m.odd)}
                                 {outcome(m.hit)}
@@ -310,9 +307,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
                     .map((m) => (
                       <li key={m.id}>
                         <div>
-                          <strong>
-                            {m.home} – {m.away}
-                          </strong>
+                          <WeekendTeams league={m.league} home={m.home} away={m.away} />
                           <small>
                             {leagueNames[m.league]} · {kickoffTime(m.kickoff)}
                           </small>

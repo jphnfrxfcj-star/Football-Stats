@@ -15,6 +15,10 @@
   line-height: 1.5;
   color: var(--color-text-muted);
 }
+.friday-page .panel > .text-button {
+  display: block;
+  margin-top: 8px;
+}
 .friday-page .panel > .friday-problem {
   color: #a45a10;
   font-weight: 700;
@@ -46,9 +50,21 @@
 }
 .friday-page li small {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 12px;
   color: var(--color-text-muted);
+}
+.weekend-teams {
+  display: grid;
+  gap: 4px;
+}
+.weekend-teams > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weekend-teams .team-badge {
+  height: 24px;
 }
 .friday-choice {
   display: grid;
