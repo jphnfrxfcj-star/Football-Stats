@@ -67,8 +67,8 @@ export class MultiLeagueProvider implements FootballDataProvider {
       a.kickoff.localeCompare(b.kickoff),
     );
   }
-  fixture(id: string) {
-    return this.forTeam(id.replace(/^\d{4}-/, '').split('-vs-')[0]).fixture(id);
+  fixture(id: string, day?: string) {
+    return this.forTeam(id.replace(/^\d{4}-/, '').split('-vs-')[0]).fixture(id, day);
   }
   history(team: string, cutoff: string) {
     return this.forTeam(team).history(team, cutoff);

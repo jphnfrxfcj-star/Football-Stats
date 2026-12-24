@@ -1,6 +1,7 @@
 import { MemoryCache } from './memory-cache';
 import { preserveResult } from './preserve-result';
 import { databaseFetch, rollbackCodes } from './database-fetch';
+import { afterResponse, requestAdmitted } from '../request-scope';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ServiceError } from '../errors';
 import type { Fixture, League, ProviderRef, Team } from '../../src/domain/models';
@@ -149,6 +150,8 @@ export class Repository {
     for (const row of rows) this.memory.set('provider_cache:' + row.cache_key, row.data, expires);
   }
   async lock(key: string) {
+    // Every source request and heavy calculation starts here, so the rate limit does too.
+    await requestAdmitted();
     const { data, error } = await this.db.rpc('acquire_sync_lock', { lock_key: key });
     this.assert(error);
     return data === true;
@@ -309,6 +312,11 @@ export class Repository {
       const known = new Map((stored ?? []).map((row) => [row.id, row.data as Fixture]));
       fixtures = fixtures.map((f) => preserveResult(f, known.get(f.id)));
     }
+    // The answer is complete here; storing it only matters for later visits.
+    await afterResponse('save-fixtures', () => this.storeFixtures(fixtures));
+    return fixtures;
+  }
+  private async storeFixtures(fixtures: Fixture[]) {
     const teams = [
       ...new Map(fixtures.flatMap((f) => [f.home, f.away]).map((t) => [t.id, t])).values(),
     ];
@@ -384,7 +392,6 @@ export class Repository {
       dependents.push(() => upsert('team_match_stats', teamStats));
     }
     await runFixtureBatch(dependents);
-    return fixtures;
   }
   async withStats(fixtures: Fixture[], provider: string): Promise<Fixture[]> {
     if (!fixtures.length) return [];

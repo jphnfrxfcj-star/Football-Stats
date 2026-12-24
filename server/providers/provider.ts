@@ -9,7 +9,8 @@ export interface FootballDataProvider {
   fallbackData?(externalId: string): Promise<MatchData | null>;
   leagues(): Promise<League[]>;
   fixtures(date: string): Promise<Fixture[]>;
-  fixture(externalId: string): Promise<Fixture | null>;
+  /** `day` helps a calendar that is only read a few weeks ahead to find a later match. */
+  fixture(externalId: string, day?: string): Promise<Fixture | null>;
   history(teamExternalId: string, beforeDate: string): Promise<Fixture[]>;
   h2h(homeExternalId: string, awayExternalId: string, beforeDate: string): Promise<Fixture[]>;
   /** Optional batch with inline statistics, avoiding repeated source parsing and database writes. */

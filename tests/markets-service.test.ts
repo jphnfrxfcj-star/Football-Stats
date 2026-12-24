@@ -12,14 +12,22 @@ afterEach(() => {
 
 it('requests odds for the selected combination period and excludes fixtures that have started', async () => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date('2026-09-12T08:00:00Z'));
-  const matches = ['2026-09-12', '2026-09-20'].flatMap((date) =>
-    demoFixtures(date).map((fixture) => ({ ...demoMatch(fixture.id)!, fixture })),
-  );
-  const packed = packMarketHistory(matches);
   vi.setSystemTime(new Date('2026-09-13T08:00:00Z'));
-  const service = new FootballService({ name: 'test' } as never, {} as never);
-  vi.spyOn(service, 'cached').mockResolvedValue(packed);
+  const day = (date: string) =>
+    demoFixtures(date).map((fixture) => ({ ...demoMatch(fixture.id)!, fixture }));
+  const stored = Object.fromEntries(
+    ['2026-09-13', '2026-09-20'].map((date) => [
+      `test:markets-data:v5:${date}:1`,
+      packMarketHistory(day(date)),
+    ]),
+  );
+  vi.setSystemTime(new Date('2026-09-13T23:00:00Z'));
+  const service = new FootballService(
+    { name: 'test', cacheNamespace: 'test' } as never,
+    {
+      cached: async (key: string) => stored[key] ?? (key.includes(':fixtures:') ? [] : null),
+    } as never,
+  );
   vi.mocked(getOdds).mockResolvedValue({
     source: 'Test',
     kind: 'feed',
@@ -31,7 +39,7 @@ it('requests odds for the selected combination period and excludes fixtures that
   expect(getOdds).toHaveBeenCalledWith(
     service,
     undefined,
-    matches.filter((m) => m.fixture.kickoff.startsWith('2026-09-20')).map((m) => m.fixture),
+    day('2026-09-20').map((m) => m.fixture),
   );
   expect(result.odds.message).toBe('Some matches could not be fetched.');
 });

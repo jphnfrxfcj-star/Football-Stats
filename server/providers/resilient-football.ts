@@ -133,9 +133,9 @@ export class ResilientFootballProvider implements FootballDataProvider {
           .sort((a, b) => a.kickoff.localeCompare(b.kickoff)),
     );
   }
-  fixture(id: string) {
+  fixture(id: string, day?: string) {
     return this.resilient(
-      () => this.primary.fixture(id),
+      () => this.primary.fixture(id, day),
       async () =>
         (await Promise.all(divisions.map((d) => this.season(d))))
           .flat()

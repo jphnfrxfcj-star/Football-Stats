@@ -14,6 +14,7 @@ it.each([
   ['/odds', ['odds.js', 'odds.css']],
   ['/analyse', ['picker.js']],
   ['/match/free-fixture-42', ['match.js']],
+  ['/match/free-fixture-2026-standard-vs-st.-gilloise', ['match.js']],
   ['/match/invalid/id', []],
 ] as const)('starts data and only the requested screen assets on %s', async (pathname, files) => {
   const links: HTMLLinkElement[] = [];

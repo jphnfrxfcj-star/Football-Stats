@@ -82,9 +82,10 @@ it.each(['missing', 'failed', 'malformed'])(
 );
 
 it('does not use one empty day to suppress a multi-day request', async () => {
-  const program = vi.fn(async () => []);
-  const { svc, provider } = setup(program);
+  const { svc, provider } = setup(async () => []);
+  const later = demoFixtures('2026-12-21').map((f) => demoMatch(f.id)!);
+  provider.previewRange.mockResolvedValue(later);
+  // The first day is known to be empty; only the other two are read.
   expect((await svc.oddsBoard(date, 3)).matches).toHaveLength(4);
-  expect(provider.previewRange).toHaveBeenCalledWith(date, 3);
-  expect(program).not.toHaveBeenCalled();
+  expect(provider.previewRange).toHaveBeenCalledExactlyOnceWith('2026-12-20', 2);
 });
