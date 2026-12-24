@@ -1,6 +1,9 @@
-import type { Context } from '@netlify/functions';
+import type { Config, Context } from '@netlify/functions';
 import { runFriday, slotAt } from '../../server/friday/run';
 import { token, valid } from '../../server/weekend/run';
+
+// Unibet België often refuses the default American region for hours.
+export const config: Config = { region: 'fra' };
 
 export default async (request: Request, context: Context) => {
   const slot = slotAt(Date.now());

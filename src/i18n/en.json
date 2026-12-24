@@ -997,5 +997,7 @@
   "Slotprijsmodel bijwerken": "Refresh closing price model",
   "Slotprijsmodel bèta": "Closing price model beta",
   "Verwacht voordeel": "Expected edge",
-  "Zelfde regel, met het nieuwe model. Dat kijkt ook hoe de odds bij de vorige wedstrijden van beide ploegen bewogen.": "Same rule with the new model. It also looks at how odds moved in both teams’ previous matches."
+  "Zelfde regel, met het nieuwe model. Dat kijkt ook hoe de odds bij de vorige wedstrijden van beide ploegen bewogen.": "Same rule with the new model. It also looks at how odds moved in both teams’ previous matches.",
+  "Unibet geeft nu geen odds door. Probeer het later opnieuw.": "Unibet is not providing odds right now. Try again later.",
+  "Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.": "Unibet is not providing new odds right now. These are the last known ones."
 }

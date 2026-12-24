@@ -2,11 +2,12 @@ import type { Config } from '@netlify/functions';
 import { slotAt } from '../../server/friday/run';
 import { token } from '../../server/weekend/run';
 
-export const config: Config = { schedule: '0,10 8,11,15,18,20 * * 2,5,6' };
+export const config: Config = { schedule: '0,10 8,9,10,11,12,13,15,18,19,20,21 * * 2,5,6' };
 export default async () => {
   const slot = slotAt(Date.now());
   // Football-Data.co.uk refreshes at 18:00 UTC, so everything but the noon list waits ten
-  // minutes. The noon list runs twice; a stored list is never replaced.
+  // minutes. Later slots only matter when
+  // Unibet refused an earlier one: a stored list is never replaced.
   const minute = new Date().getUTCMinutes();
   if (!slot || (slot.mode !== 'goals' && minute < 10)) return;
   if (process.env.DEMO_MODE !== 'false' || process.env.FRIDAY_TRIAL === 'false') return;

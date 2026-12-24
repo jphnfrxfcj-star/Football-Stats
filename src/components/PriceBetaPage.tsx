@@ -71,6 +71,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
   const [data, setData] = useState<PriceBeta | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [retry, setRetry] = useState(0);
   const [league, setLeague] = useState('');
   useEffect(() => {
@@ -87,6 +88,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
         const result = (await response.json()) as PriceBetaResponse;
         if (controller.signal.aborted) return;
         if (result.data) setData(result.data);
+        setRefused(!!result.refused);
         if (result.busy && attempt < 24) timer = setTimeout(() => void read(attempt + 1), 5000);
         else {
           setBusy(false);
@@ -137,7 +139,11 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
       ) : !data ? (
         failed ? (
           <ErrorBox
-            message={t('Het slotprijsmodel kon niet worden geladen.')}
+            message={t(
+              refused
+                ? 'Unibet geeft nu geen odds door. Probeer het later opnieuw.'
+                : 'Het slotprijsmodel kon niet worden geladen.',
+            )}
             retry={() => setRetry((n) => n + 1)}
           />
         ) : (
@@ -159,6 +165,11 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
         </div>
       ) : (
         <>
+          {refused && (
+            <p className="beta-note" role="status">
+              {t('Unibet geeft nu geen nieuwe odds door. Dit zijn de laatst bekende.')}
+            </p>
+          )}
           <section className="panel">
             <div className="panel-title">
               <h2>{t('Verwacht voordeel')}</h2>

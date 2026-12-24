@@ -22,7 +22,7 @@ const local = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' });
 const shift = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 
-/** UTC slots: goals Friday 11:00, prices Friday 18:10/20:10 or Saturday 08:10, results Tuesday. */
+/** UTC windows: goals Friday 11–14, prices Friday from 18 or Saturday 8–11, results Tuesday 15. */
 export function slotAt(now: number): { friday: string; mode: Mode } | null {
   const d = new Date(now);
   const day = d.toISOString().slice(0, 10);
@@ -217,7 +217,14 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     );
     // Without rows the next slot may try again; nothing is filled in afterwards.
     const save = async (name: string, version: string, content: { rows: unknown[] }) => {
-      console.log('Friday trial', friday, name, events.length, content.rows.length);
+      console.log(
+        'Friday trial',
+        process.env.AWS_REGION,
+        friday,
+        name,
+        events.length,
+        content.rows.length,
+      );
       if (content.rows.length)
         await store.setJSON(
           `${friday}/${name}`,

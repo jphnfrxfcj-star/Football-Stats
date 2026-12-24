@@ -9,9 +9,10 @@ import {
   storeName,
   type PriceRow,
 } from './run';
-import { weekendEvents } from './unibet';
+import { UnibetRefused, weekendEvents, type Event } from './unibet';
 
 export const betaKey = 'beta/latest';
+export const startKey = 'beta/started';
 /** Prices are read again at most every half hour, and only when someone opens the page. */
 export const betaFresh = 30 * 60000;
 
@@ -38,17 +39,27 @@ export async function runBeta(context: string) {
   // The weekly file appears at varying moments, so the beta looks more often than the app does.
   const early = await source(fixturesUrl, 'friday-beta:fixtures:v1', 3 * 3600);
   const now = Date.now();
-  const { events } = await weekendEvents(
-    now,
-    now + 7 * 86400000,
-    undefined,
-    (e) => !!earlyMatch(early, e),
-  );
+  const store = getStore({ name: storeName(context), consistency: 'strong' });
+  let events: Event[];
+  try {
+    ({ events } = await weekendEvents(
+      now,
+      now + 7 * 86400000,
+      undefined,
+      (e) => !!earlyMatch(early, e),
+    ));
+  } catch (error) {
+    if (!(error instanceof UnibetRefused)) throw error;
+    // Keep the previous list and tell the page why there is no newer one.
+    console.warn('Price beta: Unibet refused', process.env.AWS_REGION, error.message);
+    await store.setJSON(startKey, { at: now, refused: true });
+    return;
+  }
   const today = new Date(now).toISOString().slice(0, 10);
   const matches = groupMatches(pricedRows(events, early, predictors(season, today).v2));
-  await getStore({ name: storeName(context), consistency: 'strong' }).setJSON(betaKey, {
+  await store.setJSON(betaKey, {
     checkedAt: new Date().toISOString(),
     matches,
   } satisfies PriceBeta);
-  console.log('Price beta', events.length, matches.length);
+  console.log('Price beta', process.env.AWS_REGION, events.length, matches.length);
 }

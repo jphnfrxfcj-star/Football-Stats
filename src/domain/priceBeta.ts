@@ -9,7 +9,12 @@ export type BetaMatch = {
 };
 export type PriceBeta = { checkedAt: string; matches: BetaMatch[] };
 /** `busy`: a new calculation is running; `data` is the previous one, if any. */
-export type PriceBetaResponse = { busy: boolean; data: PriceBeta | null };
+export type PriceBetaResponse = {
+  busy: boolean;
+  data: PriceBeta | null;
+  /** Unibet gives no odds at the moment; `data` may be older. */
+  refused?: boolean;
+};
 
 /** Expected return of one unit at this price if the closing chance is right. */
 export const expectedValue = (o: BetaOutcome) => o.close * o.odd - 1;

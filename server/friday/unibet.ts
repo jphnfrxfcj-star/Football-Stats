@@ -40,6 +40,8 @@ export type Event = {
 const ukDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' });
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Unibet refuses this server for a while, typically two to three hours. */
+export class UnibetRefused extends Error {}
 export type Reader = (path: string) => Promise<unknown>;
 export const readKambi: Reader = async (path) => {
   for (let attempt = 0; ; attempt++) {
@@ -92,14 +94,18 @@ export async function weekendEvents(
   const events: Event[] = [];
   const unmapped: string[] = [];
   const failed: string[] = [];
+  let answered = false;
   for (const [league, { path, group }] of Object.entries(feeds)) {
     let raw: unknown;
     try {
       raw = await read(`listView/football/${path}/all/matches.json`);
-    } catch {
+    } catch (error) {
       failed.push(league);
+      // Three refusals in a row mean the feed is closed to us now; asking on would not help.
+      if (failed.length === 3 && !answered) throw new UnibetRefused(String(error));
       continue;
     }
+    answered = true;
     const rows = valid((raw as { events?: unknown }).events, z.object({ event: eventSchema })).map(
       (row) => row.event,
     );

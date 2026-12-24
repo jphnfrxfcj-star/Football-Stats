@@ -3,7 +3,7 @@ import { handle } from '../netlify/functions/price-beta';
 import { groupMatches } from '../server/friday/beta';
 import type { Match } from '../server/friday/model';
 import { priceRows, type PriceRow } from '../server/friday/run';
-import type { Event } from '../server/friday/unibet';
+import { weekendEvents, type Event } from '../server/friday/unibet';
 import { bestPrices, largestMove, type BetaMatch } from '../src/domain/priceBeta';
 
 const now = Date.parse('2027-01-08T19:00:00Z');
@@ -75,6 +75,19 @@ it('starts at most one calculation per five minutes and keeps the previous resul
   expect(await call(now + 40 * 60000)).toEqual({ busy: true, data: first });
   expect(await call(now + 80 * 60000, false)).toEqual({ busy: false, data: first });
   expect(starts).toBe(3);
+  // A refusal ends the waiting at once, keeps the old list and pauses new attempts.
+  store.data.set('beta/started', { at: now + 90 * 60000, refused: true });
+  expect(await call(now + 91 * 60000)).toEqual({ busy: false, data: first, refused: true });
+  expect(starts).toBe(3);
+});
+it('stops after three refused lists instead of storing an empty weekend', async () => {
+  let asked = 0;
+  const refuse = async () => {
+    asked++;
+    throw Error('http-410');
+  };
+  await expect(weekendEvents(now, now + 86400000, refuse)).rejects.toThrow('http-410');
+  expect(asked).toBe(3);
 });
 
 it('applies the same rule to any model and skips matches without one early price row', () => {
