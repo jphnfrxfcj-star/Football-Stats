@@ -82,7 +82,13 @@ export function eventPrices(raw: unknown, id: string): Event['prices'] {
 }
 
 /** Every open match between `from` and `to`, with current prices. */
-export async function weekendEvents(from: number, to: number, read: Reader = readKambi) {
+export async function weekendEvents(
+  from: number,
+  to: number,
+  read: Reader = readKambi,
+  /** Skips the price request for matches that are not needed. */
+  wanted: (event: Event) => boolean = () => true,
+) {
   const events: Event[] = [];
   const unmapped: string[] = [];
   const failed: string[] = [];
@@ -107,7 +113,7 @@ export async function weekendEvents(from: number, to: number, read: Reader = rea
         unmapped.push(`${league}: ${e.homeName} - ${e.awayName}`);
         continue;
       }
-      events.push({
+      const event: Event = {
         id: String(e.id),
         league,
         home,
@@ -117,7 +123,8 @@ export async function weekendEvents(from: number, to: number, read: Reader = rea
         date: ukDay.format(start),
         prices: {},
         observedAt: null,
-      });
+      };
+      if (wanted(event)) events.push(event);
     }
   }
   for (let i = 0; i < events.length; i += 5) {

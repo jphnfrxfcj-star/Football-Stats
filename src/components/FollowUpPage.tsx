@@ -1,4 +1,12 @@
-import { Activity, Brain, ChevronRight, FlaskConical, Layers3, Trophy } from 'lucide-react';
+import {
+  Activity,
+  Brain,
+  ChevronRight,
+  FlaskConical,
+  Layers3,
+  TrendingDown,
+  Trophy,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ShadowReport } from '../../server/model-v2/report';
 import { api, isDemo } from '../api';
@@ -179,9 +187,15 @@ export default function FollowUpPage({
             <Row
               icon={<FlaskConical size={18} />}
               title="Weekendtest"
-              about="Jouw gevoel naast twee modellen"
+              about="Jouw gevoel naast drie modellen"
               status={weekend}
               onClick={() => navigate('/weekend')}
+            />
+            <Row
+              icon={<TrendingDown size={18} />}
+              title="Slotprijsmodel bèta"
+              about="Raadpleeg het nieuwe model per wedstrijd"
+              onClick={() => navigate('/slotprijs')}
             />
             <Row
               icon={<Trophy size={18} />}

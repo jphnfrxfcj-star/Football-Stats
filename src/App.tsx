@@ -26,6 +26,7 @@ const MatchPage = lazy(() => import('./components/MatchPage'));
 const CombinationsPage = lazy(() => import('./components/CombinationsPage'));
 const MatchPicker = lazy(() => import('./components/MatchPicker'));
 const OddsPage = lazy(() => import('./components/OddsPage'));
+const PriceBetaPage = lazy(() => import('./components/PriceBetaPage'));
 const FridayPage = lazy(() => import('./components/FridayPage'));
 const FollowUpPage = lazy(() => import('./components/FollowUpPage'));
 const ComboTrialPage = lazy(() => import('./components/ComboTrialPage'));
@@ -107,7 +108,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', listener);
   }, [method]);
   const matchId = route.startsWith('/match/') ? decodeURIComponent(route.slice(7)) : null;
-  const followUp = ['/opvolging', '/weekend', '/combiproef', '/model-v2'].includes(route);
+  const followUp = ['/opvolging', '/weekend', '/slotprijs', '/combiproef', '/model-v2'].includes(
+    route,
+  );
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -297,6 +300,8 @@ export default function App() {
                     <ModelV2Page navigate={navigate} />
                   ) : path === '/weekend' ? (
                     <FridayPage navigate={navigate} />
+                  ) : path === '/slotprijs' ? (
+                    <PriceBetaPage navigate={navigate} />
                   ) : path === '/combiproef' ? (
                     <ComboTrialPage navigate={navigate} />
                   ) : path === '/opvolging' ? (

@@ -31,6 +31,8 @@ export type FridayWeek = {
   friday: string;
   goals: GoalMatch[] | null;
   prices: PricePick[] | null;
+  /** Same rule, closing price model 2. */
+  prices2: PricePick[] | null;
 };
 export type Judgements = Record<string, Record<string, { v: Verdict; at: string }>>;
 

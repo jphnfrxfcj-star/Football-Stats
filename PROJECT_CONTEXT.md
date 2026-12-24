@@ -1,6 +1,6 @@
 # Matchday — projectcontext en AI-overdracht
 
-Laatst inhoudelijk bijgewerkt: 22 december 2026. Dit document beschrijft de
+Laatst inhoudelijk bijgewerkt: 24 december 2026. Dit document beschrijft de
 huidige app en de afspraken achter de implementatie. Lees dit eerst in een nieuwe
 AI-sessie; inspecteer daarna alleen de relevante code. Oude chatberichten en de
 chronologische toevoegingen in README.md kunnen verouderde tussenstappen bevatten.
@@ -11,9 +11,11 @@ Wedstrijden en Analyse ondersteunen B1 via Football-Data.co.uk, met Basis op de 
 
 ## Weekendtest (vrijdagtest)
 
-`/weekend` volgt drie vaste onderdelen zonder inzet: het slotprijsmodel (1X2 en Over/Under 2,5, odds 2–3, hoogstens drie per weekend), ‘Laatste 20’ (Over 1,5, odds 1,15–1,40, minstens 3% verwacht voordeel) en het oordeel ja/twijfel/nee van de gebruiker. Opzet, historische cijfers en beperkingen staan in [docs/vrijdagtest.md](docs/vrijdagtest.md). Geen effect op Basis, Pro, odds of combi’s, en los van de W17/W10-proef.
+`/weekend` volgt vier vaste onderdelen zonder inzet: slotprijsmodel 1 en 2 (1X2 en Over/Under 2,5, odds 2–3, hoogstens drie per weekend), ‘Laatste 20’ (Over 1,5, odds 1,15–1,40, minstens 3% verwacht voordeel) en het oordeel ja/twijfel/nee van de gebruiker. Opzet, historische cijfers en beperkingen staan in [docs/vrijdagtest.md](docs/vrijdagtest.md). Geen effect op Basis, Pro, odds of combi’s, en los van de W17/W10-proef.
 
 - `netlify/functions/friday-trial.ts` start `friday-trial-background.ts` (`server/friday/run.ts`): vrijdag 11.00 UTC Over 1,5; vrijdag 18.10 en 20.10 of zaterdag 08.10 UTC de slotprijskeuzes, na de vrijdagse update van Football-Data; dinsdag 15.00 UTC en bij elke andere run de uitslagen. Een registratie is onveranderlijk. Uitzetten: `FRIDAY_TRIAL=false`.
+- Slotprijsmodel 2 (`model2.ts`, `model2.json`, `state2.json`, training in `scripts/friday/train2.py`) loopt mee met dezelfde wedstrijden, prijzen en regel als versie 1 en staat apart in `<vrijdag>/prices2`.
+- `/slotprijs` leest `/proef/slotprijs` (`price-beta.ts`). Bij openen start hoogstens één berekening per vijf minuten, en alleen als de vorige ouder is dan een half uur (`price-beta-background.ts`). De bèta overschrijft `beta/latest`, telt niet mee in de test en leest `fixtures.csv` hoogstens elke drie uur.
 - 18 competities. Unibet-namen koppelen alleen via de nagekeken lijst in `server/friday/clubs.ts`; onbekende namen staan in `unmapped` van de registratie. De modellen (`model.json`, beginstand `state.json`) gelden voor 2026/27; hertrain ze vóór een nieuw seizoen met `scripts/friday/`.
 - Opslag in Netlify Blobs `matchday-friday-v1` (previews: `matchday-friday-test`). Oordelen staan apart (`…-oordeel`) onder de hash van een willekeurige browsercode. `/proef/oordeel` controleert de aftrap met de serverklok. Geen account of persoonsgegevens.
 
@@ -85,6 +87,7 @@ met voorkeur voor Unibet België en geen dure verplichte voetbal-API-licentie.
 | `/model-v2`   | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                                                                 |
 | `/opvolging`  | Overzicht van alle tests en metingen met hun status; menu-item op elk toestel. Op telefoon en tablet vervangt het ‘Model’ in de tabbalk; ‘Ons model’ staat daar in deze lijst. |
 | `/weekend`    | Weekendtest: eigen oordeel over Over 1,5, slotprijsmodel en ‘Laatste 20’ met tussenstand.                                                                                      |
+| `/slotprijs`  | Bèta: slotprijsmodel 2 per wedstrijd met de odds van Unibet van dat moment.                                                                                                    |
 | `/combiproef` | De virtuele W17/W10-weekendproef (stond eerder bovenaan `/model-v2`).                                                                                                          |
 
 ‘Ons model’ opent een uitlegvenster. ‘Matchanalyse’ mag niet hetzelfde modelvenster

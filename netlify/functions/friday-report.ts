@@ -1,6 +1,6 @@
 import type { Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
-import type { FridayWeek } from '../../src/domain/fridayReport';
+import type { FridayWeek, PricePick } from '../../src/domain/fridayReport';
 import {
   storeName,
   type GoalsRecord,
@@ -12,12 +12,41 @@ const judged = ['E0', 'SP1', 'I1', 'D1', 'F1', 'B1'];
 export const forJudgement = (row: { league: string; over: number }) =>
   judged.includes(row.league) && row.over >= 1.15 && row.over <= 1.4;
 
+function pricePicks(record: PriceRecord | null, results: Results | null): PricePick[] | null {
+  if (!record) return null;
+  return record.picks.map((index) => {
+    const r = record.rows[index];
+    const match = results?.matches[r.id];
+    const [x, y] = match?.goals ?? [0, 0];
+    const won = {
+      H: x > y,
+      D: x === y,
+      A: x < y,
+      '>2.5': x + y > 2.5,
+      '<2.5': x + y < 2.5,
+    }[r.side];
+    const closing = match?.closing[r.side];
+    return {
+      id: r.id,
+      league: r.league,
+      home: r.names[0],
+      away: r.names[1],
+      kickoff: r.kickoff,
+      side: r.side,
+      odd: r.odd,
+      p: r.p,
+      hit: match ? !!won : null,
+      value: closing === undefined ? null : closing * r.odd - 1,
+    };
+  });
+}
+
 export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list' | 'get'>) {
   const keys = new Set((await store.list()).blobs.map((b) => b.key));
   const days = [
     ...new Set(
       [...keys]
-        .filter((k) => /^\d{4}-\d{2}-\d{2}\/(goals|prices)$/.test(k))
+        .filter((k) => /^\d{4}-\d{2}-\d{2}\/(goals|prices|prices2)$/.test(k))
         .map((k) => k.slice(0, 10)),
     ),
   ].sort();
@@ -28,9 +57,10 @@ export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list
     weeks.push(
       ...(await Promise.all(
         days.slice(i, i + 6).map(async (friday) => {
-          const [goals, prices, results] = await Promise.all([
+          const [goals, prices, prices2, results] = await Promise.all([
             read<GoalsRecord>(friday + '/goals'),
             read<PriceRecord>(friday + '/prices'),
+            read<PriceRecord>(friday + '/prices2'),
             read<Results>(friday + '/results'),
           ]);
           const total = (id: string) => {
@@ -54,32 +84,8 @@ export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list
                   judge: forJudgement(r),
                   hit: total(r.id) === null ? null : total(r.id)! >= 2,
                 })) ?? null,
-            prices:
-              prices?.picks.map((index) => {
-                const r = prices.rows[index];
-                const match = results?.matches[r.id];
-                const [x, y] = match?.goals ?? [0, 0];
-                const won = {
-                  H: x > y,
-                  D: x === y,
-                  A: x < y,
-                  '>2.5': x + y > 2.5,
-                  '<2.5': x + y < 2.5,
-                }[r.side];
-                const closing = match?.closing[r.side];
-                return {
-                  id: r.id,
-                  league: r.league,
-                  home: r.names[0],
-                  away: r.names[1],
-                  kickoff: r.kickoff,
-                  side: r.side,
-                  odd: r.odd,
-                  p: r.p,
-                  hit: match ? !!won : null,
-                  value: closing === undefined ? null : closing * r.odd - 1,
-                };
-              }) ?? null,
+            prices: pricePicks(prices, results),
+            prices2: pricePicks(prices2, results),
           };
         }),
       )),

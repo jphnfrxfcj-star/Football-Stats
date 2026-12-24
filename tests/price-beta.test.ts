@@ -1,0 +1,120 @@
+import { expect, it } from 'vitest';
+import { handle } from '../netlify/functions/price-beta';
+import { groupMatches } from '../server/friday/beta';
+import type { Match } from '../server/friday/model';
+import { priceRows, type PriceRow } from '../server/friday/run';
+import type { Event } from '../server/friday/unibet';
+import { bestPrices, largestMove, type BetaMatch } from '../src/domain/priceBeta';
+
+const now = Date.parse('2027-01-08T19:00:00Z');
+const kickoff = '2027-01-09T15:00:00.000Z';
+const outcome = (side: string, odd: number, close: number, chance = 0.4) => ({
+  side,
+  odd,
+  now: chance,
+  close,
+});
+const match = (id: string, outcomes: BetaMatch['outcomes'], at = kickoff): BetaMatch => ({
+  id,
+  league: 'E0',
+  home: 'Hull City',
+  away: 'Leeds United',
+  kickoff: at,
+  outcomes,
+});
+
+it('lists one positive price per coming match within the tested range', () => {
+  const rows = bestPrices(
+    [
+      match('1', [outcome('H', 2.6, 0.4), outcome('A', 2.7, 0.4)]),
+      match('2', [outcome('H', 2.4, 0.4)]),
+      match('3', [outcome('H', 6, 0.4)]),
+      match('4', [outcome('H', 2.6, 0.5)], '2027-01-08T18:00:00.000Z'),
+      match('5', [outcome('H', 2.8, 0.4)]),
+    ],
+    now,
+  );
+  expect(rows.map((r) => [r.match.id, r.outcome.side])).toEqual([
+    ['5', 'H'],
+    ['1', 'A'],
+  ]);
+  expect(largestMove(match('1', [outcome('H', 2, 0.41), outcome('A', 2, 0.37)])).side).toBe('A');
+});
+
+function memory(initial: Record<string, unknown> = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    data,
+    get: async (key: string) => data.get(key) ?? null,
+    getWithMetadata: async (key: string) =>
+      data.has(key) ? { data: data.get(key), etag: 'e' } : null,
+    setJSON: async (key: string, value: unknown) => {
+      data.set(key, value);
+      return { modified: true };
+    },
+  };
+}
+it('starts at most one calculation per five minutes and keeps the previous result', async () => {
+  const store = memory();
+  let starts = 0;
+  const call = (at: number, ok = true) =>
+    handle(
+      store as never,
+      async () => {
+        starts++;
+        return ok;
+      },
+      at,
+    );
+  expect(await call(now)).toEqual({ busy: true, data: null });
+  expect(await call(now + 60000)).toEqual({ busy: true, data: null });
+  expect(starts).toBe(1);
+  const first = { checkedAt: new Date(now + 90000).toISOString(), matches: [] };
+  store.data.set('beta/latest', first);
+  expect(await call(now + 120000)).toEqual({ busy: false, data: first });
+  expect(await call(now + 40 * 60000)).toEqual({ busy: true, data: first });
+  expect(await call(now + 80 * 60000, false)).toEqual({ busy: false, data: first });
+  expect(starts).toBe(3);
+});
+
+it('applies the same rule to any model and skips matches without one early price row', () => {
+  const event = (id: string, home: string, date = '2027-01-09'): Event => ({
+    id,
+    league: 'E0',
+    home,
+    away: 'Leeds',
+    names: [home, 'Leeds United'],
+    kickoff,
+    date,
+    prices: { H: 2.5, D: 3.4, A: 2.9 },
+    observedAt: null,
+  });
+  const early = ['Hull', 'Everton', 'Fulham', 'Arsenal'].map((home): Match => ({
+    league: 'E0',
+    date: '2027-01-09',
+    home,
+    away: 'Leeds',
+    goals: null,
+    stats: [],
+    prices: {},
+  }));
+  const events = [
+    event('1', 'Hull'),
+    event('2', 'Everton'),
+    event('3', 'Fulham'),
+    event('4', 'Arsenal'),
+    event('5', 'Chelsea'),
+    event('6', 'Hull', '2027-01-10'),
+  ];
+  const { rows, picks } = priceRows(events, early, '2027-01-08', now, (m) => ({
+    H: { market: 0.4, p: m.home === 'Arsenal' ? 0.45 : 0.41 },
+    D: { market: 0.3, p: 0.5 },
+    A: { market: 0.3, p: 0.35 },
+  }));
+  expect(rows).toHaveLength(12);
+  // The draw at 3.4 has value but falls outside odds 2–3; at most three matches remain.
+  expect(picks.map((i) => rows[i].id + rows[i].side)).toEqual(['4H', '1H', '2H']);
+  const grouped = groupMatches(rows as PriceRow[]);
+  expect(grouped).toHaveLength(4);
+  expect(grouped[0].outcomes[0]).toEqual({ side: 'H', odd: 2.5, now: 0.4, close: 0.41 });
+});
