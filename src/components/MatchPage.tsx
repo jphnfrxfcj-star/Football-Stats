@@ -278,6 +278,7 @@ export default function MatchPage({
           response={response}
           refreshKey={retry}
           onLoadingChange={setOddsLoading}
+          navigate={navigate}
         />
       )}
       <MatchRecap fixture={f} />

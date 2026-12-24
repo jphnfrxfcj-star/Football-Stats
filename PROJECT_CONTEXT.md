@@ -32,6 +32,13 @@ Sinds 24 december 2026 staan N1 en P1 in Wedstrijden, Analyse, Odds, Spotlight e
 - Training en vastlegging gebruiken 18 competities; keuzes, oordelen en de standaardweergave van de bèta alleen de acht doelcompetities (`ownLeagues` in `src/domain/fridayReport.ts`). Unibet-namen koppelen alleen via de nagekeken lijst in `src/domain/weekend-clubs.ts`; onbekende namen staan in `unmapped` van de registratie. De modellen (`model.json`, beginstand `state.json`) gelden voor 2026/27; hertrain ze vóór een nieuw seizoen met `scripts/friday/`. Alle clubs in die lijst hebben een lokaal logo (`src/domain/weekend-logos.ts`); voeg bij een nieuwe club ook het logo toe.
 - Opslag in Netlify Blobs `matchday-friday-v1` (previews: `matchday-friday-test`). Oordelen staan apart (`…-oordeel`) onder de hash van een willekeurige browsercode. `/proef/oordeel` controleert de aftrap met de serverklok. Geen account of persoonsgegevens.
 
+## Mijn bets
+
+- `/bets` leest en schrijft `/proef/bets` (`netlify/functions/bets.ts`). Een bet telt één tot twaalf duels uit de acht competities, hoogstens één markt per duel, met eigen odd en een optionele inzet. Noteren gaat vanuit de marktenlijst in de matchanalyse (‘Noteer als bet’); het concept staat in `localStorage` (`matchday:bet-draft`).
+- De serverklok weigert een bet als een van de duels al begonnen is. Opslag in Netlify Blobs `matchday-friday-v1-bets` onder de hash van dezelfde anonieme browsercode als de oordelen. Geen account, naam of bookmakerlogin; de gebruiker kan elke bet verwijderen.
+- Bij het openen vult de server uitslagen en slotkansen aan uit het seizoensbestand van Football-Data (dinsdag en vrijdag). De slotkans is `AvgC` zonder marge. Voor Over 1,5 bestaat die prijs niet en telt de laatste bewaarde dagprijs vóór de aftrap; andere markten tonen geen slotprijs.
+- ‘Tegenover slot’ is de slotkans maal de eigen odd, min één, per duel. Een verloren combi verandert de score van de andere duels niet. De pagina geeft geen advies en verandert geen model.
+
 ## Basis en Pro vergelijken
 
 Odds toont één kans per rij. De kolomkop noemt het model. Bij terugval van Pro op Basis staat Basis onder het percentage. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Odds haalt alleen bij keuze Pro en een ondersteunde markt de gedeelde dagschattingen op. De vergelijking in Matchanalyse blijft bij beide keuzes beschikbaar. Dit heeft geen invloed op de registraties of de combiregels.
@@ -99,6 +106,7 @@ met voorkeur voor Unibet België en geen dure verplichte voetbal-API-licentie.
 | `/odds`       | Apart geladen marktenoverzicht per geschatte modelkans, met beschikbare bookmakerprijzen en een link naar de analyse.                                                          |
 | `/model-v2`   | Dashboard van de Model 2.0-proef: registraties, dekking en vergelijking met het huidige model.                                                                                 |
 | `/opvolging`  | Overzicht van alle tests en metingen met hun status; menu-item op elk toestel. Op telefoon en tablet vervangt het ‘Model’ in de tabbalk; ‘Ons model’ staat daar in deze lijst. |
+| `/bets`       | Mijn bets: eigen bets noteren vóór de aftrap en vergelijken met de slotprijs.                                                                                                  |
 | `/weekend`    | Weekendtest: eigen oordeel over Over 1,5, slotprijsmodel en ‘Laatste 20’ met tussenstand.                                                                                      |
 | `/slotprijs`  | Bèta: slotprijsmodel 2 per wedstrijd met de odds van Unibet van dat moment.                                                                                                    |
 | `/combiproef` | De virtuele W17/W10-weekendproef (stond eerder bovenaan `/model-v2`).                                                                                                          |

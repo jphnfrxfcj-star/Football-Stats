@@ -147,3 +147,18 @@
     margin-top: 10px;
   }
 }
+@media (max-width: 480px) {
+  /* The choice gets its own line, so that long club names stay on one line. */
+  .friday-page .friday-picks li {
+    display: grid;
+    gap: 4px;
+  }
+  .friday-page .friday-picks li > :last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    max-width: none;
+    text-align: left;
+  }
+}

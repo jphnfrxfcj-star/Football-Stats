@@ -5,12 +5,14 @@ import {
   ChevronRight,
   FlaskConical,
   Layers3,
+  NotebookPen,
   TrendingDown,
   Trophy,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ShadowReport } from '../../server/model-v2/report';
 import { api, isDemo } from '../api';
+import { betResult, type Bet } from '../domain/bets';
 import type { DailyOdds } from '../domain/dailyOdds';
 import type { FridayWeek, Judgements } from '../domain/fridayReport';
 import type { Weekend } from '../domain/weekendReport';
@@ -119,6 +121,7 @@ export default function FollowUpPage({
   const [combos, setCombos] = useState<Status>(null);
   const [model, setModel] = useState<Status>(null);
   const [daily, setDaily] = useState<Status>(null);
+  const [bets, setBets] = useState<Status>(null);
   const saved = useComboHistory().combos.length;
   useEffect(() => {
     if (isDemo || !active) return;
@@ -144,6 +147,21 @@ export default function FollowUpPage({
           : Promise.resolve({}),
       ]).then(([weeks, mine]) => weekendStatus(weeks, mine, Date.now())),
       setWeekend,
+    );
+    void show(
+      (code
+        ? (read('/proef/bets', { 'x-proef-code': code }) as Promise<Bet[]>)
+        : Promise.resolve([])
+      ).then((rows) => {
+        const open = rows.filter((b) => betResult(b) === 'open').length;
+        return {
+          state: 'running',
+          text: rows.length
+            ? tr('{0} open · {1} afgerond', [open, rows.length - open])
+            : 'Nog geen bets genoteerd.',
+        };
+      }),
+      setBets,
     );
     void show(
       (read('/.netlify/functions/weekend-report') as Promise<Weekend[]>).then((rows) => {
@@ -196,12 +214,13 @@ export default function FollowUpPage({
           !isDemo && (
             <RefreshButton
               label="Opvolging bijwerken"
-              loading={!weekend || !combos || !model || !daily}
+              loading={!weekend || !combos || !model || !daily || !bets}
               onClick={() => {
                 setWeekend(null);
                 setCombos(null);
                 setModel(null);
                 setDaily(null);
+                setBets(null);
                 setRetry((n) => n + 1);
               }}
             />
@@ -211,6 +230,13 @@ export default function FollowUpPage({
       <ul className="panel follow-list">
         {!isDemo && (
           <>
+            <Row
+              icon={<NotebookPen size={18} />}
+              title="Mijn bets"
+              about="Jouw odds naast de slotprijs"
+              status={bets}
+              onClick={() => navigate('/bets')}
+            />
             <Row
               icon={<FlaskConical size={18} />}
               title="Weekendtest"
