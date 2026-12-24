@@ -23,13 +23,28 @@ export function serverConfig(env: NodeJS.ProcessEnv = process.env) {
   if (
     provider === 'free-football' &&
     env.SUPPORTED_LEAGUE_ID &&
-    !['39', 'E0', '140', 'SP1', '135', 'I1', '61', 'F1', '78', 'D1', '144', 'B1'].includes(
-      env.SUPPORTED_LEAGUE_ID,
-    )
+    ![
+      '39',
+      'E0',
+      '140',
+      'SP1',
+      '135',
+      'I1',
+      '61',
+      'F1',
+      '78',
+      'D1',
+      '144',
+      'B1',
+      '88',
+      'N1',
+      '94',
+      'P1',
+    ].includes(env.SUPPORTED_LEAGUE_ID)
   )
     throw new ServiceError(
       'LEAGUE_UNSUPPORTED',
-      'De gratis bron ondersteunt Premier League, La Liga, Serie A, Ligue 1, Bundesliga en Jupiler Pro League.',
+      'De gratis bron ondersteunt Premier League, La Liga, Serie A, Ligue 1, Bundesliga, Jupiler Pro League, Eredivisie en Primeira Liga.',
     );
   const missing = names.filter((name) => !env[name]?.trim());
   if (missing.length)

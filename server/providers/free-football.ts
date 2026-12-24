@@ -3,6 +3,7 @@ import {
   additionalClubs,
   competitions,
   competitionLeague,
+  espnCalendars,
   type Division,
 } from '../../src/domain/competitions';
 export type { Division } from '../../src/domain/competitions';
@@ -579,7 +580,7 @@ export class FreeFootballProvider implements FootballDataProvider {
       this.division,
     );
   }
-  /** Scheduled ESPN events for upcoming days (Belgium); a missing day never blocks the rest. */
+  /** Scheduled ESPN events for upcoming days (Belgium, Portugal); a missing day never blocks the rest. */
   private async espnSchedule(date?: string | readonly string[]) {
     const days = espnScheduleDates(date);
     const rows: Fixture[] = [];
@@ -608,9 +609,9 @@ export class FreeFootballProvider implements FootballDataProvider {
     const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[this.division].file}.1.json`;
     const fixtureUrl = 'https://www.football-data.co.uk/fixtures.csv';
     const [schedule, results, upcoming] = await Promise.all([
-      // The current Belgian OpenFootball file is unavailable. ESPN's scoreboard fills the
+      // ESPN's scoreboard replaces a missing or dateless OpenFootball calendar and fills the
       // days beyond the short Football-Data horizon; the CSV keeps priority where both exist.
-      this.division === 'B1'
+      espnCalendars.includes(this.division)
         ? this.espnSchedule(date)
         : this.doc(url, 21600).then((d) => normalizeSchedule(d, this.year, url, this.division)),
       this.results(this.year),

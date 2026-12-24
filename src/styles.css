@@ -116,6 +116,7 @@ p {
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   z-index: 20;
 }
 .brand {
@@ -4570,7 +4571,7 @@ body {
 .league-nav {
   font-size: 13px;
   color: #2b3532;
-  padding: 9px 14px;
+  padding: 6px 14px;
 }
 .engine-card {
   display: none;

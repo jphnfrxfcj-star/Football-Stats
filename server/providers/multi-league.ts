@@ -1,22 +1,18 @@
 import type { OrgSeasonReader } from './football-data-org';
-import {
-  divisions,
-  italianClubs,
-  frenchClubs,
-  germanClubs,
-  belgianClubs,
-} from '../../src/domain/competitions';
+import { clubGroups, divisions, extraDivisions } from '../../src/domain/competitions';
 import { FreeFootballProvider, type SourceReader } from './free-football';
 import { spanishClubs, spanishSlug } from '../../src/domain/spanish-clubs';
 import type { FootballDataProvider } from './provider';
 import { ServiceError, sourceUnavailable } from '../errors';
 import type { Fixture } from '../../src/domain/models';
+/** Raise the version when leagues are added: stored days must then be read again. */
+export const multiNamespace = (year: number) => `free-football:multi:v6:${year}`;
 export class MultiLeagueProvider implements FootballDataProvider {
   readonly name = 'free-football';
   readonly fixtureIdPrefix = 'free-fixture-';
   readonly statisticsProvider = 'football-data-co-uk';
   readonly label =
-    'OpenFootball + Football-Data.co.uk + ESPN · Premier League · La Liga · Serie A · Ligue 1 · Bundesliga · Jupiler Pro League';
+    'OpenFootball + Football-Data.co.uk + ESPN · Premier League · La Liga · Serie A · Ligue 1 · Bundesliga · Jupiler Pro League · Eredivisie · Primeira Liga';
   readonly warnings = [
     'Periodieke bronupdates, geen livescores.',
     'Maximaal vijf seizoenen per competitie; gepromoveerde teams kunnen minder historie hebben.',
@@ -24,15 +20,15 @@ export class MultiLeagueProvider implements FootballDataProvider {
   readonly cacheNamespace: string;
   private providers: FreeFootballProvider[];
   constructor(year: number, read?: SourceReader, org?: OrgSeasonReader) {
-    this.cacheNamespace = `free-football:multi:v5:${year}`;
+    this.cacheNamespace = multiNamespace(year);
     this.providers = divisions.map((d) => new FreeFootballProvider(year, read, d, org));
   }
   private forTeam(slug: string) {
-    const groups = [spanishClubs, italianClubs, frenchClubs, germanClubs, belgianClubs];
-    const index = groups.findIndex((clubs) =>
+    const groups = Object.entries({ SP1: spanishClubs, ...clubGroups });
+    const division = groups.find(([, clubs]) =>
       Object.keys(clubs).some((n) => spanishSlug(n) === slug),
-    );
-    return this.providers[index < 0 ? 0 : index + 1];
+    )?.[0];
+    return this.providers.find((p) => p.division === (division ?? 'E0'))!;
   }
   private async leagueRows<T>(
     read: (provider: FreeFootballProvider) => Promise<T[]>,
@@ -44,7 +40,7 @@ export class MultiLeagueProvider implements FootballDataProvider {
             return await read(provider);
           } catch (error) {
             if (
-              provider.division !== 'B1' ||
+              !extraDivisions.includes(provider.division) ||
               !(
                 sourceUnavailable(error) ||
                 (error instanceof ServiceError &&
@@ -52,7 +48,8 @@ export class MultiLeagueProvider implements FootballDataProvider {
               )
             )
               throw error;
-            console.warn('Belgian league data unavailable', {
+            console.warn('Extra league data unavailable', {
+              division: provider.division,
               code: error instanceof ServiceError ? error.code : 'busy',
             });
             return [];

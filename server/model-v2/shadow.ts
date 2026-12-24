@@ -1,4 +1,9 @@
-import { divisions, fixtureDivision, type Division } from '../../src/domain/competitions';
+import {
+  divisions,
+  extraDivisions,
+  fixtureDivision,
+  type Division,
+} from '../../src/domain/competitions';
 import type { Fixture } from '../../src/domain/models';
 import type { OddsQuote } from '../../src/domain/spotlight';
 import { MODEL_HASH, shadowPredictions, verifiedArtifact, type ShadowPrediction } from './features';
@@ -110,7 +115,8 @@ export async function runShadow(
     const seen = new Map<string, Fixture>();
     for (const date of dates)
       for (const f of await sources.fixtures(date))
-        if (f.id.startsWith('free-fixture-') && fixtureDivision(f) !== 'B1') seen.set(f.id, f);
+        if (f.id.startsWith('free-fixture-') && !extraDivisions.includes(fixtureDivision(f)))
+          seen.set(f.id, f);
     const fixtures = [...seen.values()];
     report.seen = fixtures.length;
     await store.upsertRegister(

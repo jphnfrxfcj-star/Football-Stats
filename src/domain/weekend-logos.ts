@@ -7,8 +7,6 @@ import { clubName } from './weekend-clubs';
  * team id". Reviewed one by one; source and rights notice: public/clubs/CREDITS.md.
  */
 const ids: Record<string, string> = {
-  N1: 'AZ Alkmaar=140,Ajax=139,Cambuur=3736,Den Haag=2726,Excelsior=2566,Feyenoord=cl-142,For Sittard=143,Go Ahead Eagles=3706,Groningen=145,Heerenveen=146,Nijmegen=147,PSV Eindhoven=cl-148,Sparta Rotterdam=151,Telstar=3735,Twente=152,Utrecht=153,Willem II=156,Zwolle=2565',
-  P1: 'Academico Viseu=21607,Alverca=21613,Arouca=15784,Benfica=1929,Casa Pia=21581,Estoril=12216,Estrela=21610,Famalicao=12698,Gil Vicente=3699,Guimaraes=5309,Maritimo=552,Moreirense=3696,Nacional=3472,Porto=cl-437,Rio Ave=3822,Santa Clara=12215,Sp Braga=2994,Sp Lisbon=cl-2250',
   E1: 'Birmingham=392,Blackburn=365,Bolton=358,Bristol City=333,Cardiff=347,Charlton=372,Derby=374,Lincoln=314,Middlesbrough=369,Millwall=391,Portsmouth=385,Preston=394,QPR=334,Stoke=336,Swansea=318,Wrexham=352',
   E2: 'AFC Wimbledon=3802,Barnsley=397,Blackpool=346,Bradford=387,Bromley=3129,Burton=2567,Cambridge=351,Doncaster=279,Huddersfield=335,Leyton Orient=309,Mansfield=304,Milton Keynes Dons=390,Notts County=340,Oxford=311,Peterboro=342,Plymouth=307,Reading=338,Sheffield Weds=399,Stevenage=285,Stockport=400,Wigan=350,Wycombe=344',
   E3: 'Accrington=2731,Barnet=280,Bristol Rvs=308,Cheltenham=320,Chesterfield=343,Colchester=339,Crawley Town=2594,Crewe=396,Exeter=324,Fleetwood Town=3891,Gillingham=389,Grimsby=386,Newport County=635,Northampton=353,Oldham=332,Port Vale=348,Rochdale=303,Rotherham=402,Salford=4703,Shrewsbury=302,Swindon=341,Tranmere=345,Walsall=401,York=315',

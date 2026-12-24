@@ -2,6 +2,8 @@ import {
   competitions,
   competitionLeague,
   divisions,
+  espnCalendars,
+  extraDivisions,
   fixtureDivision,
   type Division,
 } from '../../src/domain/competitions';
@@ -15,7 +17,7 @@ import {
   type SourceDocument,
 } from './free-football';
 import { downloadOrg, normalizeOrg, orgUrl } from './football-data-org';
-import type { MultiLeagueProvider } from './multi-league';
+import { multiNamespace, type MultiLeagueProvider } from './multi-league';
 import type { FootballDataProvider } from './provider';
 
 type Cache = <T>(key: string, ttl: number, load: () => Promise<T>) => Promise<T>;
@@ -37,7 +39,7 @@ export class ResilientFootballProvider implements FootballDataProvider {
     private cache: Cache,
     private orgKey = '',
   ) {
-    this.cacheNamespace = `free-football:multi:v5:${year}`;
+    this.cacheNamespace = multiNamespace(year);
   }
   private async resilient<T>(primary: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
     if (Date.now() < this.failedUntil) return fallback();
@@ -72,7 +74,8 @@ export class ResilientFootballProvider implements FootballDataProvider {
   }
   private season(division: Division): Promise<Fixture[]> {
     return this.cache(`fallback-season:v1:${this.year}:${division}`, 120, async () => {
-      if (this.orgKey) {
+      // The shared quota of nine requests per minute stays with the five main leagues.
+      if (this.orgKey && !extraDivisions.includes(division)) {
         try {
           return await this.orgSeason(this.year, division);
         } catch (error) {
@@ -83,7 +86,7 @@ export class ResilientFootballProvider implements FootballDataProvider {
           });
         }
       }
-      if (division === 'B1')
+      if (espnCalendars.includes(division))
         return this.repo.storedSeason(competitionLeague(division).id, this.year);
       try {
         const url = `https://raw.githubusercontent.com/openfootball/football.json/master/${this.year}-${String(this.year + 1).slice(-2)}/${competitions[division].file}.1.json`;

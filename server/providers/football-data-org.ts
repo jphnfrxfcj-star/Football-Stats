@@ -5,7 +5,16 @@ import type { Fixture } from '../../src/domain/models';
 import { ServiceError } from '../errors';
 import { fixtureKey, freeTeam, type SourceDocument } from './free-football';
 
-export const orgCodes = { E0: 'PL', SP1: 'PD', I1: 'SA', F1: 'FL1', D1: 'BL1', B1: 'BSA' } as const;
+/** The Jupiler Pro League is not in the free plan. */
+export const orgCodes: Partial<Record<Division, string>> = {
+  E0: 'PL',
+  SP1: 'PD',
+  I1: 'SA',
+  F1: 'FL1',
+  D1: 'BL1',
+  N1: 'DED',
+  P1: 'PPL',
+};
 const score = z.object({
   home: z.number().int().nonnegative().nullable(),
   away: z.number().int().nonnegative().nullable(),
@@ -187,6 +196,7 @@ export function orgSeasonReader(
 ): OrgSeasonReader | undefined {
   if (!key) return undefined;
   return async (division) => {
+    if (!orgCodes[division]) return [];
     const doc = await cache<SourceDocument>(
       `football-data-org:v1:${year}:${division}`,
       900,
