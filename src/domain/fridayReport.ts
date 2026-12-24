@@ -1,3 +1,5 @@
+/** Target competitions: selections and judgements come from these eight only. */
+export const ownLeagues = ['E0', 'SP1', 'I1', 'D1', 'F1', 'B1', 'N1', 'P1'];
 export const verdicts = ['ja', 'twijfel', 'nee'] as const;
 export type Verdict = (typeof verdicts)[number];
 export type GoalMatch = {
@@ -31,6 +33,8 @@ export type FridayWeek = {
   friday: string;
   goals: GoalMatch[] | null;
   prices: PricePick[] | null;
+  /** Same rule, closing price model 2. */
+  prices2: PricePick[] | null;
 };
 export type Judgements = Record<string, Record<string, { v: Verdict; at: string }>>;
 

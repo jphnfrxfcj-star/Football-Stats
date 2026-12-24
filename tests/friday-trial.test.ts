@@ -149,6 +149,7 @@ it('settles only the exact match and removes the closing margin', () => {
   expect(result.goals).toEqual([2, 0]);
   expect(result.closing['>2.5'] + result.closing['<2.5']).toBeCloseTo(1);
   expect(result.closing.H).toBeUndefined();
+  expect(result.closing['<2.5']).toBeGreaterThan(0.5);
   expect(outcomes([row], [{ ...m, date: '2027-02-09' }])).toEqual({});
 });
 it('stores a judgement before kickoff only, separate per code', async () => {
@@ -181,11 +182,13 @@ it('reports results and scores verdicts against the bookmaker', async () => {
       rows: [{ ...goals.rows[0], side: '>2.5', odd: 2.1, market: 0.48, p: 0.5 }],
       picks: [0],
     },
+    '2027-01-08/prices2': { ...goals, version: 'vrijdag-v2', rows: [], picks: [] },
   });
   const weeks: FridayWeek[] = await readFridays(store as never);
   expect(weeks[0].goals![0]).toMatchObject({ home: 'Hull City', hit: true, judge: true });
   expect(weeks[0].prices![0]).toMatchObject({ hit: false });
   expect(weeks[0].prices![0].value).toBeCloseTo(0.05);
+  expect(weeks[0].prices2).toEqual([]);
   const [yes, , no] = verdictScores(weeks, { '2027-01-08': { 7: { v: 'ja', at: '' } } });
   expect(yes).toMatchObject({ n: 1, settled: 1, hits: 1, expected: 0.75 });
   expect(yes.net).toBeCloseTo(0.25);

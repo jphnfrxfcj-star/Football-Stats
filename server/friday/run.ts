@@ -1,4 +1,5 @@
 import { getStore } from '@netlify/blobs';
+import { ownLeagues } from '../../src/domain/fridayReport';
 import { serverConfig } from '../config';
 import { downloadSource, footballDataTtl, FreeFootballProvider } from '../providers/free-football';
 import { Repository } from '../repositories/supabase';
@@ -12,7 +13,9 @@ import {
   sides,
   version,
   type Match,
+  type Prediction,
 } from './model';
+import { closing2, fair, replayMarket, version2 } from './model2';
 import { weekendEvents, type Event } from './unibet';
 
 export type Mode = 'goals' | 'prices' | 'settle';
@@ -20,7 +23,7 @@ const local = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' });
 const shift = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 
-/** UTC slots: goals Friday 11:00, prices Friday 18:10/20:10 or Saturday 08:10, results Tuesday. */
+/** UTC windows: goals Friday 11–14, prices Friday from 18 or Saturday 8–11, results Tuesday 15. */
 export function slotAt(now: number): { friday: string; mode: Mode } | null {
   const d = new Date(now);
   const day = d.toISOString().slice(0, 10);
@@ -98,38 +101,62 @@ export function goalsRows(
         under,
         market: 1 / over / (1 / over + 1 / under),
         p,
-        // Fixed before the trial: price 1.15–1.40 and at least 3% expected value.
-        pick: p !== null && over >= 1.15 && over <= 1.4 && p * over - 1 >= 0.03,
+        // Fixed before the trial: own competitions, price 1.15–1.40, at least 3% expected value.
+        pick:
+          p !== null &&
+          ownLeagues.includes(e.league) &&
+          over >= 1.15 &&
+          over <= 1.4 &&
+          p * over - 1 >= 0.03,
       },
     ];
   });
 }
 
-export function priceRows(
-  events: Event[],
-  season: Match[],
-  early: Match[],
-  friday: string,
-  now: number,
-): Pick<PriceRecord, 'rows' | 'picks'> {
-  const states = new Map(leagues.map((l) => [l, replay(l, season, friday)]));
-  const rows = upcoming(events, friday, now).flatMap((e) => {
-    const found = early.filter(
-      (m) => m.league === e.league && m.home === e.home && m.away === e.away && m.date === e.date,
-    );
-    if (found.length !== 1) return [];
-    const model = closing(states.get(e.league)!, found[0]);
+export type Predict = (match: Match) => Prediction;
+/** Both versions of the closing price model, on everything known before `before`. */
+export function predictors(season: Match[], before: string): { v1: Predict; v2: Predict } {
+  const forms = new Map(leagues.map((l) => [l, replay(l, season, before)]));
+  const markets = new Map(leagues.map((l) => [l, replayMarket(l, season, before)]));
+  return {
+    v1: (m) => closing(forms.get(m.league)!, m),
+    v2: (m) => closing2(forms.get(m.league)!, markets.get(m.league)!, m),
+  };
+}
+/** The one row in fixtures.csv for this event, or undefined. */
+export const earlyMatch = (early: Match[], e: Pick<Event, 'league' | 'home' | 'away' | 'date'>) => {
+  const found = early.filter(
+    (m) => m.league === e.league && m.home === e.home && m.away === e.away && m.date === e.date,
+  );
+  return found.length === 1 ? found[0] : undefined;
+};
+export const pricedRows = (events: Event[], early: Match[], predict: Predict): PriceRow[] =>
+  events.flatMap((e) => {
+    const match = earlyMatch(early, e);
+    if (!match) return [];
+    const model = predict(match);
     return sides.flatMap((side) => {
       const odd = e.prices[side],
         m = model[side];
       return odd && m ? [{ ...base(e), side, odd, market: m.market, p: m.p }] : [];
     });
   });
+
+export function priceRows(
+  events: Event[],
+  early: Match[],
+  friday: string,
+  now: number,
+  predict: Predict,
+): Pick<PriceRecord, 'rows' | 'picks'> {
+  const rows = pricedRows(upcoming(events, friday, now), early, predict);
   const value = (i: number) => rows[i].p * rows[i].odd - 1;
   const matches = new Set<string>();
-  // Fixed before the trial: odds 2–3, positive value, one outcome per match, three per weekend.
+  // Fixed before the trial: own competitions, odds 2–3, positive value, one outcome per match,
+  // three per weekend. The other competitions are stored for a later comparison.
   const picks = rows
     .map((_, i) => i)
+    .filter((i) => ownLeagues.includes(rows[i].league))
     .filter((i) => rows[i].odd >= 2 && rows[i].odd <= 3 && value(i) > 0)
     .sort((a, b) => value(b) - value(a))
     .filter((i) => !matches.has(rows[i].id) && matches.add(rows[i].id))
@@ -156,8 +183,9 @@ export function outcomes(rows: Base[], season: Match[]): Record<string, Outcome>
       ['H', 'D', 'A'],
       ['>2.5', '<2.5'],
     ]) {
-      const total = group.reduce((s, o) => s + 1 / (p['AvgC' + o] ?? NaN), 0);
-      if (Number.isFinite(total)) for (const o of group) chances[o] = 1 / p['AvgC' + o] / total;
+      fair(group.map((o) => p['AvgC' + o])).forEach((chance, i) => {
+        if (Number.isFinite(chance)) chances[group[i]] = chance;
+      });
     }
     out[row.id] = { goals: found[0].goals!, closing: chances };
   }
@@ -167,45 +195,53 @@ export function outcomes(rows: Base[], season: Match[]): Record<string, Outcome>
 export const storeName = (context: string) =>
   context === 'production' ? 'matchday-friday-v1' : 'matchday-friday-test';
 
-export async function runFriday({ friday, mode }: { friday: string; mode: Mode }, context: string) {
-  const store = getStore({ name: storeName(context), consistency: 'strong' });
+/** This season's files and one reader, with the same cache keys and refresh moments as the app. */
+export async function sources() {
   const config = serverConfig();
   const repo = new Repository(config.supabaseUrl, config.supabaseKey);
   const service = new FootballService(new FreeFootballProvider(config.season), repo);
-  // Same cache key and refresh moments as the app: at most two downloads per file per week.
-  const source = async (url: string) =>
-    parseMatches(
-      (
-        await service.cached('free-football:source:v1:' + url, footballDataTtl(), () =>
-          downloadSource(url),
-        )
-      ).text,
-    );
+  const source = async (
+    url: string,
+    key = 'free-football:source:v1:' + url,
+    ttl = footballDataTtl(),
+  ) => parseMatches((await service.cached(key, ttl, () => downloadSource(url))).text);
   const year = String(config.season).slice(-2) + String(config.season + 1).slice(-2);
   const season: Match[] = [];
   for (const league of leagues)
     season.push(...(await source(`https://www.football-data.co.uk/mmz4281/${year}/${league}.csv`)));
+  return { season, source };
+}
+export const fixturesUrl = 'https://www.football-data.co.uk/fixtures.csv';
 
+export async function runFriday({ friday, mode }: { friday: string; mode: Mode }, context: string) {
+  const store = getStore({ name: storeName(context), consistency: 'strong' });
+  const { season, source } = await sources();
   const key = `${friday}/${mode}`;
   if (mode !== 'settle' && !(await store.get(key, { type: 'json' }))) {
-    const early =
-      mode === 'prices' ? await source('https://www.football-data.co.uk/fixtures.csv') : [];
-    const now = Date.now();
-    const { events, unmapped, failed } = await weekendEvents(now, Date.parse(shift(friday, 5)));
-    const meta = {
-      version,
-      friday,
-      recordedAt: new Date().toISOString(),
-      unmapped,
-      failed,
-    };
-    const content =
-      mode === 'goals'
-        ? { rows: goalsRows(events, season, friday, Date.now()) }
-        : priceRows(events, season, early, friday, Date.now());
+    const early = mode === 'prices' ? await source(fixturesUrl) : [];
+    const { events, unmapped, failed } = await weekendEvents(
+      Date.now(),
+      Date.parse(shift(friday, 5)),
+    );
     // Without rows the next slot may try again; nothing is filled in afterwards.
-    if (content.rows.length) await store.setJSON(key, { ...meta, ...content }, { onlyIfNew: true });
-    console.log('Friday trial', key, events.length, content.rows.length);
+    const save = async (name: string, version: string, content: { rows: unknown[] }) => {
+      console.log('Friday trial', friday, name, events.length, content.rows.length);
+      if (content.rows.length)
+        await store.setJSON(
+          `${friday}/${name}`,
+          { version, friday, recordedAt: new Date().toISOString(), unmapped, failed, ...content },
+          { onlyIfNew: true },
+        );
+    };
+    if (mode === 'goals')
+      await save('goals', version, { rows: goalsRows(events, season, friday, Date.now()) });
+    else {
+      // Same matches, same Unibet prices, same rule: only the model differs.
+      const { v1, v2 } = predictors(season, friday);
+      const now = Date.now();
+      await save('prices2', version2, priceRows(events, early, friday, now, v2));
+      await save('prices', version, priceRows(events, early, friday, now, v1));
+    }
   }
 
   // Settle this and the previous weekends until every match has a result (at most five weeks).
@@ -214,7 +250,7 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     const old = (await store.get(`${day}/results`, { type: 'json' })) as Results | null;
     if (old?.complete) continue;
     const records = (await Promise.all(
-      ['goals', 'prices'].map((m) => store.get(`${day}/${m}`, { type: 'json' })),
+      ['goals', 'prices', 'prices2'].map((m) => store.get(`${day}/${m}`, { type: 'json' })),
     )) as ({ rows: Base[] } | null)[];
     const rows = records.flatMap((r) => r?.rows ?? []);
     if (!rows.length) continue;
@@ -223,7 +259,9 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     await store.setJSON(`${day}/results`, {
       checkedAt: new Date().toISOString(),
       complete:
-        records.every(Boolean) &&
+        // Version 2 started later, so older weekends have no record of it.
+        !!records[0] &&
+        !!records[1] &&
         rows.every((r) => matches[r.id]) &&
         Date.parse(day) < Date.now() - 4 * 86400000,
       matches,

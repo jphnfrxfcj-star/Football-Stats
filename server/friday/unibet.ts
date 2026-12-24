@@ -40,6 +40,8 @@ export type Event = {
 const ukDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' });
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Unibet refuses this server for a while, typically two to three hours. */
+export class UnibetRefused extends Error {}
 export type Reader = (path: string) => Promise<unknown>;
 export const readKambi: Reader = async (path) => {
   for (let attempt = 0; ; attempt++) {
@@ -82,18 +84,28 @@ export function eventPrices(raw: unknown, id: string): Event['prices'] {
 }
 
 /** Every open match between `from` and `to`, with current prices. */
-export async function weekendEvents(from: number, to: number, read: Reader = readKambi) {
+export async function weekendEvents(
+  from: number,
+  to: number,
+  read: Reader = readKambi,
+  /** Skips the price request for matches that are not needed. */
+  wanted: (event: Event) => boolean = () => true,
+) {
   const events: Event[] = [];
   const unmapped: string[] = [];
   const failed: string[] = [];
+  let answered = false;
   for (const [league, { path, group }] of Object.entries(feeds)) {
     let raw: unknown;
     try {
       raw = await read(`listView/football/${path}/all/matches.json`);
-    } catch {
+    } catch (error) {
       failed.push(league);
+      // Three refusals in a row mean the feed is closed to us now; asking on would not help.
+      if (failed.length === 3 && !answered) throw new UnibetRefused(String(error));
       continue;
     }
+    answered = true;
     const rows = valid((raw as { events?: unknown }).events, z.object({ event: eventSchema })).map(
       (row) => row.event,
     );
@@ -107,7 +119,7 @@ export async function weekendEvents(from: number, to: number, read: Reader = rea
         unmapped.push(`${league}: ${e.homeName} - ${e.awayName}`);
         continue;
       }
-      events.push({
+      const event: Event = {
         id: String(e.id),
         league,
         home,
@@ -117,11 +129,12 @@ export async function weekendEvents(from: number, to: number, read: Reader = rea
         date: ukDay.format(start),
         prices: {},
         observedAt: null,
-      });
+      };
+      if (wanted(event)) events.push(event);
     }
   }
-  for (let i = 0; i < events.length; i += 5) {
-    const batch = events.slice(i, i + 5);
+  for (let i = 0; i < events.length; i += 10) {
+    const batch = events.slice(i, i + 10);
     try {
       const raw = await read(`betoffer/event/${batch.map((e) => e.id).join(',')}.json`);
       const observedAt = new Date().toISOString();

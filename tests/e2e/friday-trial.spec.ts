@@ -26,6 +26,7 @@ const weeks = [
       match('1', 'E0', 'Hull City', 'Leeds United', { kickoff: past, hit: true, pick: true }),
     ],
     prices: [],
+    prices2: null,
   },
   {
     friday: '2027-01-08',
@@ -47,6 +48,7 @@ const weeks = [
         value: null,
       },
     ],
+    prices2: [],
   },
 ];
 for (const [width, language] of [
@@ -123,3 +125,79 @@ test('follow-up page collects every trial and keeps the menu item active', async
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+for (const [width, language] of [
+  [360, 'nl'],
+  [820, 'en'],
+  [1280, 'nl'],
+] as const)
+  test(`price beta at ${width}px in ${language} waits, filters and explains`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript((l) => localStorage.setItem('matchday:language', l), language);
+    await page.route('**/api/**', (route) => route.fulfill({ json: [] }));
+    const outcomes = [
+      { side: 'H', odd: 2.12, now: 0.478, close: 0.483 },
+      { side: 'D', odd: 3.4, now: 0.27, close: 0.262 },
+      { side: 'A', odd: 3.7, now: 0.252, close: 0.255 },
+    ];
+    const matches = [
+      ['1', 'E0', 'Manchester United', 'Nottingham Forest', soon, outcomes],
+      ['2', 'D1', 'Borussia Mönchengladbach', 'SC Paderborn 07', soon, outcomes.slice(1)],
+      ['3', 'E0', 'Hull City', 'Leeds United', past, outcomes],
+      ['4', 'E3', 'Crawley Town', 'Gillingham', soon, outcomes],
+    ].map(([id, league, home, away, kickoff, rows]) => ({
+      id,
+      league,
+      home,
+      away,
+      kickoff,
+      outcomes: rows,
+    }));
+    const unpriced = matches.map((m) => ({
+      ...m,
+      outcomes: (m.outcomes as object[]).map((o) => ({ ...o, odd: null })),
+    }));
+    let calls = 0;
+    await page.route('**/proef/slotprijs', (route) =>
+      route.fulfill({
+        json:
+          calls++ === 0
+            ? { busy: true, data: null }
+            : calls < 4
+              ? { busy: false, data: { checkedAt: past, matches } }
+              : { busy: false, refused: true, data: { checkedAt: past, matches: unpriced } },
+      }),
+    );
+    await page.goto('/slotprijs');
+    await expect(page.getByRole('status').last()).toBeVisible();
+    const best = page.locator('.friday-picks li');
+    await expect(best).toHaveCount(1, { timeout: 15000 });
+    await expect(best).toContainText(language === 'nl' ? 'Thuis wint · 2,12' : 'Home win · 2.12');
+    await expect(best).toContainText('+2');
+    const rows = page.locator('.beta-matches > li');
+    await expect(rows).toHaveCount(2);
+    await page.locator('.beta-filter select').selectOption('all');
+    await expect(rows).toHaveCount(3);
+    await expect(best).toHaveCount(2);
+    await page.locator('.beta-filter select').selectOption('own');
+    await rows.first().locator('summary').click();
+    await expect(rows.first().getByRole('row')).toHaveCount(4);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `/tmp/fr2/beta-${width}.png`, fullPage: true });
+    await page.locator('.beta-filter select').selectOption('D1');
+    await expect(rows).toHaveCount(1);
+    // Without Unibet the chances and the lowest price with value remain.
+    calls = 9;
+    await page.locator('.page-header .refresh-button').click();
+    await page.locator('.beta-filter select').selectOption('own');
+    await expect(best).toHaveCount(0);
+    await expect(
+      page.getByText(language === 'nl' ? 'Vergelijk zelf hieronder' : 'Compare below'),
+    ).toBeVisible();
+    await expect(rows).toHaveCount(2);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `/tmp/fr2/geen-${width}.png`, fullPage: true });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });

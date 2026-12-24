@@ -1,7 +1,8 @@
 import { price } from '../lib/format';
+import { kickoffTime, leagueNames, percent, sideNames, signedPercent } from '../lib/trial-labels';
 import { readTrialCode, sharedCode } from '../lib/trial-code';
 import PageHeader from './PageHeader';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { isDemo } from '../api';
 import {
   goalScore,
@@ -10,58 +11,16 @@ import {
   verdicts,
   type FridayWeek,
   type Judgements,
+  type PricePick,
   type Score,
   type Verdict,
 } from '../domain/fridayReport';
-import { locale, t, tr } from '../i18n';
+import { t, tr } from '../i18n';
 import RefreshButton from './RefreshButton';
 import { ErrorBox, Loading } from './ui';
 import './FridayPage.css';
 
-const names: Record<string, string> = {
-  E0: 'Premier League',
-  E1: 'Championship',
-  E2: 'League One',
-  E3: 'League Two',
-  SC0: 'Scottish Premiership',
-  D1: 'Bundesliga',
-  D2: '2. Bundesliga',
-  SP1: 'La Liga',
-  SP2: 'La Liga 2',
-  I1: 'Serie A',
-  I2: 'Serie B',
-  F1: 'Ligue 1',
-  F2: 'Ligue 2',
-  N1: 'Eredivisie',
-  B1: 'Jupiler Pro League',
-  P1: 'Primeira Liga',
-  T1: 'Süper Lig',
-  G1: 'Super League',
-};
-const sides: Record<string, string> = {
-  H: 'Thuis wint',
-  D: 'Gelijkspel',
-  A: 'Uit wint',
-  '>2.5': 'Over 2.5 goals',
-  '<2.5': 'Under 2.5 goals',
-};
 const labels: Record<Verdict, string> = { ja: 'Ja', twijfel: 'Twijfel', nee: 'Nee' };
-const percent = (n: number) =>
-  n.toLocaleString(locale(), { style: 'percent', maximumFractionDigits: 1 });
-const signed = (n: number) =>
-  n.toLocaleString(locale(), {
-    style: 'percent',
-    maximumFractionDigits: 1,
-    signDisplay: 'exceptZero',
-  });
-const moment = (iso: string) =>
-  new Date(iso).toLocaleString(locale(), {
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Europe/Brussels',
-  });
-
 function Row({ name, s }: { name: string; s: Score }) {
   return (
     <tr>
@@ -69,11 +28,73 @@ function Row({ name, s }: { name: string; s: Score }) {
       <td>{s.settled ? `${s.hits}/${s.settled}` : '–'}</td>
       <td>{s.settled ? percent(s.hits / s.settled) : '–'}</td>
       <td>{s.settled ? percent(s.expected / s.settled) : '–'}</td>
-      <td>{s.settled ? signed(s.net / s.settled) : '–'}</td>
+      <td>{s.settled ? signedPercent(s.net / s.settled) : '–'}</td>
     </tr>
   );
 }
 const outcome = (hit: boolean | null) => (hit === null ? '' : hit ? ' ✓' : ' ✗');
+
+function PriceSection({
+  title,
+  about,
+  latest,
+  all,
+  children,
+}: {
+  title: string;
+  about: string;
+  latest: PricePick[] | null | undefined;
+  all: PricePick[];
+  children?: ReactNode;
+}) {
+  const values = all.flatMap((p) => (p.value === null ? [] : [p.value]));
+  return (
+    <section className="panel">
+      <div className="panel-title">
+        <h2>{t(title)}</h2>
+      </div>
+      <p>{t(about)}</p>
+      {!latest ? (
+        <strong>{t('Nog geen registratie voor dit weekend.')}</strong>
+      ) : !latest.length ? (
+        <strong>{t('Dit weekend geen keuze.')}</strong>
+      ) : (
+        <ul className="friday-picks">
+          {latest.map((p) => (
+            <li key={p.id}>
+              <div>
+                <strong>
+                  {p.home} – {p.away}
+                </strong>
+                <small>
+                  {leagueNames[p.league]} · {kickoffTime(p.kickoff)}
+                </small>
+              </div>
+              <div>
+                <strong>
+                  {t(sideNames[p.side])} · {price(p.odd)}
+                  {outcome(p.hit)}
+                </strong>
+                <small>{tr('Modelkans {0}', [percent(p.p)])}</small>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {values.length > 0 && (
+        <p>
+          {tr('Tegenover de slotprijs: gemiddeld {0} over {1} keuzes. Boven nul is goed.', [
+            signedPercent(values.reduce((a, b) => a + b, 0) / values.length),
+            values.length,
+          ])}
+        </p>
+      )}
+      {children}
+    </section>
+  );
+}
+const priceScore = (rows: PricePick[]) =>
+  score(rows.map((p) => ({ odd: p.odd, hit: p.hit, chance: p.p })));
 
 export default function FridayPage({ navigate }: { navigate: (path: string) => void }) {
   const [weeks, setWeeks] = useState<FridayWeek[] | null>(null);
@@ -150,7 +171,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
   const done = list.filter((m) => mine?.[latest!.friday]?.[m.id]).length;
   const groups = [...new Set(list.map((m) => m.league))];
   const picks = weeks?.flatMap((w) => w.prices ?? []) ?? [];
-  const values = picks.flatMap((p) => (p.value === null ? [] : [p.value]));
+  const picks2 = weeks?.flatMap((w) => w.prices2 ?? []) ?? [];
   const formPicks = weeks?.flatMap((w) => (w.goals ?? []).filter((m) => m.pick)) ?? [];
 
   return (
@@ -158,7 +179,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
       <PageHeader
         back={{ label: 'Opvolging', onClick: () => navigate('/opvolging') }}
         title="Weekendtest"
-        subtitle="Twee modellen en jouw gevoel, elk weekend naast de odds van Unibet. Zonder inzet."
+        subtitle="Drie modellen en jouw gevoel naast de odds van Unibet. Voor de grote vijf, België, Nederland en Portugal, zonder inzet."
         actions={
           !isDemo && (
             <RefreshButton
@@ -204,7 +225,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
             ) : (
               groups.map((league) => (
                 <div key={league} className="friday-group">
-                  <h3>{names[league]}</h3>
+                  <h3>{leagueNames[league]}</h3>
                   <ul>
                     {list
                       .filter((m) => m.league === league)
@@ -218,7 +239,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
                                 {m.home} – {m.away}
                               </strong>
                               <small>
-                                {moment(m.kickoff)} · {t('odd')} {price(m.odd)}
+                                {kickoffTime(m.kickoff)} · {t('odd')} {price(m.odd)}
                                 {outcome(m.hit)}
                               </small>
                             </div>
@@ -250,51 +271,22 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
             )}
           </section>
 
-          <section className="panel">
-            <div className="panel-title">
-              <h2>{t('Slotprijsmodel · odds 2–3')}</h2>
-            </div>
-            <p>
-              {t(
-                'Zoekt vrijdagavond odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen.',
-              )}
-            </p>
-            {!latest?.prices ? (
-              <strong>{t('Nog geen registratie voor dit weekend.')}</strong>
-            ) : !latest.prices.length ? (
-              <strong>{t('Dit weekend geen keuze.')}</strong>
-            ) : (
-              <ul className="friday-picks">
-                {latest.prices.map((p) => (
-                  <li key={p.id}>
-                    <div>
-                      <strong>
-                        {p.home} – {p.away}
-                      </strong>
-                      <small>
-                        {names[p.league]} · {moment(p.kickoff)}
-                      </small>
-                    </div>
-                    <div>
-                      <strong>
-                        {t(sides[p.side])} · {price(p.odd)}
-                        {outcome(p.hit)}
-                      </strong>
-                      <small>{tr('Modelkans {0}', [percent(p.p)])}</small>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {values.length > 0 && (
-              <p>
-                {tr('Tegenover de slotprijs: gemiddeld {0} over {1} keuzes. Boven nul is goed.', [
-                  signed(values.reduce((a, b) => a + b, 0) / values.length),
-                  values.length,
-                ])}
-              </p>
-            )}
-          </section>
+          <PriceSection
+            title="Slotprijsmodel 1 · odds 2–3"
+            about="Zoekt vrijdagavond in jouw acht competities odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen."
+            latest={latest?.prices}
+            all={picks}
+          />
+          <PriceSection
+            title="Slotprijsmodel 2 · odds 2–3"
+            about="Zelfde regel, met het nieuwe model. Dat kijkt ook hoe de odds bij de vorige wedstrijden van beide ploegen bewogen."
+            latest={latest?.prices2}
+            all={picks2}
+          >
+            <button type="button" className="text-button" onClick={() => navigate('/slotprijs')}>
+              {t('Raadpleeg dit model per wedstrijd')}
+            </button>
+          </PriceSection>
 
           <section className="panel">
             <div className="panel-title">
@@ -322,7 +314,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
                             {m.home} – {m.away}
                           </strong>
                           <small>
-                            {names[m.league]} · {moment(m.kickoff)}
+                            {leagueNames[m.league]} · {kickoffTime(m.kickoff)}
                           </small>
                         </div>
                         <strong>
@@ -352,10 +344,8 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
                 </tr>
               </thead>
               <tbody>
-                <Row
-                  name={t('Slotprijs')}
-                  s={score(picks.map((p) => ({ odd: p.odd, hit: p.hit, chance: p.p })))}
-                />
+                <Row name={t('Slotprijs 1')} s={priceScore(picks)} />
+                <Row name={t('Slotprijs 2')} s={priceScore(picks2)} />
                 <Row name={t('Laatste 20')} s={goalScore(formPicks)} />
                 {verdictScores(weeks, mine ?? {}).map(({ v, ...s }) => (
                   <Row key={v} name={tr('Jij: {0}', [t(labels[v]).toLowerCase()])} s={s} />

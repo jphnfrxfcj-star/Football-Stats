@@ -6,10 +6,14 @@ export const version = model.version;
 export const leagues = model.leagues;
 export const sides = ['H', 'D', 'A', '>2.5', '<2.5'] as const;
 export type Side = (typeof sides)[number];
+/** Early market chance and predicted closing chance per outcome. */
+export type Prediction = Partial<Record<Side, { market: number; p: number }>>;
 type Num = number | null;
 export type Match = {
   league: string;
   date: string;
+  /** Kickoff in UK time, only in fixtures.csv and recent season files. */
+  time?: string;
   home: string;
   away: string;
   goals: [number, number] | null;
@@ -54,6 +58,7 @@ export function parseMatches(text: string): Match[] {
       {
         league: r.Div,
         date: `${d[3]}-${d[2]}-${d[1]}`,
+        time: r.Time?.match(/^\d{2}:\d{2}$/)?.[0],
         home: r.HomeTeam,
         away: r.AwayTeam,
         goals: home === null || away === null ? null : ([home, away] as [number, number]),
@@ -169,8 +174,8 @@ export function features(league: League, m: Pick<Match, 'home' | 'away' | 'date'
   ];
 }
 
-const logit = (p: number) => Math.log(p / (1 - p));
-const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+export const logit = (p: number) => Math.log(p / (1 - p));
+export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 
 /** Over 1.5 from both teams' last 20 matches; null without 20 matches each. */
 export function last20(league: League, m: Pick<Match, 'home' | 'away'>): number | null {
@@ -190,7 +195,7 @@ export function last20(league: League, m: Pick<Match, 'home' | 'away'>): number 
 }
 
 type Node = number[];
-function tree(nodes: Node[], x: number[]) {
+export function tree(nodes: Node[], x: number[]) {
   let node = nodes[0];
   while (node.length > 1) {
     const [feature, threshold, left, right, missing, defaultLeft] = node;
@@ -207,14 +212,14 @@ function tree(nodes: Node[], x: number[]) {
 }
 
 /** Predicted closing probability per outcome, from early market prices and form. */
-export function closing(league: League, m: Match) {
+export function closing(league: League, m: Match): Prediction {
   const p = m.prices;
   const inv = (c: string) => 1 / (p[c] ?? NaN);
   const one = inv('AvgH') + inv('AvgD') + inv('AvgA');
   const two = inv('Avg>2.5') + inv('Avg<2.5');
   const form = features(league, m);
   const trees = model.closing as unknown as Record<Side, Node[][]>;
-  const out: Partial<Record<Side, { market: number; p: number }>> = {};
+  const out: Prediction = {};
   if (![one, two].every(Number.isFinite)) return out;
   for (const side of sides) {
     const goals = side.includes('2.5');
