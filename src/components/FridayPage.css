@@ -135,6 +135,44 @@
   min-height: 32px;
   text-decoration: underline;
 }
+.push-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.push-panel > div {
+  flex: 1 1 260px;
+}
+.push-panel p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.push-panel button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.friday-link form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.friday-link input {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+}
 @media (max-width: 720px) {
   .friday-page .panel {
     padding: 16px;

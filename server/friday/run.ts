@@ -206,6 +206,10 @@ export function priceRows(
   return { rows, picks };
 }
 
+/** Matches for the own judgement: target competitions, price 1.15–1.40. */
+export const forJudgement = (row: { league: string; over: number }) =>
+  ownLeagues.includes(row.league) && row.over >= 1.15 && row.over <= 1.4;
+
 /** Average closing chances without margin, for the groups that are complete. */
 export function closingChances({ prices }: Pick<Match, 'prices'>) {
   const chances: Record<string, number> = {};
@@ -268,7 +272,12 @@ export async function sources() {
 }
 export const fixturesUrl = 'https://www.football-data.co.uk/fixtures.csv';
 
-export async function runFriday({ friday, mode }: { friday: string; mode: Mode }, context: string) {
+export async function runFriday(
+  { friday, mode }: { friday: string; mode: Mode },
+  context: string,
+  /** Called once, when the list for the own judgement has just been stored. */
+  onList: (matches: number) => Promise<void> = async () => {},
+) {
   const store = getStore({ name: storeName(context), consistency: 'strong' });
   const { season, source } = await sources();
   const key = `${friday}/${mode}`;
@@ -279,12 +288,13 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     content: Omit<Meta, 'version' | 'friday' | 'recordedAt'> & { rows: unknown[] },
   ) => {
     console.log('Friday trial', friday, name, content.rows.length);
-    if (content.rows.length)
-      await store.setJSON(
-        `${friday}/${name}`,
-        { version, friday, recordedAt: new Date().toISOString(), ...content },
-        { onlyIfNew: true },
-      );
+    if (!content.rows.length) return false;
+    const { modified } = await store.setJSON(
+      `${friday}/${name}`,
+      { version, friday, recordedAt: new Date().toISOString(), ...content },
+      { onlyIfNew: true },
+    );
+    return modified;
   };
   const early = mode === 'prices' ? await source(fixturesUrl) : [];
   // First, because Unibet may refuse. Model 2 with the same rule, scored on its own.
@@ -299,13 +309,12 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
       Date.now(),
       Date.parse(shift(friday, 5)),
     );
-    if (mode === 'goals')
-      await save('goals', version, {
-        unmapped,
-        failed,
-        rows: goalsRows(events, season, friday, Date.now()),
-      });
-    else {
+    if (mode === 'goals') {
+      const rows = goalsRows(events, season, friday, Date.now());
+      const stored = await save('goals', version, { unmapped, failed, rows });
+      const mine = rows.filter(forJudgement).length;
+      if (stored && mine) await onList(mine);
+    } else {
       // Same matches, same Unibet prices, same rule: only the model differs.
       const { v1, v2 } = predictors(season, friday);
       const now = Date.now();

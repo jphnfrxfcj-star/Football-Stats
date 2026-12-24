@@ -217,3 +217,83 @@ for (const [width, language] of [
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   });
+
+test('turns the weekly notification on and off and explains the iPhone step', async ({
+  page,
+  browser,
+}) => {
+  await page.route('**/api/**', (route) => route.fulfill({ json: [] }));
+  await page.route('**/friday-report', (route) => route.fulfill({ json: weeks }));
+  await page.route('**/proef/oordeel', (route) => route.fulfill({ json: {} }));
+  const calls: string[] = [];
+  await page.route('**/proef/melding', (route) => {
+    calls.push(route.request().method());
+    return route.request().method() === 'GET'
+      ? route.fulfill({ json: { key: 'BA' } })
+      : route.fulfill({ status: 204 });
+  });
+  // The real push service is outside this test; the browser side is replaced.
+  await page.addInitScript(() => {
+    let current: object | null = null;
+    const pushManager = {
+      getSubscription: async () => current,
+      subscribe: async () =>
+        (current = {
+          toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/x', keys: {} }),
+          unsubscribe: async () => {
+            current = null;
+          },
+        }),
+    };
+    const registration = { pushManager };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        register: async () => registration,
+        getRegistration: async () => registration,
+        ready: Promise.resolve(registration),
+      },
+    });
+    let permission = 'default';
+    Object.defineProperty(window, 'PushManager', { value: class {} });
+    Object.defineProperty(window, 'Notification', {
+      value: class {
+        static get permission() {
+          return permission;
+        }
+        static requestPermission = async () => (permission = 'granted');
+      },
+    });
+  });
+  await page.goto('/weekend');
+  await page.getByRole('button', { name: 'Zet melding aan' }).click();
+  await expect(page.getByText('Je krijgt vrijdag een seintje')).toBeVisible();
+  await page.getByRole('button', { name: 'Zet melding uit' }).click();
+  await expect(page.getByRole('button', { name: 'Zet melding aan' })).toBeVisible();
+  expect(calls).toEqual(['GET', 'POST', 'DELETE']);
+
+  // A code from another device can be pasted, because a home screen app opens no links.
+  await page.getByRole('button', { name: 'Link van een ander toestel plakken' }).click();
+  const field = page.getByLabel('Link van een ander toestel', { exact: true });
+  await field.fill('onzin');
+  await page.getByRole('button', { name: 'Gebruik' }).click();
+  await expect(page.getByText('Dit is geen geldige link')).toBeVisible();
+  await field.fill('https://x/weekend#proef=3f2c1b7e-9a4d-4c55-8f0a-1d2e3f4a5b6c');
+  await page.getByRole('button', { name: 'Gebruik' }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('matchday:proef-code')))
+    .toBe('3f2c1b7e-9a4d-4c55-8f0a-1d2e3f4a5b6c');
+
+  const phone = await browser.newPage({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari/604.1',
+    viewport: { width: 390, height: 844 },
+  });
+  await phone.addInitScript(() => {
+    delete (window as { PushManager?: unknown }).PushManager;
+  });
+  await phone.route('**/friday-report', (route) => route.fulfill({ json: weeks }));
+  await phone.route('**/proef/oordeel', (route) => route.fulfill({ json: {} }));
+  await phone.goto('http://localhost:5173/weekend');
+  await expect(phone.getByText(/Zet Matchday eerst op je beginscherm/)).toBeVisible();
+  if (process.env.SHOTS) await phone.screenshot({ path: '/tmp/lg/push.png', fullPage: true });
+  await phone.close();
+});

@@ -15,6 +15,7 @@ import {
   type Verdict,
 } from '../domain/fridayReport';
 import { t, tr } from '../i18n';
+import PushPanel from './PushPanel';
 import RefreshButton from './RefreshButton';
 import { TrialCodeLink, useTrialCode } from './TrialCode';
 import WeekendTeams from './WeekendTeams';
@@ -265,6 +266,8 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
               ))
             )}
           </section>
+
+          <PushPanel />
 
           <PriceSection
             title="Slotprijsmodel 1 · odds 2–3"

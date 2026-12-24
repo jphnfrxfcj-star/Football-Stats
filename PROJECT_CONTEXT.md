@@ -32,6 +32,13 @@ Sinds 24 december 2026 staan N1 en P1 in Wedstrijden, Analyse, Odds, Spotlight e
 - Training en vastlegging gebruiken 18 competities; keuzes, oordelen en de standaardweergave van de bèta alleen de acht doelcompetities (`ownLeagues` in `src/domain/fridayReport.ts`). Unibet-namen koppelen alleen via de nagekeken lijst in `src/domain/weekend-clubs.ts`; onbekende namen staan in `unmapped` van de registratie. De modellen (`model.json`, beginstand `state.json`) gelden voor 2026/27; hertrain ze vóór een nieuw seizoen met `scripts/friday/`. Alle clubs in die lijst hebben een lokaal logo (`src/domain/weekend-logos.ts`); voeg bij een nieuwe club ook het logo toe.
 - Opslag in Netlify Blobs `matchday-friday-v1` (previews: `matchday-friday-test`). Oordelen staan apart (`…-oordeel`) onder de hash van een willekeurige browsercode. `/proef/oordeel` controleert de aftrap met de serverklok. Geen account of persoonsgegevens.
 
+## Meldingen
+
+- Eén melding per week, zodra de vrijdaglijst voor het eigen oordeel voor het eerst is opgeslagen (`onList` in `runFriday`). Aan- en uitzetten per toestel op `/weekend` (`PushPanel.tsx`, `src/lib/push.ts`).
+- `/proef/melding` (`netlify/functions/push.ts`): GET geeft de publieke sleutel, POST stuurt meteen een bevestiging en bewaart het toestel alleen als die aankomt, DELETE vergeet het. De server belt uitsluitend de pushdiensten van Google, Apple, Mozilla en Microsoft. Opslag in Netlify Blobs `matchday-friday-v1-push` onder een hash van het adres, los van de browsercode. Verlopen toestellen verdwijnen bij de volgende verzending.
+- De VAPID-sleutel wordt op de server afgeleid van het bestaande servergeheim (`vapidKeys`), zoals de interne tokens. Er is geen extra omgevingsvariabele. Verandert dat geheim, dan moeten toestellen de melding opnieuw aanzetten.
+- `public/sw.js` toont alleen meldingen en bewaart geen pagina's. Safari op iPhone staat meldingen alleen toe als de app op het beginscherm staat (`manifest.webmanifest`). Die app heeft eigen opslag; de browsercode gaat mee via ‘Link van een ander toestel plakken’.
+
 ## Mijn bets
 
 - `/bets` leest en schrijft `/proef/bets` (`netlify/functions/bets.ts`). Een bet telt één tot twaalf duels uit de acht competities, hoogstens één markt per duel, met eigen odd en een optionele inzet. Noteren gaat vanuit de marktenlijst in de matchanalyse (‘Noteer als bet’); het concept staat in `localStorage` (`matchday:bet-draft`).

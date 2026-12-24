@@ -1,5 +1,6 @@
 import type { Context } from '@netlify/functions';
-import { runFriday, slotAt } from '../../server/friday/run';
+import { runFriday, slotAt, storeName } from '../../server/friday/run';
+import { notifyAll, pushStore } from '../../server/push';
 import { token, valid } from '../../server/weekend/run';
 
 export default async (request: Request, context: Context) => {
@@ -14,5 +15,16 @@ export default async (request: Request, context: Context) => {
     !valid(request.headers.get('authorization'), token(secret, slot.friday, 'friday-' + slot.mode))
   )
     return;
-  await runFriday(slot, context.deploy.context);
+  const target = context.deploy.context;
+  await runFriday(slot, target, (matches) =>
+    notifyAll(
+      pushStore(storeName(target)),
+      {
+        title: 'De weekendlijst staat klaar',
+        body: `${matches} ${matches === 1 ? 'wedstrijd' : 'wedstrijden'} om te beoordelen vóór de aftrap.`,
+        path: '/weekend',
+      },
+      secret,
+    ),
+  );
 };
