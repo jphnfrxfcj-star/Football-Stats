@@ -16,6 +16,7 @@ import { kickoffTime, leagueNames, percent, sideNames, signedPercent } from '../
 import PageHeader from './PageHeader';
 import RefreshButton from './RefreshButton';
 import { usePageActive } from './RetainedPage';
+import WeekendTeams from './WeekendTeams';
 import { ErrorBox, Loading } from './ui';
 import './FridayPage.css';
 import './PriceBetaPage.css';
@@ -27,9 +28,7 @@ function MatchDetails({ match }: { match: BetaMatch }) {
       <details>
         <summary>
           <span>
-            <strong>
-              {match.home} – {match.away}
-            </strong>
+            <WeekendTeams league={match.league} home={match.home} away={match.away} />
             <small>
               {leagueNames[match.league]} · {kickoffTime(match.kickoff)}
             </small>
@@ -217,9 +216,7 @@ export default function PriceBetaPage({ navigate }: { navigate: (path: string) =
                 {best.map(({ match, side, odd, value }) => (
                   <li key={match.id}>
                     <div>
-                      <strong>
-                        {match.home} – {match.away}
-                      </strong>
+                      <WeekendTeams league={match.league} home={match.home} away={match.away} />
                       <small>
                         {leagueNames[match.league]} · {kickoffTime(match.kickoff)}
                       </small>

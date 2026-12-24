@@ -145,6 +145,7 @@ for (const [width, language] of [
       ['2', 'D1', 'Borussia Mönchengladbach', 'SC Paderborn 07', soon, outcomes.slice(1)],
       ['3', 'E0', 'Hull City', 'Leeds United', past, outcomes],
       ['4', 'E3', 'Crawley Town', 'Gillingham', soon, outcomes],
+      ['5', 'P1', 'Sporting Lisbon', 'Vitória Guimarães', soon, outcomes.slice(1)],
     ].map(([id, league, home, away, kickoff, rows]) => ({
       id,
       league,
@@ -175,9 +176,16 @@ for (const [width, language] of [
     await expect(best).toContainText(language === 'nl' ? 'Thuis wint · 2,12' : 'Home win · 2.12');
     await expect(best).toContainText('+2');
     const rows = page.locator('.beta-matches > li');
-    await expect(rows).toHaveCount(2);
-    await page.locator('.beta-filter select').selectOption('all');
     await expect(rows).toHaveCount(3);
+    const crests = page.locator('.weekend-teams img');
+    await expect(crests).toHaveCount(8);
+    await expect
+      .poll(() =>
+        crests.evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)),
+      )
+      .toBe(true);
+    await page.locator('.beta-filter select').selectOption('all');
+    await expect(rows).toHaveCount(4);
     await expect(best).toHaveCount(2);
     await page.locator('.beta-filter select').selectOption('own');
     await rows.first().locator('summary').click();
@@ -194,7 +202,7 @@ for (const [width, language] of [
     await expect(
       page.getByText(language === 'nl' ? 'Vergelijk zelf hieronder' : 'Compare below'),
     ).toBeVisible();
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(3);
     if (process.env.SHOTS)
       await page.screenshot({ path: `/tmp/fr2/geen-${width}.png`, fullPage: true });
     expect(
