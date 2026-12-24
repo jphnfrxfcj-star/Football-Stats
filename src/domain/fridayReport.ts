@@ -35,6 +35,8 @@ export type FridayWeek = {
   prices: PricePick[] | null;
   /** Same rule, closing price model 2. */
   prices2: PricePick[] | null;
+  /** Model 2 with the bet365 prices of the Friday file. */
+  bet365: PricePick[] | null;
 };
 export type Judgements = Record<string, Record<string, { v: Verdict; at: string }>>;
 

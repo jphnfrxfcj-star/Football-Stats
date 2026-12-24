@@ -1,5 +1,6 @@
 import {
   Activity,
+  CalendarClock,
   Brain,
   ChevronRight,
   FlaskConical,
@@ -10,6 +11,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ShadowReport } from '../../server/model-v2/report';
 import { api, isDemo } from '../api';
+import type { DailyOdds } from '../domain/dailyOdds';
 import type { FridayWeek, Judgements } from '../domain/fridayReport';
 import type { Weekend } from '../domain/weekendReport';
 import { locale, t, tr } from '../i18n';
@@ -41,11 +43,13 @@ function Row({
   about: string;
   /** undefined: this row has no status; null: still loading. */
   status?: Status;
-  onClick: () => void;
+  /** Without it the row only informs. */
+  onClick?: () => void;
 }) {
+  const Tag = onClick ? 'button' : 'div';
   return (
     <li>
-      <button type="button" className="follow-row" onClick={onClick}>
+      <Tag type={onClick && 'button'} className="follow-row" onClick={onClick}>
         <span className="follow-icon" aria-hidden="true">
           {icon}
         </span>
@@ -65,8 +69,8 @@ function Row({
             </span>
           )}
         </span>
-        <ChevronRight size={18} aria-hidden="true" />
-      </button>
+        {onClick && <ChevronRight size={18} aria-hidden="true" />}
+      </Tag>
     </li>
   );
 }
@@ -87,6 +91,21 @@ export function weekendStatus(weeks: FridayWeek[], mine: Judgements, now: number
   return { state: 'running', text: 'Volgende lijst vrijdag om 12 uur' };
 }
 
+export function dailyStatus({ days, last }: DailyOdds, now: number): Status {
+  if (!last) return { state: 'running', text: 'De eerste odds worden morgenochtend bewaard.' };
+  const text = tr('{0} bewaard · laatst {1}, {2} wedstrijden', [
+    days === 1 ? t('1 dag') : tr('{0} dagen', [days]),
+    new Date(last.recordedAt).toLocaleDateString(locale(), {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'Europe/Brussels',
+    }),
+    last.matches,
+  ]);
+  // Unibet may refuse for a day; two days without a record needs a look.
+  return { state: now - Date.parse(last.recordedAt) > 2 * 86400000 ? 'warning' : 'running', text };
+}
+
 export default function FollowUpPage({
   navigate,
   showModel,
@@ -99,6 +118,7 @@ export default function FollowUpPage({
   const [weekend, setWeekend] = useState<Status>(null);
   const [combos, setCombos] = useState<Status>(null);
   const [model, setModel] = useState<Status>(null);
+  const [daily, setDaily] = useState<Status>(null);
   const saved = useComboHistory().combos.length;
   useEffect(() => {
     if (isDemo || !active) return;
@@ -138,6 +158,12 @@ export default function FollowUpPage({
       setCombos,
     );
     void show(
+      (read('/.netlify/functions/daily-odds-report') as Promise<DailyOdds>).then((data) =>
+        dailyStatus(data, Date.now()),
+      ),
+      setDaily,
+    );
+    void show(
       api.modelV2Report(signal).then((report: ShadowReport) =>
         report.stalled
           ? { state: 'warning', text: 'De registratie is stilgevallen' }
@@ -170,11 +196,12 @@ export default function FollowUpPage({
           !isDemo && (
             <RefreshButton
               label="Opvolging bijwerken"
-              loading={!weekend || !combos || !model}
+              loading={!weekend || !combos || !model || !daily}
               onClick={() => {
                 setWeekend(null);
                 setCombos(null);
                 setModel(null);
+                setDaily(null);
                 setRetry((n) => n + 1);
               }}
             />
@@ -187,7 +214,7 @@ export default function FollowUpPage({
             <Row
               icon={<FlaskConical size={18} />}
               title="Weekendtest"
-              about="Jouw gevoel naast drie modellen"
+              about="Jouw gevoel naast de modellen"
               status={weekend}
               onClick={() => navigate('/weekend')}
             />
@@ -210,6 +237,12 @@ export default function FollowUpPage({
               about="Model 2.0 naast het huidige model"
               status={model}
               onClick={() => navigate('/model-v2')}
+            />
+            <Row
+              icon={<CalendarClock size={18} />}
+              title="Dagelijkse odds"
+              about="Unibet-odds van 18 competities, bewaard om het model later te trainen"
+              status={daily}
             />
           </>
         )}

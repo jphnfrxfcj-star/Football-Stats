@@ -45,7 +45,7 @@ export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list
   const days = [
     ...new Set(
       [...keys]
-        .filter((k) => /^\d{4}-\d{2}-\d{2}\/(goals|prices|prices2)$/.test(k))
+        .filter((k) => /^\d{4}-\d{2}-\d{2}\/(goals|prices|prices2|bet365)$/.test(k))
         .map((k) => k.slice(0, 10)),
     ),
   ].sort();
@@ -56,10 +56,11 @@ export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list
     weeks.push(
       ...(await Promise.all(
         days.slice(i, i + 6).map(async (friday) => {
-          const [goals, prices, prices2, results] = await Promise.all([
+          const [goals, prices, prices2, bet365, results] = await Promise.all([
             read<GoalsRecord>(friday + '/goals'),
             read<PriceRecord>(friday + '/prices'),
             read<PriceRecord>(friday + '/prices2'),
+            read<PriceRecord>(friday + '/bet365'),
             read<Results>(friday + '/results'),
           ]);
           const total = (id: string) => {
@@ -85,6 +86,7 @@ export async function readFridays(store: Pick<ReturnType<typeof getStore>, 'list
                 })) ?? null,
             prices: pricePicks(prices, results),
             prices2: pricePicks(prices2, results),
+            bet365: pricePicks(bet365, results),
           };
         }),
       )),

@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { handle } from '../netlify/functions/price-beta';
-import { betaMatches, kickoffOf } from '../server/friday/beta';
+import { betaMatches } from '../server/friday/beta';
 import type { Match } from '../server/friday/model';
-import { priceRows } from '../server/friday/run';
+import { fileEvents, kickoffOf, priceRows } from '../server/friday/run';
 import { weekendEvents, type Event } from '../server/friday/unibet';
 import { bestPrices, fairOdd, largestMove, type BetaMatch } from '../src/domain/priceBeta';
 
@@ -171,4 +171,28 @@ it('shows chances without Unibet and adds names, kickoff and prices when it answ
   expect(first.outcomes[0]).toEqual({ side: 'H', odd: null, now: 0.4, close: 0.42 });
   expect(second).toMatchObject({ home: 'Hull City', outcomes: [{ odd: 2.5 }, { odd: null }] });
   expect(betaMatches(early, [], predict, Date.parse('2027-01-10'))).toEqual([]);
+});
+
+it('selects from the bet365 file without any Unibet answer', () => {
+  const early = {
+    league: 'E0',
+    date: '2027-01-09',
+    time: '15:00',
+    home: 'Man United',
+    away: "Nott'm Forest",
+    goals: null,
+    stats: [],
+    prices: { B365H: 2.2, B365D: 3.4, AvgH: 2.1 },
+  };
+  const [event] = fileEvents([early, { ...early, time: undefined }]);
+  expect(event).toMatchObject({
+    id: 'E0|2027-01-09|Man United',
+    names: ['Manchester United', 'Nottingham Forest'],
+    kickoff: '2027-01-09T15:00:00.000Z',
+    prices: { H: 2.2, D: 3.4 },
+  });
+  const predict = () => ({ H: { market: 0.46, p: 0.47 } });
+  const { rows, picks } = priceRows([event], [early], '2027-01-08', now, predict);
+  expect(rows).toMatchObject([{ side: 'H', odd: 2.2, p: 0.47 }]);
+  expect(picks).toEqual([0]);
 });

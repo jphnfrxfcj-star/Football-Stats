@@ -4,6 +4,7 @@ import { serverConfig } from '../config';
 import { downloadSource, footballDataTtl, FreeFootballProvider } from '../providers/free-football';
 import { Repository } from '../repositories/supabase';
 import { FootballService } from '../service';
+import { clubLabel } from './clubs';
 import {
   closing,
   last20,
@@ -113,6 +114,47 @@ export function goalsRows(
   });
 }
 
+const ukClock = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/London',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+/** UK wall time to UTC, in winter and summer. */
+export function kickoffOf(m: Pick<Match, 'date' | 'time'>) {
+  if (!m.time) return null;
+  const wall = Date.parse(`${m.date}T${m.time}:00Z`);
+  const shown = Date.parse(ukClock.format(wall).replace(' ', 'T') + ':00Z');
+  return new Date(wall - (shown - wall)).toISOString();
+}
+
+/**
+ * bet365 prices from fixtures.csv, in the shape of Unibet events. This is the price the
+ * historical test used, and it does not depend on Unibet answering.
+ */
+export const fileEvents = (early: Match[]): Event[] =>
+  early.flatMap((m) => {
+    const kickoff = kickoffOf(m);
+    if (!kickoff) return [];
+    return [
+      {
+        id: [m.league, m.date, m.home].join('|'),
+        league: m.league,
+        home: m.home,
+        away: m.away,
+        names: [clubLabel(m.league, m.home), clubLabel(m.league, m.away)],
+        kickoff,
+        date: m.date,
+        prices: Object.fromEntries(
+          sides.flatMap((side) => {
+            const odd = m.prices['B365' + side];
+            return odd ? [[side, odd]] : [];
+          }),
+        ),
+        observedAt: null,
+      },
+    ];
+  });
+
 export type Predict = (match: Match) => Prediction;
 /** Both versions of the closing price model, on everything known before `before`. */
 export function predictors(season: Match[], before: string): { v1: Predict; v2: Predict } {
@@ -217,30 +259,53 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
   const store = getStore({ name: storeName(context), consistency: 'strong' });
   const { season, source } = await sources();
   const key = `${friday}/${mode}`;
+  // Without rows the next slot may try again; nothing is filled in afterwards.
+  const save = async (
+    name: string,
+    version: string,
+    content: Omit<Meta, 'version' | 'friday' | 'recordedAt'> & { rows: unknown[] },
+  ) => {
+    console.log('Friday trial', friday, name, content.rows.length);
+    if (content.rows.length)
+      await store.setJSON(
+        `${friday}/${name}`,
+        { version, friday, recordedAt: new Date().toISOString(), ...content },
+        { onlyIfNew: true },
+      );
+  };
+  const early = mode === 'prices' ? await source(fixturesUrl) : [];
+  // First, because Unibet may refuse. Model 2 with the same rule, scored on its own.
+  if (mode === 'prices' && !(await store.get(`${friday}/bet365`, { type: 'json' })))
+    await save('bet365', version2, {
+      unmapped: [],
+      failed: [],
+      ...priceRows(fileEvents(early), early, friday, Date.now(), predictors(season, friday).v2),
+    });
   if (mode !== 'settle' && !(await store.get(key, { type: 'json' }))) {
-    const early = mode === 'prices' ? await source(fixturesUrl) : [];
     const { events, unmapped, failed } = await weekendEvents(
       Date.now(),
       Date.parse(shift(friday, 5)),
     );
-    // Without rows the next slot may try again; nothing is filled in afterwards.
-    const save = async (name: string, version: string, content: { rows: unknown[] }) => {
-      console.log('Friday trial', friday, name, events.length, content.rows.length);
-      if (content.rows.length)
-        await store.setJSON(
-          `${friday}/${name}`,
-          { version, friday, recordedAt: new Date().toISOString(), unmapped, failed, ...content },
-          { onlyIfNew: true },
-        );
-    };
     if (mode === 'goals')
-      await save('goals', version, { rows: goalsRows(events, season, friday, Date.now()) });
+      await save('goals', version, {
+        unmapped,
+        failed,
+        rows: goalsRows(events, season, friday, Date.now()),
+      });
     else {
       // Same matches, same Unibet prices, same rule: only the model differs.
       const { v1, v2 } = predictors(season, friday);
       const now = Date.now();
-      await save('prices2', version2, priceRows(events, early, friday, now, v2));
-      await save('prices', version, priceRows(events, early, friday, now, v1));
+      await save('prices2', version2, {
+        unmapped,
+        failed,
+        ...priceRows(events, early, friday, now, v2),
+      });
+      await save('prices', version, {
+        unmapped,
+        failed,
+        ...priceRows(events, early, friday, now, v1),
+      });
     }
   }
 
@@ -250,7 +315,9 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     const old = (await store.get(`${day}/results`, { type: 'json' })) as Results | null;
     if (old?.complete) continue;
     const records = (await Promise.all(
-      ['goals', 'prices', 'prices2'].map((m) => store.get(`${day}/${m}`, { type: 'json' })),
+      ['goals', 'prices', 'prices2', 'bet365'].map((m) =>
+        store.get(`${day}/${m}`, { type: 'json' }),
+      ),
     )) as ({ rows: Base[] } | null)[];
     const rows = records.flatMap((r) => r?.rows ?? []);
     if (!rows.length) continue;
@@ -259,7 +326,7 @@ export async function runFriday({ friday, mode }: { friday: string; mode: Mode }
     await store.setJSON(`${day}/results`, {
       checkedAt: new Date().toISOString(),
       complete:
-        // Version 2 started later, so older weekends have no record of it.
+        // The other two may be missing: they started later or had no file.
         !!records[0] &&
         !!records[1] &&
         rows.every((r) => matches[r.id]) &&

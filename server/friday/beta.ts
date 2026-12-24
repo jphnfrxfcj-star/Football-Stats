@@ -1,7 +1,16 @@
 import { getStore } from '@netlify/blobs';
 import type { BetaMatch, PriceBeta } from '../../src/domain/priceBeta';
+import { clubLabel } from './clubs';
 import { sides, type Match } from './model';
-import { earlyMatch, fixturesUrl, predictors, sources, storeName, type Predict } from './run';
+import {
+  earlyMatch,
+  fixturesUrl,
+  kickoffOf,
+  predictors,
+  sources,
+  storeName,
+  type Predict,
+} from './run';
 import { UnibetRefused, weekendEvents, type Event } from './unibet';
 
 export const betaKey = 'beta/latest';
@@ -10,19 +19,6 @@ export const startKey = 'beta/started';
 export const betaFresh = 30 * 60000;
 /** During a refusal, a list with prices may stand in this long. */
 const keepPrices = 6 * 3600000;
-
-const ukClock = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Europe/London',
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
-/** UK wall time to UTC, in winter and summer. */
-export function kickoffOf(m: Pick<Match, 'date' | 'time'>) {
-  if (!m.time) return null;
-  const wall = Date.parse(`${m.date}T${m.time}:00Z`);
-  const shown = Date.parse(ukClock.format(wall).replace(' ', 'T') + ':00Z');
-  return new Date(wall - (shown - wall)).toISOString();
-}
 
 /** Every coming match with early market prices; Unibet names and prices where available. */
 export function betaMatches(
@@ -48,8 +44,8 @@ export function betaMatches(
         {
           id: [m.league, m.date, m.home].join('|'),
           league: m.league,
-          home: event?.names[0] ?? m.home,
-          away: event?.names[1] ?? m.away,
+          home: event?.names[0] ?? clubLabel(m.league, m.home),
+          away: event?.names[1] ?? clubLabel(m.league, m.away),
           kickoff,
           outcomes,
         },

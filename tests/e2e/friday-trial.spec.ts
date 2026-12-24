@@ -27,6 +27,7 @@ const weeks = [
     ],
     prices: [],
     prices2: null,
+    bet365: null,
   },
   {
     friday: '2027-01-08',
@@ -49,6 +50,7 @@ const weeks = [
       },
     ],
     prices2: [],
+    bet365: [],
   },
 ];
 for (const [width, language] of [
@@ -108,8 +110,12 @@ test('follow-up page collects every trial and keeps the menu item active', async
   );
   await page.route('**/friday-report', (route) => route.fulfill({ json: weeks }));
   await page.route('**/weekend-report', (route) => route.fulfill({ status: 500 }));
+  await page.route('**/daily-odds-report', (route) =>
+    route.fulfill({ json: { days: 3, last: { recordedAt: past, matches: 181 } } }),
+  );
   await page.route('**/proef/oordeel', (route) => route.fulfill({ json: {} }));
   await page.goto('/opvolging');
+  await expect(page.getByText(/3 dagen bewaard · laatst .*181 wedstrijden/)).toBeVisible();
   await expect(page.getByText('Nog 1 wedstrijd te beoordelen')).toBeVisible();
   await expect(page.getByText('De registratie is stilgevallen')).toBeVisible();
   await expect(page.getByText('Status kon niet worden geladen.')).toBeVisible();

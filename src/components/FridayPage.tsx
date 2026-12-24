@@ -171,6 +171,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
   const groups = [...new Set(list.map((m) => m.league))];
   const picks = weeks?.flatMap((w) => w.prices ?? []) ?? [];
   const picks2 = weeks?.flatMap((w) => w.prices2 ?? []) ?? [];
+  const picks365 = weeks?.flatMap((w) => w.bet365 ?? []) ?? [];
   const formPicks = weeks?.flatMap((w) => (w.goals ?? []).filter((m) => m.pick)) ?? [];
 
   return (
@@ -284,6 +285,12 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
               {t('Raadpleeg dit model per wedstrijd')}
             </button>
           </PriceSection>
+          <PriceSection
+            title="Slotprijsmodel 2 · bet365"
+            about="Hetzelfde model met de odds van bet365 uit de wekelijkse lijst. Dit loopt door als Unibet niet antwoordt."
+            latest={latest?.bet365}
+            all={picks365}
+          />
 
           <section className="panel">
             <div className="panel-title">
@@ -341,6 +348,7 @@ export default function FridayPage({ navigate }: { navigate: (path: string) => v
               <tbody>
                 <Row name={t('Slotprijs 1')} s={priceScore(picks)} />
                 <Row name={t('Slotprijs 2')} s={priceScore(picks2)} />
+                <Row name={t('Slotprijs 2 · bet365')} s={priceScore(picks365)} />
                 <Row name={t('Laatste 20')} s={goalScore(formPicks)} />
                 {verdictScores(weeks, mine ?? {}).map(({ v, ...s }) => (
                   <Row key={v} name={tr('Jij: {0}', [t(labels[v]).toLowerCase()])} s={s} />
