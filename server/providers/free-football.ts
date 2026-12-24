@@ -67,8 +67,13 @@ const aliases: Record<string, string[]> = {
   Wolves: ['Wolverhampton Wanderers FC'],
   Norwich: ['Norwich City FC'],
 };
+// Five seasons of eight leagues ask for a name more than twenty thousand times.
+const canonicalNames = new Map<string, string>();
+for (const [canonical, others] of Object.entries(aliases))
+  for (const name of [canonical, ...others])
+    if (!canonicalNames.has(name)) canonicalNames.set(name, canonical);
 export function freeTeam(name: string): Team {
-  const canonical = Object.keys(aliases).find((k) => k === name || aliases[k].includes(name));
+  const canonical = canonicalNames.get(name);
   if (!canonical)
     throw new ServiceError(
       'SOURCE_TEAM_UNKNOWN',
@@ -134,12 +139,17 @@ function zoneFormatter(timeZone: string) {
   }
   return formatter;
 }
+// Many matches share a day and an hour, and the same seasons are read again and again.
+const kickoffs = new Map<string, string>();
 /** Both feeds publish English fixtures in UK local time. Date-only fixtures retain unknown time. */
 export function londonKickoff(
   date: string,
   time?: string,
   timeZone = 'Europe/London',
 ): { kickoff: string; kickoffKnown: boolean } {
+  const moment = `${timeZone} ${date} ${time}`;
+  const known = kickoffs.get(moment);
+  if (known) return { kickoff: known, kickoffKnown: true };
   isoDay.parse(date);
   if (!time?.trim()) return { kickoff: `${date}T00:00:00.000Z`, kickoffKnown: false };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
@@ -156,7 +166,10 @@ export function londonKickoff(
     );
     guess += desired - represented;
   }
-  return { kickoff: new Date(guess).toISOString(), kickoffKnown: true };
+  const kickoff = new Date(guess).toISOString();
+  if (kickoffs.size >= 20000) kickoffs.clear();
+  kickoffs.set(moment, kickoff);
+  return { kickoff, kickoffKnown: true };
 }
 export function baseFixture(
   year: number,
@@ -752,16 +765,16 @@ export class FreeFootballProvider implements FootballDataProvider {
     const fixtures = season.filter((f) => f.sourceDate! >= date && f.sourceDate! < end);
     if (!fixtures.length) return [];
     const history = await this.historical(season);
+    const playedBy = (id: string) => (f: Fixture) => f.home.id === id || f.away.id === id;
     return fixtures.map((fixture) => {
-      const rows = before(history, fixture.kickoff);
-      const includes = (f: Fixture, id: string) => f.home.id === id || f.away.id === id;
+      const [home, away] = [fixture.home, fixture.away].map(({ id }) =>
+        before(history.filter(playedBy(id)), fixture.kickoff),
+      );
       return {
         fixture,
-        homeHistory: rows.filter((f) => includes(f, fixture.home.id)).slice(0, 60),
-        awayHistory: rows.filter((f) => includes(f, fixture.away.id)).slice(0, 60),
-        h2h: rows
-          .filter((f) => includes(f, fixture.home.id) && includes(f, fixture.away.id))
-          .slice(0, 10),
+        homeHistory: home.slice(0, 60),
+        awayHistory: away.slice(0, 60),
+        h2h: home.filter(playedBy(fixture.away.id)).slice(0, 10),
         source: 'live',
         sourceLabel: this.label,
         updatedAt: new Date().toISOString(),

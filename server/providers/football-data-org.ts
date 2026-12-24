@@ -57,6 +57,13 @@ export function normalizeOrg(doc: SourceDocument, year: number, division: Divisi
       'ORG_FORMAT_CHANGED',
       'De alternatieve databron heeft een onbekend formaat.',
     );
+  // Creating a formatter costs more than using it hundreds of times.
+  const localDay = new Intl.DateTimeFormat('en-GB', {
+    timeZone: competitions[division].timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
   return parsed.data.matches.map((m) => {
     if (
       m.competition.code !== orgCodes[division] ||
@@ -81,14 +88,7 @@ export function normalizeOrg(doc: SourceDocument, year: number, division: Divisi
               : 'scheduled';
     const observed = status === 'finished' || status === 'live';
     const parts = Object.fromEntries(
-      new Intl.DateTimeFormat('en-GB', {
-        timeZone: competitions[division].timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      })
-        .formatToParts(new Date(m.utcDate))
-        .map((p) => [p.type, p.value]),
+      localDay.formatToParts(new Date(m.utcDate)).map((p) => [p.type, p.value]),
     );
     const sourceDate = `${parts.year}-${parts.month}-${parts.day}`;
     const key = fixtureKey(year, home, away, division, sourceDate);
