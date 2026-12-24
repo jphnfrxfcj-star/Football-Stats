@@ -146,6 +146,8 @@
   color: var(--color-text);
   font: inherit;
   text-align: left;
+}
+button.follow-row {
   cursor: pointer;
 }
 .follow-row:focus-visible {
@@ -153,7 +155,7 @@
   outline-offset: -2px;
 }
 @media (hover: hover) {
-  .follow-row:hover {
+  button.follow-row:hover {
     background: var(--color-tint-row);
   }
 }

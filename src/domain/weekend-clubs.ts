@@ -31,12 +31,16 @@ const plain = (name: string) =>
     .toLowerCase()
     .trim();
 const lookup = new Map<string, string>();
+const labels = new Map<string, string>();
 for (const [league, list] of Object.entries(clubs))
   for (const item of list.split(',')) {
     const [name, others = ''] = item.split('=');
+    if (others) labels.set(league + ':' + name, others.split('|')[0]);
     for (const alias of [name, ...others.split('|')].filter(Boolean))
       lookup.set(league + ':' + plain(alias), name);
   }
+/** Reading name for a Football-Data name, e.g. "Man United" → "Manchester United". */
+export const clubLabel = (league: string, name: string) => labels.get(league + ':' + name) ?? name;
 export const clubName = (league: string, unibet: string) =>
   lookup.get(league + ':' + plain(unibet)) ?? null;
 export const clubNames = (league: string) =>

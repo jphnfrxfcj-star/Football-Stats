@@ -182,6 +182,11 @@ it('reports results and scores verdicts against the bookmaker', async () => {
       rows: [{ ...goals.rows[0], side: '>2.5', odd: 2.1, market: 0.48, p: 0.5 }],
       picks: [0],
     },
+    '2027-01-08/bet365': {
+      ...goals,
+      rows: [{ ...goals.rows[0], side: '>2.5', odd: 2.2, market: 0.48, p: 0.5 }],
+      picks: [0],
+    },
     '2027-01-08/prices2': { ...goals, version: 'vrijdag-v2', rows: [], picks: [] },
   });
   const weeks: FridayWeek[] = await readFridays(store as never);
@@ -189,6 +194,7 @@ it('reports results and scores verdicts against the bookmaker', async () => {
   expect(weeks[0].prices![0]).toMatchObject({ hit: false });
   expect(weeks[0].prices![0].value).toBeCloseTo(0.05);
   expect(weeks[0].prices2).toEqual([]);
+  expect(weeks[0].bet365![0]).toMatchObject({ odd: 2.2, hit: false });
   const [yes, , no] = verdictScores(weeks, { '2027-01-08': { 7: { v: 'ja', at: '' } } });
   expect(yes).toMatchObject({ n: 1, settled: 1, hits: 1, expected: 0.75 });
   expect(yes.net).toBeCloseTo(0.25);

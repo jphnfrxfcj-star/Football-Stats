@@ -25,4 +25,4 @@ export const feeds: Record<string, { path: string; group: number }> = {
   G1: { path: 'greece/super_league', group: 1000094996 },
 };
 
-export { clubName, clubNames } from '../../src/domain/weekend-clubs';
+export { clubLabel, clubName, clubNames } from '../../src/domain/weekend-clubs';
