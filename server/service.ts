@@ -77,7 +77,7 @@ export class FootballService {
           await afterResponse('unlock', release);
           return again;
         }
-        data = await measurePhase('cache_load', loader, key);
+        data = await measurePhase('cache_load', loader);
       } catch (error) {
         await afterResponse('unlock', async () => {
           await log('error');

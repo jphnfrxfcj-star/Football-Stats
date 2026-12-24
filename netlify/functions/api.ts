@@ -76,7 +76,7 @@ function getService() {
   const repository = new Repository(config.supabaseUrl, config.supabaseKey);
   const read = sourceReader(
     (key, ttl, load) => service!.cached(key, ttl, load),
-    (url) => measurePhase('source', () => downloadSource(url), url),
+    (url) => measurePhase('source', () => downloadSource(url)),
   );
   const org = orgSeasonReader(
     config.season,
@@ -517,5 +517,5 @@ export default async function handler(request: Request, context: Context) {
       response.headers.set('Netlify-Vary', 'query');
     }
     return response;
-  }, context.deploy?.context === 'deploy-preview' && request.headers.has('x-lijn'));
+  });
 }
