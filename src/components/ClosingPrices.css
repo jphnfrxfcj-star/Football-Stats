@@ -1,0 +1,56 @@
+.closing-prices {
+  margin: 20px 0;
+}
+.closing-prices-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+.closing-prices h3 {
+  margin: 0;
+}
+/* Same look as the market list above it. */
+.closing-prices table {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.closing-prices :is(th, td) {
+  padding: 12px 6px;
+  border: 0;
+  border-top: 1px solid var(--color-line-soft);
+  background: none;
+  font-size: 13px;
+  text-align: right;
+}
+.closing-prices thead th {
+  padding-block: 8px;
+  border-top: 0;
+  background: var(--color-tint-row);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.closing-prices tr > :first-child {
+  padding-left: 12px;
+  text-align: left;
+}
+.closing-prices tr > :last-child {
+  padding-right: 12px;
+}
+.closing-prices tbody th {
+  font-weight: 600;
+}
+.closing-prices .positive :is(th, td) {
+  color: var(--color-primary);
+  font-weight: 700;
+}

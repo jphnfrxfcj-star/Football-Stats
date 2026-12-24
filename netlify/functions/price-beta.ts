@@ -17,6 +17,8 @@ export async function handle(
   store: Store,
   start: () => Promise<boolean>,
   now = Date.now(),
+  /** The match page only needs the chances, which change twice a week. */
+  chancesOnly = false,
 ): Promise<PriceBetaResponse> {
   const data = (await store.get(betaKey, { type: 'json' })) as PriceBeta | null;
   const last = await store.getWithMetadata(startKey, { type: 'json' });
@@ -25,7 +27,8 @@ export async function handle(
   const age = data ? now - Date.parse(data.checkedAt) : Infinity;
   // An empty list, or one without Unibet prices, is checked again sooner.
   const complete = data?.matches.some((m) => m.outcomes.some((o) => o.odd !== null));
-  if (age < (complete ? betaFresh : pause)) return { busy: false, data, refused };
+  if (age < (chancesOnly ? 3 * 3600000 : complete ? betaFresh : pause))
+    return { busy: false, data, refused };
   if (now - at < pause)
     // A finished run is newer than its start; a failed one waits for the pause to end.
     return { busy: !refused && (!data || Date.parse(data.checkedAt) < at), data, refused };
@@ -57,7 +60,8 @@ export default async (request: Request, context: Context) => {
     return response?.status === 202;
   };
   const store = getStore({ name: storeName(context.deploy.context), consistency: 'strong' });
-  return Response.json(await handle(store, start), {
+  const chancesOnly = new URL(request.url).searchParams.get('voor') === 'analyse';
+  return Response.json(await handle(store, start, Date.now(), chancesOnly), {
     headers: { 'Cache-Control': 'private, no-store' },
   });
 };

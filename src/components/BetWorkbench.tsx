@@ -1,4 +1,5 @@
 import { price, decimal } from '../lib/format';
+import ClosingPrices from './ClosingPrices';
 import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
@@ -278,6 +279,14 @@ export default function BetWorkbench({
           {t('Historie: thuisploeg/uitploeg in % · open een markt voor details')}
         </p>
       </div>
+      {active && !demo && (
+        <ClosingPrices
+          fixture={data.fixture}
+          odd={(market) =>
+            odds?.quotes.find((q) => q.bookmaker === book && q.market === market)?.decimal ?? null
+          }
+        />
+      )}
       <div className="combo-card builder-slip" aria-label={t('Betbuilder concept')}>
         <h3>
           {t('Betbuilder · ')}
