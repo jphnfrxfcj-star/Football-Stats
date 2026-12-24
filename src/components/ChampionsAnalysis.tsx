@@ -1,3 +1,4 @@
+import { priceOr } from '../lib/format';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trophy, X } from 'lucide-react';
@@ -324,7 +325,7 @@ export default function ChampionsAnalysis({ match, price, onClose, initialTab }:
             <div className="cl-price" aria-label={t('Wedstrijdodds')}>
               {market.map((value, i) => (
                 <span key={i}>
-                  {['1', 'X', '2'][i]} <strong>{value?.toFixed(2) ?? '—'}</strong>
+                  {['1', 'X', '2'][i]} <strong>{priceOr(value)}</strong>
                 </span>
               ))}
             </div>
@@ -382,7 +383,7 @@ export default function ChampionsAnalysis({ match, price, onClose, initialTab }:
                       <li key={i}>
                         <b>{['1', 'X', '2'][i]}</b>
                         <span>{[home.name, t('Gelijk'), away.name][i]}</span>
-                        <strong>{value?.toFixed(2) ?? '—'}</strong>
+                        <strong>{priceOr(value)}</strong>
                       </li>
                     ))}
                   </ul>

@@ -1,3 +1,4 @@
+import PageHeader from './PageHeader';
 import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import { useEffect, useMemo, useState } from 'react';
@@ -230,33 +231,31 @@ export default function OddsPage({ navigate }: { navigate: (path: string) => voi
   if (pageActive) applyDate(fit(shared));
   return (
     <div className="odds-page petrol-odds">
-      <div className="petrol-heading">
-        <div>
-          <h1>{t('Odds & kansen')}</h1>
-          <p>
-            {!domesticRange
-              ? t('Vanaf 14 dagen vooruit tonen we alleen Champions League-prijzen.')
-              : !showDomestic
-                ? t('Unibet België · 1/X/2')
-                : report
-                  ? tr('{0} · prijzen opgehaald {1}', [
-                      t(book ?? report.odds.source),
-                      new Date(report.odds.fetchedAt).toLocaleString(locale(), {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      }),
-                    ])
-                  : t('Prijzen laden…')}
-          </p>
-        </div>
-        <div className="petrol-heading-actions">
+      <PageHeader
+        title="Odds & kansen"
+        subtitle={
+          !domesticRange
+            ? t('Vanaf 14 dagen vooruit tonen we alleen Champions League-prijzen.')
+            : !showDomestic
+              ? t('Unibet België · 1/X/2')
+              : report
+                ? tr('{0} · prijzen opgehaald {1}', [
+                    t(book ?? report.odds.source),
+                    new Date(report.odds.fetchedAt).toLocaleString(locale(), {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
+                  ])
+                : t('Prijzen laden…')
+        }
+        actions={
           <RefreshButton
             label="Odds en kansen bijwerken"
             loading={(showDomestic && loading) || (!domesticRange && !champions)}
             onClick={() => setRetry((n) => n + 1)}
           />
-        </div>
-      </div>
+        }
+      />
       <div className="filters odds-days">
         <DayPicker
           date={date}

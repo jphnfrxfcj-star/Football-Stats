@@ -1,4 +1,4 @@
-import WeekendPanel from './WeekendPanel';
+import PageHeader from './PageHeader';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download } from 'lucide-react';
 import { api, isDemo } from '../api';
@@ -16,8 +16,8 @@ const competitionNames: Record<string, string> = {
   D1: 'Bundesliga',
 };
 const marketNames: Record<string, string> = {
-  btts: 'Beide ploegen scoren',
-  over25: 'Meer dan 2,5 goals',
+  btts: 'Beide teams scoren',
+  over25: 'Over 2.5 goals',
 };
 const modelNames = {
   league: 'Competitiegemiddelde',
@@ -49,7 +49,7 @@ function Over15Trial({ data }: { data: NonNullable<ShadowReport['m3']> }) {
   return (
     <section className="panel mv2-over15">
       <div className="panel-title">
-        <h2>{t('M3 · Over 1,5 goals')}</h2>
+        <h2>{t('M3 · Over 1.5 goals')}</h2>
         <span>{tr('{0} afgehandelde duels', [String(data.settled)])}</span>
       </div>
       <p className="mv2-empty">
@@ -63,7 +63,7 @@ function Over15Trial({ data }: { data: NonNullable<ShadowReport['m3']> }) {
             className="table-scroll"
             tabIndex={0}
             role="region"
-            aria-label={t('M3 · Over 1,5 goals')}
+            aria-label={t('M3 · Over 1.5 goals')}
           >
             <table>
               <thead>
@@ -119,7 +119,7 @@ function Over15Trial({ data }: { data: NonNullable<ShadowReport['m3']> }) {
                 <tr>
                   <th scope="col">{t('Competitie')}</th>
                   <th scope="col">{t('Uitslag bekend')}</th>
-                  <th scope="col">{t('Over 1,5')}</th>
+                  <th scope="col">{t('Over 1.5')}</th>
                   <th scope="col">{t('Brier gewogen')}</th>
                   <th scope="col">{t('Brier combinatie')}</th>
                 </tr>
@@ -143,7 +143,7 @@ function Over15Trial({ data }: { data: NonNullable<ShadowReport['m3']> }) {
   );
 }
 
-export default function ModelV2Page() {
+export default function ModelV2Page({ navigate }: { navigate: (path: string) => void }) {
   const [report, setReport] = useState<ShadowReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!isDemo);
@@ -167,29 +167,20 @@ export default function ModelV2Page() {
 
   return (
     <div className="model-v2-page">
-      <div className="page-heading odds-page-heading">
-        <div>
-          <div className="eyebrow">
-            {report?.phase === 'formal' || report?.phase === 'closed'
-              ? t('FORMELE METING')
-              : t('PARALLELLE PROEF')}
-          </div>
-          <h1>{t('Model 2.0 volgen')}</h1>
-          <p>
-            {t(
-              'Model 2.0 rekent stil mee naast het huidige model. Het verandert geen live voorstellen, odds of combi’s.',
-            )}
-          </p>
-        </div>
-        {!isDemo && (
-          <RefreshButton
-            label="Model 2.0-overzicht bijwerken"
-            loading={loading}
-            onClick={() => setRetry((n) => n + 1)}
-          />
-        )}
-      </div>
-      {!isDemo && <WeekendPanel retry={retry} refresh={() => setRetry((n) => n + 1)} />}
+      <PageHeader
+        back={{ label: 'Opvolging', onClick: () => navigate('/opvolging') }}
+        title="Modelmeting"
+        subtitle="Model 2.0 rekent stil mee naast het huidige model. Het verandert geen live voorstellen, odds of combi’s."
+        actions={
+          !isDemo && (
+            <RefreshButton
+              label="Model 2.0-overzicht bijwerken"
+              loading={loading}
+              onClick={() => setRetry((n) => n + 1)}
+            />
+          )
+        }
+      />
       {isDemo ? (
         <div className="empty-state">
           <h3>{t('Alleen beschikbaar met echte gegevens')}</h3>

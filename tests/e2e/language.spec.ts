@@ -19,7 +19,7 @@ test('switches language without resetting filters and persists it across pages a
   );
   await page.getByRole('button', { name: 'Arsenal', exact: true }).click();
   await expect(page.locator('.fixture-row')).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: 'Every match. More insight.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Matches', level: 1 })).toBeVisible();
   await page.locator('.fixture-row').click();
   await expect(page.getByRole('heading', { name: 'Bookmaker odds', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sources and notes' }).click();
@@ -36,7 +36,8 @@ test('switches language without resetting filters and persists it across pages a
   await expect(page.getByLabel('Analysis bookmaker')).toContainText('Unibet Belgium');
   await page.getByRole('button', { name: 'View players', exact: true }).click();
   await expect(page.locator('#players')).toContainText('No player statistics available');
-  await page.getByRole('button', { name: 'Our model', exact: true }).click();
+  await page.getByRole('button', { name: 'Follow-up', exact: true }).click();
+  await page.locator('.follow-row', { hasText: 'Our model' }).click();
   await expect(page.getByRole('dialog')).toContainText('The data behind the probabilities.');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Combination ideas', exact: true }).click();

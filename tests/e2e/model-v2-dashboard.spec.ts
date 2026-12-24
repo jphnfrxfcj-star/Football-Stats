@@ -78,7 +78,7 @@ for (const [width, language] of [
     await expect(page.locator('.mv2-markets')).toBeVisible();
     const trial = page.locator('.mv2-over15');
     await expect(trial.getByRole('heading')).toHaveText(
-      language === 'nl' ? 'M3 · Over 1,5 goals' : 'M3 · Over 1.5 goals',
+      language === 'nl' ? 'M3 · Over 1.5 goals' : 'M3 · Over 1.5 goals',
     );
     await expect(trial.locator('.mv2-candidate td').last()).toHaveText(
       language === 'nl' ? '0,18500' : '0.18500',

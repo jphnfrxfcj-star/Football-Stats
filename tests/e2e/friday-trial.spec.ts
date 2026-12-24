@@ -99,3 +99,27 @@ for (const [width, language] of [
     expect(codes.has('3f2c1b7e-9a4d-4c55-8f0a-1d2e3f4a5b6c')).toBe(true);
     expect(new URL(page.url()).hash).toBe('');
   });
+
+test('follow-up page collects every trial and keeps the menu item active', async ({ page }) => {
+  await page.route('**/api/**', (route) =>
+    route.fulfill({ json: { stalled: true, lastSuccessfulRun: null, coverage: [] } }),
+  );
+  await page.route('**/friday-report', (route) => route.fulfill({ json: weeks }));
+  await page.route('**/weekend-report', (route) => route.fulfill({ status: 500 }));
+  await page.route('**/proef/oordeel', (route) => route.fulfill({ json: {} }));
+  await page.goto('/opvolging');
+  await expect(page.getByText('Nog 1 wedstrijd te beoordelen')).toBeVisible();
+  await expect(page.getByText('De registratie is stilgevallen')).toBeVisible();
+  await expect(page.getByText('Status kon niet worden geladen.')).toBeVisible();
+  await page.getByRole('button', { name: /^Weekendtest/ }).click();
+  await expect(page).toHaveURL(/\/weekend$/);
+  await expect(
+    page.getByRole('button', { name: 'Opvolging', exact: true }).first(),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.locator('.page-header-back').click();
+  await page
+    .getByRole('button', { name: /^Ons model/ })
+    .last()
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

@@ -1,3 +1,4 @@
+import { price, priceOr, decimal } from '../lib/format';
 import DataNotice from './DataNotice';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
@@ -160,11 +161,11 @@ export default function Spotlight({
                     <div className="spotlight-prices">
                       <span>
                         {t('Modelquotering ')}
-                        <b>{t(c.fairOdds.toFixed(2))}</b>
+                        <b>{t(price(c.fairOdds))}</b>
                       </span>
                       <span>
                         {t(c.quote?.bookmaker ?? 'Bookmakerodds')}{' '}
-                        <b>{t(c.quote?.decimal.toFixed(2) ?? '—')}</b>
+                        <b>{t(priceOr(c.quote?.decimal))}</b>
                       </span>
                     </div>
                     {!c.quote && (
@@ -188,7 +189,7 @@ export default function Spotlight({
                     {value && (
                       <p className="value-explanation">
                         {t('Modelvoordeel +')}
-                        {t(c.edgePercent!.toFixed(1))}
+                        {t(decimal(c.edgePercent!))}
                         {t('% · kans × odds − 1. Een modelsignaal, geen gegarandeerd rendement.')}
                       </p>
                     )}

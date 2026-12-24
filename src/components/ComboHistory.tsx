@@ -1,3 +1,4 @@
+import { price } from '../lib/format';
 import { Star } from 'lucide-react';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
@@ -130,7 +131,7 @@ export default function ComboHistory({
                       <strong>{t(historyLabels[evaluated.status])}</strong>
                       <span className="combo-total">
                         {t('×')}
-                        {t(evaluated.decimal.toFixed(2))}
+                        {t(price(evaluated.decimal))}
                       </span>
                       <button
                         type="button"
@@ -181,7 +182,7 @@ export default function ComboHistory({
                           <small>{t(new Date(leg.kickoff).toLocaleString(locale()))}</small>
                           <div>
                             <strong>{t(marketLabels[leg.market])}</strong>
-                            <strong>{t(leg.decimal.toFixed(2))}</strong>
+                            <strong>{t(price(leg.decimal))}</strong>
                           </div>
                           <small>
                             {t('Historie: ')}

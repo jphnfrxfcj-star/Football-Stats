@@ -95,7 +95,7 @@ test('separate combinations page loads only on request and shows compact expanda
   await page.getByLabel('Maximale doelodd').fill('7');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.combo-finder-compact .combo-card')).toHaveCount(9);
-  await expect(page.locator('.combo-total').first()).toHaveText('×5.06');
+  await expect(page.locator('.combo-total').first()).toHaveText('×5,06');
   // Every proposal has a combination-chance line; these test legs carry no model estimate.
   await expect(page.locator('.combo-chance')).toHaveCount(9);
   await expect(page.locator('.combo-chance').first()).toHaveText(
@@ -125,7 +125,8 @@ test('match analysis navigation opens a fixture picker instead of model document
   await expect(page.locator('.match-picker-row')).toHaveCount(1);
   await page.locator('.match-picker-row').click();
   await expect(page).toHaveURL(/\/match\//);
-  await page.getByRole('button', { name: 'Ons model', exact: true }).click();
+  await page.getByRole('button', { name: 'Opvolging', exact: true }).click();
+  await page.locator('.follow-row', { hasText: 'Ons model' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 

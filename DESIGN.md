@@ -69,6 +69,14 @@ Getallen gebruiken `font-variant-numeric: tabular-nums`.
 - **Knoppen**: primair `--color-ink`/wit; accent `--color-sand`/`--color-ink` (combi toevoegen); secundair wit met `--color-line`-rand.
 - **Tabbalk mobiel**: zwevend, `--gradient-ink`, radius 22, actief item zand vlak met `--color-ink` tekst; doelen ≥ 44 px.
 
+## Eén paginataal
+
+- **Paginakop** (`PageHeader`): titel 32/800 (26 op telefoon en tablet), ondertitel 13 px, actie rechts op de titelregel. Onderliggende pagina's krijgen een terugknop boven de titel.
+- **Kaart**: radius 16, rand `--color-line`, sectietitel 18/800 in `--color-text`.
+- **Dagkeuze**: overal dezelfde dagstrook, ook bij Combi's.
+- **Getallen**: komma in het Nederlands, punt in het Engels, altijd twee decimalen voor odds.
+- Nieuwe regels voor alle pagina's horen in `src/uniform.css`.
+
 ## Breedtes en interactie
 
 - **Telefoon en tablet (tot 1050 px)**: licht, compacte kopregel (logo, modelkeuze, taal), zwevende tabbalk onderaan; op tablet smal (max. 560 px) en gecentreerd. Vanaf 721 px volgt de inhoud de desktopindeling (filters op één regel, odds rechts in de rij, combiformulier in vier kolommen). Onder 400 px toont de kop alleen het M-logo.

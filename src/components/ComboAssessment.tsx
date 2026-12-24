@@ -1,3 +1,4 @@
+import { decimal } from '../lib/format';
 import { t, tr, locale } from '../i18n';
 import { assessComboPrice, type ComboPriceStatus } from '../analysis/combo-assessment';
 import type { PerfectSelection } from '../analysis/combinations';
@@ -31,7 +32,7 @@ export default function ComboAssessment({
   const assessment = assessComboPrice(selection, quote, now);
   const model = selection.model;
   const percentage = (p: number | null | undefined) =>
-    p == null ? t('onbekend') : `${p.toFixed(1)}%`;
+    p == null ? t('onbekend') : `${decimal(p)}%`;
   const pro = typeof model?.proProbability === 'number' ? model.proProbability : null;
   const basis =
     typeof model?.weightedProbability === 'number' && typeof model?.goalsProbability === 'number'

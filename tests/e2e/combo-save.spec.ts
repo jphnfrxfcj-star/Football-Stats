@@ -24,6 +24,7 @@ test('saves proposals only on request and retains saved state across pages', asy
         : [],
     }),
   );
+  await page.route('**/api/champions-league*', (route) => route.fulfill({ status: 404 }));
   await page.clock.install({ time: new Date(now) });
   let workers = 0;
   page.on('worker', () => workers++);

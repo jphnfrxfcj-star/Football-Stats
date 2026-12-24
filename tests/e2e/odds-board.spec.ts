@@ -120,7 +120,7 @@ test('odds use the same day strip as the programme, without past days', async ({
   await expect(page.locator('.petrol-odds-row').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   // The refresh button stays in the heading row.
-  const heading = await page.locator('.petrol-heading h1').boundingBox();
+  const heading = await page.locator('.page-header h1').boundingBox();
   const refresh = await page
     .getByRole('button', { name: 'Odds en kansen bijwerken' })
     .boundingBox();

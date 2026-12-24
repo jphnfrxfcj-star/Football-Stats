@@ -35,7 +35,7 @@ test('complete stored prices appear with the rows without a separate odds reques
   await expect(rows.first()).toBeVisible();
   const count = await rows.count();
   await expect(page.locator('.fixture-odd strong')).toHaveCount(count * 3);
-  await expect(rows.first().locator('.fixture-odd strong').first()).toHaveText('2.10');
+  await expect(rows.first().locator('.fixture-odd strong').first()).toHaveText('2,10');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as any).priceCalls.odds)).toBe(0);
 });
@@ -47,7 +47,7 @@ test('missing stored prices lead to exactly one regular odds request', async ({ 
   // Rows that do have stored prices show them straight away.
   await expect(
     page.locator('.fixture-row').nth(1).locator('.fixture-odd strong').first(),
-  ).toHaveText('2.10');
+  ).toHaveText('2,10');
   await expect.poll(() => page.evaluate(() => (window as any).priceCalls.odds)).toBe(1);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as any).priceCalls.odds)).toBe(1);
@@ -114,7 +114,9 @@ api.programOdds = async (date) => {
         .poll(() => page.evaluate(() => (window as any).oddsGate.length))
         .toBeGreaterThan(1);
       await page.evaluate(() => (window as any).oddsGate.forEach((r: () => void) => r()));
-      await expect(rows.first().locator('.fixture-odd strong').first()).toHaveText('2.10');
+      await expect(rows.first().locator('.fixture-odd strong').first()).toHaveText(
+        language === 'nl' ? '2,10' : '2.10',
+      );
       const recovered = await positions();
       for (const state of [empty, recovered])
         state.forEach((top, i) => expect(Math.abs(top - loading[i])).toBeLessThanOrEqual(2));

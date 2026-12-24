@@ -110,7 +110,7 @@ test('CL team filters, short names and independent price snapshots', async ({ pa
   const matches = section.locator('.champions-row');
   await expect(matches).toHaveCount(3);
   await expect(matches.nth(0)).toContainText('momentopname');
-  await expect(matches.nth(0).locator('.fixture-odd strong')).toHaveText(['1.55', '3.85', '4.15']);
+  await expect(matches.nth(0).locator('.fixture-odd strong')).toHaveText(['1,55', '3,85', '4,15']);
   await expect(matches.nth(0).locator('.home img')).toHaveAttribute('src', '/clubs/es-86.v1.png');
   await expect(matches.nth(0).locator('.away img')).toHaveAttribute('src', '/clubs/cl-493.v1.png');
   await expect(matches.nth(1)).toContainText('Geen odds beschikbaar');

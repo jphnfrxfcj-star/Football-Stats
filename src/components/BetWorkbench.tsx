@@ -1,3 +1,4 @@
+import { price, decimal } from '../lib/format';
 import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
@@ -170,12 +171,12 @@ export default function BetWorkbench({
                 )}
               </strong>
               <span className="market-item-wide">
-                {t(assessment ? `${assessment.implied.toFixed(1)}%` : '—')}
+                {t(assessment ? `${decimal(assessment.implied)}%` : '—')}
               </span>
               <span className="market-item-wide">
                 {t(
                   assessment?.gap != null
-                    ? `${assessment.gap > 0 ? '+' : ''}${assessment.gap.toFixed(1)} pp`
+                    ? `${assessment.gap > 0 ? '+' : ''}${decimal(assessment.gap)} pp`
                     : '—',
                 )}
               </span>
@@ -183,7 +184,7 @@ export default function BetWorkbench({
                 {t(evidence.map((e) => e.frequency.percentage?.toFixed(0) ?? '—').join('/'))}
               </span>
               <span className={`market-item-odd${quote ? '' : ' missing'}`}>
-                {t(quote ? quote.decimal.toFixed(2) : '—')}
+                {t(quote ? price(quote.decimal) : '—')}
               </span>
             </summary>
             <div className="market-item-body">
@@ -191,7 +192,7 @@ export default function BetWorkbench({
                 <div>
                   <dt>{t(tr('{0} odd', [book]))}</dt>
                   <dd>
-                    {t(quote ? quote.decimal.toFixed(2) : 'Geen prijs')}
+                    {t(quote ? price(quote.decimal) : 'Geen prijs')}
                     <small>
                       {t(
                         quote
@@ -215,7 +216,7 @@ export default function BetWorkbench({
                   <dd>
                     {t(
                       probability?.value !== null && probability?.value !== undefined
-                        ? `${probability.value.toFixed(1)}%`
+                        ? `${decimal(probability.value)}%`
                         : 'Geen model',
                     )}
                     {probability?.value != null && <small>{t(probability.confidence)}</small>}
@@ -223,14 +224,14 @@ export default function BetWorkbench({
                 </div>
                 <div>
                   <dt>{t('Impliciet')}</dt>
-                  <dd>{t(assessment ? `${assessment.implied.toFixed(1)}%` : '—')}</dd>
+                  <dd>{t(assessment ? `${decimal(assessment.implied)}%` : '—')}</dd>
                 </div>
                 <div>
                   <dt>{t('Verschil')}</dt>
                   <dd>
                     {t(
                       assessment?.gap != null
-                        ? `${assessment.gap > 0 ? '+' : ''}${assessment.gap.toFixed(1)} pp`
+                        ? `${assessment.gap > 0 ? '+' : ''}${decimal(assessment.gap)} pp`
                         : '—',
                     )}
                   </dd>
@@ -345,10 +346,10 @@ export default function BetWorkbench({
               <p>
                 <strong>
                   {t('Totale odd ')}
-                  {t(Number(builderPrice.replace(',', '.')).toFixed(2))}
+                  {t(price(Number(builderPrice.replace(',', '.'))))}
                 </strong>
                 {t(' · impliciete kans ')}
-                {t(total.implied.toFixed(1))}
+                {t(decimal(total.implied))}
                 {t('% · handmatig ingevoerd')}
               </p>
             ) : (

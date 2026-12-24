@@ -1,3 +1,4 @@
+import { decimal } from '../lib/format';
 import { tr, t, locale } from '../i18n';
 import { useState } from 'react';
 import { clubLogo } from '../domain/club-assets';
@@ -5,7 +6,7 @@ import { ShieldCheck, Info } from 'lucide-react';
 import type { Team } from '../domain/models';
 import type { Frequency } from '../analysis/engine';
 export const pct = (n: number | null) => (n === null ? '—' : `${Math.round(n)}%`);
-export const num = (n: number | null, decimals = 1) => (n === null ? '—' : n.toFixed(decimals));
+export const num = (n: number | null, decimals = 1) => (n === null ? '—' : decimal(n, decimals));
 export const time = (date: string) =>
   new Date(date).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 export const dateLabel = (date: string, short = false) =>

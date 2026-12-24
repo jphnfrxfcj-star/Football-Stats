@@ -42,7 +42,7 @@ export default function WeekendPanel({ retry, refresh }: { retry: number; refres
   };
   return (
     <section className="panel weekend-panel">
-      <h2>{t('Weekendproef')}</h2>
+      <h2>{t('W17 en W10')}</h2>
       <p>
         {t(
           'Vrijdag om 12 uur leggen we de combi’s vast. Dinsdag om 12 uur controleren we de uitslagen. Beide tijdstippen zijn Belgische tijd.',
@@ -77,8 +77,8 @@ export default function WeekendPanel({ retry, refresh }: { retry: number; refres
                   <h3>{strategy}</h3>
                   <p>
                     {strategy === 'W17'
-                      ? t('Over 1,5 in twee verschillende competities')
-                      : t('Ook Over 2,5 en beide ploegen scoren')}
+                      ? t('Over 1.5 in twee verschillende competities')
+                      : t('Ook Over 2.5 en beide teams scoren')}
                   </p>
                   <dl>
                     <dt>{t('Netto in eenheden')}</dt>

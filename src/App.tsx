@@ -1,3 +1,4 @@
+import PageBoundary from './components/PageBoundary';
 import RetainedPage from './components/RetainedPage';
 import { usePageNavigation } from './components/usePageNavigation';
 import { tr, t, useLanguage, setLanguage } from './i18n';
@@ -9,6 +10,7 @@ import {
   BarChart3,
   Brain,
   CircleHelp,
+  ClipboardCheck,
   Info,
   Layers3,
   LayoutDashboard,
@@ -25,6 +27,8 @@ const CombinationsPage = lazy(() => import('./components/CombinationsPage'));
 const MatchPicker = lazy(() => import('./components/MatchPicker'));
 const OddsPage = lazy(() => import('./components/OddsPage'));
 const FridayPage = lazy(() => import('./components/FridayPage'));
+const FollowUpPage = lazy(() => import('./components/FollowUpPage'));
+const ComboTrialPage = lazy(() => import('./components/ComboTrialPage'));
 const ModelV2Page = lazy(() => import('./components/ModelV2Page'));
 function Modal({ onClose }: { onClose: () => void }) {
   return (
@@ -103,6 +107,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', listener);
   }, [method]);
   const matchId = route.startsWith('/match/') ? decodeURIComponent(route.slice(7)) : null;
+  const followUp = ['/opvolging', '/weekend', '/combiproef', '/model-v2'].includes(route);
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -168,14 +173,23 @@ export default function App() {
             <span className="nav-mobile-label">{t('Combi’s')}</span>
           </button>
           <button
-            className="nav-item"
+            aria-label={t('Opvolging')}
+            aria-current={followUp ? 'page' : undefined}
+            className={followUp ? 'nav-item active' : 'nav-item'}
+            onClick={() => navigate('/opvolging')}
+          >
+            <ClipboardCheck size={19} />
+            <span className="nav-label">{t('Opvolging')}</span>
+            <span className="nav-mobile-label">{t('Opvolging')}</span>
+          </button>
+          <button
+            className="nav-item nav-desktop-only"
             aria-label={t('Ons model')}
             aria-haspopup="dialog"
             onClick={() => setMethod(true)}
           >
             <Brain size={19} aria-hidden="true" />
             <span className="nav-label">{t('Ons model')}</span>
-            <span className="nav-mobile-label">{t('Model')}</span>
             <ArrowDownRight size={15} className="nav-end" />
           </button>
         </nav>
@@ -228,11 +242,9 @@ export default function App() {
                     ? 'Combivoorstellen'
                     : route === '/odds'
                       ? 'Odds & kansen'
-                      : route === '/model-v2'
-                        ? 'Pro-meting'
-                        : route === '/weekend'
-                          ? 'Weekendtest'
-                          : 'Wedstrijden',
+                      : followUp
+                        ? 'Opvolging'
+                        : 'Wedstrijden',
               )}
             </strong>
           </div>
@@ -266,28 +278,34 @@ export default function App() {
         <main>
           {pages.map((path) => (
             <RetainedPage key={path} active={path === route}>
-              <Suspense fallback={<p role="status">{t('Pagina laden…')}</p>}>
-                {path.startsWith('/match/') ? (
-                  <MatchPage
-                    id={decodeURIComponent(path.slice(7))}
-                    navigate={navigate}
-                    back={back}
-                    showModel={() => setMethod(true)}
-                  />
-                ) : path === '/analyse' ? (
-                  <MatchPicker navigate={navigate} />
-                ) : path === '/combis' ? (
-                  <CombinationsPage navigate={navigate} />
-                ) : path === '/odds' ? (
-                  <OddsPage navigate={navigate} />
-                ) : path === '/model-v2' ? (
-                  <ModelV2Page />
-                ) : path === '/weekend' ? (
-                  <FridayPage />
-                ) : (
-                  <Dashboard navigate={navigate} />
-                )}
-              </Suspense>
+              <PageBoundary>
+                <Suspense fallback={<p role="status">{t('Pagina laden…')}</p>}>
+                  {path.startsWith('/match/') ? (
+                    <MatchPage
+                      id={decodeURIComponent(path.slice(7))}
+                      navigate={navigate}
+                      back={back}
+                      showModel={() => setMethod(true)}
+                    />
+                  ) : path === '/analyse' ? (
+                    <MatchPicker navigate={navigate} />
+                  ) : path === '/combis' ? (
+                    <CombinationsPage navigate={navigate} />
+                  ) : path === '/odds' ? (
+                    <OddsPage navigate={navigate} />
+                  ) : path === '/model-v2' ? (
+                    <ModelV2Page navigate={navigate} />
+                  ) : path === '/weekend' ? (
+                    <FridayPage navigate={navigate} />
+                  ) : path === '/combiproef' ? (
+                    <ComboTrialPage navigate={navigate} />
+                  ) : path === '/opvolging' ? (
+                    <FollowUpPage navigate={navigate} showModel={() => setMethod(true)} />
+                  ) : (
+                    <Dashboard navigate={navigate} />
+                  )}
+                </Suspense>
+              </PageBoundary>
             </RetainedPage>
           ))}
         </main>
@@ -301,26 +319,6 @@ export default function App() {
             {t('Modelinschattingen zijn geen zekerheid.')}{' '}
             <a href="/clubs/CREDITS.md" target="_blank" rel="noreferrer">
               {t('Clublogo’s: bron en rechten')}
-            </a>
-            {' · '}
-            <a
-              href="/weekend"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/weekend');
-              }}
-            >
-              {t('Weekendtest')}
-            </a>
-            {' · '}
-            <a
-              href="/model-v2"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/model-v2');
-              }}
-            >
-              {t('Pro-meting volgen')}
             </a>
           </span>
         </footer>

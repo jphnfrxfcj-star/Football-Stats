@@ -113,7 +113,8 @@ for (const width of [360, 390])
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.getByRole('button', { name: 'Ons model', exact: true }).click();
+    await page.getByRole('button', { name: 'Opvolging', exact: true }).click();
+    await page.getByRole('button', { name: /^Ons model/ }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', { name: 'Sluiten', exact: true }).click();
   });

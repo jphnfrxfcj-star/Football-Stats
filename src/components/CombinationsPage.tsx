@@ -1,3 +1,5 @@
+import DayPicker from './DayPicker';
+import PageHeader from './PageHeader';
 import { t } from '../i18n';
 import { useState } from 'react';
 import { today } from '../demo/data';
@@ -9,24 +11,18 @@ export default function CombinationsPage({ navigate }: { navigate: (path: string
   const archive = useComboHistory();
   return (
     <div className="combinations-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Combivoorstellen')}</h1>
-          <p>{t('Vergelijk compacte voorstellen met verschillende markten en wedstrijden.')}</p>
-        </div>
-      </div>
-      <label className="combo-start-date">
-        {t('Vanaf')}{' '}
-        <input
-          type="date"
-          aria-label={t('Startdatum combivoorstellen')}
+      <PageHeader
+        title="Combivoorstellen"
+        subtitle="Vergelijk compacte voorstellen met verschillende markten en wedstrijden."
+      />
+      <div className="filters odds-days">
+        <DayPicker
+          date={date}
+          label={t('Startdatum combivoorstellen')}
           min={today()}
-          value={date}
-          onChange={(e) => {
-            if (e.target.value && e.target.value >= today()) setDate(e.target.value);
-          }}
+          onChange={setDate}
         />
-      </label>
+      </div>
       <ComboFinder
         key={date}
         date={date}

@@ -1,3 +1,5 @@
+import PageHeader from './PageHeader';
+import { price } from '../lib/format';
 import { usePageActive } from './RetainedPage';
 import { startScreenTiming, useResultTiming } from '../lib/screen-timing';
 import RefreshButton from './RefreshButton';
@@ -30,7 +32,6 @@ import {
   TrendingUp,
   Database,
   Check,
-  FlaskConical,
   Layers3,
 } from 'lucide-react';
 import { api, isDemo } from '../api';
@@ -239,7 +240,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
                     <small>{t(['1', 'X', '2'][i])}</small>
                     <strong>
                       {prices.quotes[market] ? (
-                        t(prices.quotes[market]!.decimal.toFixed(2))
+                        t(price(prices.quotes[market]!.decimal))
                       ) : oddsLoading ? (
                         <Shimmer text="0.00" />
                       ) : (
@@ -296,23 +297,6 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
   if (pageActive) applyDate(shared);
   return (
     <>
-      <div className="page-heading dashboard-heading">
-        <div>
-          <div className="eyebrow">
-            <span className="green-dot" />
-            {t(' JOUW VOORSPRONG BEGINT HIER')}
-          </div>
-          <h1>
-            {t('Elke wedstrijd. Meer inzicht')}
-            <span>{'.'}</span>
-          </h1>
-          <p>{t('Ontdek de vorm, herken de trends en duik in de cijfers.')}</p>
-        </div>
-        <span className="date-pill">
-          <CalendarDays size={16} />
-          {t(dateLabel(date, true))}
-        </span>
-      </div>
       <div className="mobile-quick-links">
         <a href="#program">{t('Naar programma')}</a>
         <a
@@ -428,17 +412,15 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
         </div>
       </div>
       <div id="program" />
-      <SectionTitle
-        title={t(date < today() ? 'Uitslagen & terugblik' : 'Op het programma')}
-        aside={
-          <div className="section-actions">
-            <span className="subtle program-timezone">{t('Alle tijden in jouw tijdzone')}</span>
-            <RefreshButton
-              label="Programma bijwerken"
-              loading={refreshing}
-              onClick={() => setRetry((n) => n + 1)}
-            />
-          </div>
+      <PageHeader
+        title="Wedstrijden"
+        subtitle={date < today() ? 'Uitslagen & terugblik' : 'Op het programma'}
+        actions={
+          <RefreshButton
+            label="Programma bijwerken"
+            loading={refreshing}
+            onClick={() => setRetry((n) => n + 1)}
+          />
         }
       />
       {error && loadedDate.current === date && (
@@ -578,19 +560,7 @@ export default function Dashboard({ navigate }: { navigate: (s: string) => void 
           </span>
           <span>
             <strong>{t('Combivoorstellen')}</strong>
-            <small>{t('Doelodd 2.00–3.00 · één bookmaker')}</small>
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      )}
-      {!isDemo && date >= today() && (
-        <button className="combi-teaser" onClick={() => navigate('/weekend')}>
-          <span className="combi-teaser-icon" aria-hidden="true">
-            <FlaskConical size={18} />
-          </span>
-          <span>
-            <strong>{t('Weekendtest')}</strong>
-            <small>{t('Jouw gevoel naast twee modellen')}</small>
+            <small>{tr('Doelodd {0}–{1} · één bookmaker', [price(2), price(3)])}</small>
           </span>
           <ArrowRight size={18} aria-hidden="true" />
         </button>

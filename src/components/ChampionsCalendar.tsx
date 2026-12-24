@@ -1,3 +1,4 @@
+import { priceOr } from '../lib/format';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Trophy } from 'lucide-react';
 import type { ChampionsDay, ChampionsMatch, ChampionsPrices } from '../domain/champions';
@@ -173,9 +174,7 @@ function ChampionsRow({
             {(['home', 'draw', 'away'] as const).map((market, i) => (
               <span className="fixture-odd" key={market} title={t(['Thuis', 'Gelijk', 'Uit'][i])}>
                 <small>{['1', 'X', '2'][i]}</small>
-                <strong>
-                  {!prices ? <Shimmer text="0.00" /> : (quote?.[market]?.toFixed(2) ?? '—')}
-                </strong>
+                <strong>{!prices ? <Shimmer text="0.00" /> : priceOr(quote?.[market])}</strong>
               </span>
             ))}
             <span

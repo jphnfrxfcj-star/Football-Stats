@@ -1,3 +1,4 @@
+import { price } from '../lib/format';
 import InfoSheet from './InfoSheet';
 import ComboMatchLink from './ComboMatchLink';
 import { Star } from 'lucide-react';
@@ -197,7 +198,7 @@ export default function ComboFinder({
         aside={
           <span className="combo-target">
             {t('Doelodd ')}
-            {t(validTarget ? `${minOdd.toFixed(2)}–${maxOdd.toFixed(2)}` : 'instellen')}
+            {t(validTarget ? `${price(minOdd)}–${price(maxOdd)}` : 'instellen')}
           </span>
         }
       />
@@ -507,7 +508,7 @@ export default function ComboFinder({
                 <article key={selection.id}>
                   <ComboMatchLink fixture={selection.fixture} navigate={navigate} />
                   <p>
-                    {t(selection.label)} · {quote.decimal.toFixed(2)}
+                    {t(selection.label)} · {price(quote.decimal)}
                   </p>
                   <ComboAssessment selection={selection} quote={quote} now={cutoff} />
                 </article>
@@ -569,13 +570,13 @@ export default function ComboFinder({
                     </button>
                     <span className="combo-total">
                       {t('×')}
-                      {t(combo.decimal.toFixed(2))}
+                      {t(price(combo.decimal))}
                     </span>
                   </div>
                   <p className="combo-calc">
                     {t(combo.bookmaker)}
-                    {' ·'} {t(combo.legs.map((l) => l.quote.decimal.toFixed(2)).join(' × '))}
-                    {' ='} {t(combo.decimal.toFixed(2))}
+                    {' ·'} {t(combo.legs.map((l) => price(l.quote.decimal)).join(' × '))}
+                    {' ='} {t(price(combo.decimal))}
                   </p>
                   <ComboChance combo={combo} />
                   {compact && (
@@ -598,7 +599,7 @@ export default function ComboFinder({
                       {combo.legs.map(({ selection: s, quote: q }) => (
                         <li key={s.id}>
                           <span className="leg-market">{t(s.label)}</span>
-                          <b className="leg-odd">{t(q.decimal.toFixed(2))}</b>
+                          <b className="leg-odd">{t(price(q.decimal))}</b>
                           <span className="leg-meta">
                             <ComboMatchLink fixture={s.fixture} navigate={navigate} />
                             <small>{t(shortKickoff(s.fixture.kickoff))}</small>
@@ -617,7 +618,7 @@ export default function ComboFinder({
                           <div className="finder-leg-title">
                             <ComboMatchLink fixture={s.fixture} navigate={navigate} />
                             <span>
-                              {t(s.label)} · <b>{t(q.decimal.toFixed(2))}</b>
+                              {t(s.label)} · <b>{t(price(q.decimal))}</b>
                             </span>
                           </div>
                           <small className="finder-leg-meta">
@@ -728,7 +729,7 @@ export default function ComboFinder({
                       ? 'Voor een combi zijn minimaal twee verschillende wedstrijden met passende odds nodig.'
                       : tr(
                           'Geen voorstel gevonden binnen {0}–{1} met maximaal acht wedstrijden zonder terugkerende ploegen. De zoekruimte is begrensd om de berekening snel te houden.',
-                          [minOdd.toFixed(2), maxOdd.toFixed(2)],
+                          [price(minOdd), price(maxOdd)],
                         ),
                   )}{' '}
                   {t('Probeer een andere bookmaker of startdatum. Met de ingestelde ')}
@@ -762,7 +763,7 @@ export default function ComboFinder({
                 <article key={selection.id}>
                   <ComboMatchLink fixture={selection.fixture} navigate={navigate} />
                   <p>
-                    {t(selection.label)} · {quote.decimal.toFixed(2)}
+                    {t(selection.label)} · {price(quote.decimal)}
                   </p>
                   <ComboAssessment selection={selection} quote={quote} now={cutoff} />
                 </article>
@@ -861,9 +862,9 @@ function ComboChance({ combo }: { combo: Combination }) {
       </span>
       <span>
         {tr('Nodig bij ×{0}: {1} · eerlijke odd {2}', [
-          combo.decimal.toFixed(2),
+          price(combo.decimal),
           percent(chance.breakEven),
-          chance.fairOdd.toFixed(2),
+          price(chance.fairOdd),
         ])}
       </span>
     </p>

@@ -1,3 +1,6 @@
+import { price } from '../lib/format';
+import { readTrialCode, sharedCode } from '../lib/trial-code';
+import PageHeader from './PageHeader';
 import { useEffect, useState } from 'react';
 import { isDemo } from '../api';
 import {
@@ -39,27 +42,10 @@ const sides: Record<string, string> = {
   H: 'Thuis wint',
   D: 'Gelijkspel',
   A: 'Uit wint',
-  '>2.5': 'Meer dan 2,5 goals',
-  '<2.5': 'Minder dan 2,5 goals',
+  '>2.5': 'Over 2.5 goals',
+  '<2.5': 'Under 2.5 goals',
 };
 const labels: Record<Verdict, string> = { ja: 'Ja', twijfel: 'Twijfel', nee: 'Nee' };
-const storageKey = 'matchday:proef-code';
-const link = /^#proef=([0-9a-f-]{36})$/i;
-
-/** Random code per user; a link with the code connects another device. */
-function readCode() {
-  const shared = link.exec(window.location.hash)?.[1];
-  try {
-    if (shared) localStorage.setItem(storageKey, shared);
-    const known = localStorage.getItem(storageKey);
-    if (known) return known;
-    const fresh = crypto.randomUUID();
-    localStorage.setItem(storageKey, fresh);
-    return fresh;
-  } catch {
-    return shared ?? null;
-  }
-}
 const percent = (n: number) =>
   n.toLocaleString(locale(), { style: 'percent', maximumFractionDigits: 1 });
 const signed = (n: number) =>
@@ -68,8 +54,6 @@ const signed = (n: number) =>
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
   });
-const price = (n: number) =>
-  n.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const moment = (iso: string) =>
   new Date(iso).toLocaleString(locale(), {
     weekday: 'short',
@@ -91,18 +75,18 @@ function Row({ name, s }: { name: string; s: Score }) {
 }
 const outcome = (hit: boolean | null) => (hit === null ? '' : hit ? ' ✓' : ' ✗');
 
-export default function FridayPage() {
+export default function FridayPage({ navigate }: { navigate: (path: string) => void }) {
   const [weeks, setWeeks] = useState<FridayWeek[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [code] = useState(readCode);
+  const [code] = useState(readTrialCode);
   const [mine, setMine] = useState<Judgements | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (link.test(window.location.hash))
+    if (sharedCode.test(window.location.hash))
       window.history.replaceState(window.history.state, '', window.location.pathname);
     const timer = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(timer);
@@ -171,20 +155,20 @@ export default function FridayPage() {
 
   return (
     <div className="friday-page">
-      <div className="page-heading odds-page-heading">
-        <div>
-          <div className="eyebrow">{t('PROEF ZONDER INZET')}</div>
-          <h1>{t('Weekendtest')}</h1>
-          <p>{t('Twee modellen en jouw gevoel, elk weekend naast de odds van Unibet.')}</p>
-        </div>
-        {!isDemo && (
-          <RefreshButton
-            label="Weekendtest bijwerken"
-            loading={!weeks && !failed}
-            onClick={() => setRetry((n) => n + 1)}
-          />
-        )}
-      </div>
+      <PageHeader
+        back={{ label: 'Opvolging', onClick: () => navigate('/opvolging') }}
+        title="Weekendtest"
+        subtitle="Twee modellen en jouw gevoel, elk weekend naast de odds van Unibet. Zonder inzet."
+        actions={
+          !isDemo && (
+            <RefreshButton
+              label="Weekendtest bijwerken"
+              loading={!weeks && !failed}
+              onClick={() => setRetry((n) => n + 1)}
+            />
+          )
+        }
+      />
       {isDemo ? (
         <div className="empty-state">
           <h3>{t('Alleen beschikbaar met echte gegevens')}</h3>
@@ -200,7 +184,7 @@ export default function FridayPage() {
         <>
           <section className="panel">
             <div className="panel-title">
-              <h2>{t('Jouw gevoel · Over 1,5')}</h2>
+              <h2>{t('Jouw gevoel · Over 1.5')}</h2>
               {list.length > 0 && <span>{tr('{0} van {1} beoordeeld', [done, list.length])}</span>}
             </div>
             <p>
@@ -314,7 +298,7 @@ export default function FridayPage() {
 
           <section className="panel">
             <div className="panel-title">
-              <h2>{t('Laatste 20 · Over 1,5')}</h2>
+              <h2>{t('Laatste 20 · Over 1.5')}</h2>
             </div>
             <p>
               {t(
