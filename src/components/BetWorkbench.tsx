@@ -7,6 +7,8 @@ import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
 import type { AnalysisResponse } from '../api';
+import { isProMarket, type ModelProbability } from '../analysis/pro';
+import { Shimmer } from './ui';
 import type { OddsSnapshot } from '../domain/spotlight';
 import {
   pricedMarkets,
@@ -27,10 +29,16 @@ const noteSides: Record<PricedMarket, BetSide> = {
 };
 export default function BetWorkbench({
   response,
+  probabilities,
+  waiting,
+  mixed,
   odds,
   navigate,
 }: {
   response: AnalysisResponse;
+  probabilities: ModelProbability[];
+  waiting: boolean;
+  mixed: boolean;
   odds: OddsSnapshot | null;
   navigate: (path: string) => void;
 }) {
@@ -73,12 +81,11 @@ export default function BetWorkbench({
       ? odds?.quotes.find((q) => q.bookmaker === book && q.market === key)
       : undefined;
     const decimal = quote?.decimal ?? NaN;
-    const probability = response.probabilities.find((p) => p.key === key);
+    const loading = waiting && isProMarket(key);
+    const probability = loading ? undefined : probabilities.find((p) => p.key === key);
+    const reliable = probability?.source === 'pro' || probability?.confidence !== 'Onvoldoende';
     const assessment = active
-      ? priceAssessment(
-          decimal,
-          probability?.confidence === 'Onvoldoende' ? null : (probability?.value ?? null),
-        )
+      ? priceAssessment(decimal, reliable ? (probability?.value ?? null) : null)
       : null;
     const evidence = selectionEvidence(data, [key], window);
     const conflict =
@@ -87,7 +94,7 @@ export default function BetWorkbench({
         picked.some((p) => ['home', 'draw', 'away'].includes(p))) ||
         (key === 'under25' && picked.some((p) => ['over25', 'over35'].includes(p))) ||
         (['over25', 'over35'].includes(key) && picked.includes('under25')));
-    return { key, label, quote, probability, assessment, evidence, conflict };
+    return { key, label, quote, loading, probability, assessment, evidence, conflict };
   });
   return (
     <div className="bet-workbench" aria-label={t('Odds versus statistiek')}>
@@ -163,6 +170,11 @@ export default function BetWorkbench({
       <InfoSheet className="odds-reading-guide" label={t('Hoe lees je odds en statistieken?')}>
         <p className="spotlight-note">
           {t(
+            'De kans volgt je keuze Basis of Pro. Pro geldt voor Over 1.5, Over 2.5 en beide teams scoren; bij de andere markten zie je Basis.',
+          )}
+        </p>
+        <p className="spotlight-note">
+          {t(
             'Impliciete kans = 100 / odd, inclusief bookmakeropslag. Modelverschil is een ongekalibreerde schatting in procentpunten, geen bewezen voordeel. Historie telt beschikbare competitieduels ongeacht thuis/uit; bij 1X2 telt de eigen ploeg vanuit haar rol in deze wedstrijd (bij ‘thuis wint’: thuisploeg wint, uitploeg verliest). Het model gebruikt zijn eigen gewogen vensters.',
           )}
         </p>
@@ -170,21 +182,25 @@ export default function BetWorkbench({
       <div className="market-list" aria-label={t('Markten')}>
         <div className="market-list-head" aria-hidden="true">
           <span>{t('Markt')}</span>
-          <span>{t('Model')}</span>
+          {/* As on the odds page: the heading names the model, an exception names itself. */}
+          <span>{t(mixed ? 'Pro' : 'Basis')}</span>
           <span className="market-item-wide">{t('Impliciet')}</span>
           <span className="market-item-wide">{t('Verschil')}</span>
           <span>{t('Historie')}</span>
           <span>{t('Odd')}</span>
         </div>
-        {rows.map(({ key, label, quote, probability, assessment, evidence, conflict }) => (
+        {rows.map(({ key, label, quote, loading, probability, assessment, evidence, conflict }) => (
           <details key={key} className={`market-item${picked.includes(key) ? ' picked' : ''}`}>
             <summary>
               <span className="market-item-name">{t(label)}</span>
               <strong className="market-item-model">
-                {t(
-                  probability?.value !== null && probability?.value !== undefined
-                    ? `${probability.value.toFixed(0)}%`
-                    : '—',
+                {loading ? (
+                  <Shimmer text="00%" />
+                ) : (
+                  t(probability?.value != null ? `${probability.value.toFixed(0)}%` : '—')
+                )}
+                {mixed && probability?.source === 'basis' && probability.value !== null && (
+                  <small>{t('Basis')}</small>
                 )}
               </strong>
               <span className="market-item-wide">
@@ -229,14 +245,24 @@ export default function BetWorkbench({
                   </dd>
                 </div>
                 <div>
-                  <dt>{t('Model')}</dt>
+                  <dt>
+                    {t(
+                      probability?.value == null
+                        ? 'Model'
+                        : probability.source === 'pro'
+                          ? 'Pro'
+                          : 'Basis',
+                    )}
+                  </dt>
                   <dd>
                     {t(
                       probability?.value !== null && probability?.value !== undefined
                         ? `${decimal(probability.value)}%`
                         : 'Geen model',
                     )}
-                    {probability?.value != null && <small>{t(probability.confidence)}</small>}
+                    {probability?.value != null && probability.source === 'basis' && (
+                      <small>{t(probability.confidence)}</small>
+                    )}
                   </dd>
                 </div>
                 <div>

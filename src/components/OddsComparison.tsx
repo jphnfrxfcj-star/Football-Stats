@@ -2,6 +2,7 @@ import { priceOr } from '../lib/format';
 import { t, locale } from '../i18n';
 import BetWorkbench from './BetWorkbench';
 import type { AnalysisResponse } from '../api';
+import type { ModelProbability } from '../analysis/pro';
 import { useEffect, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { api } from '../api';
@@ -17,12 +18,19 @@ const markets = [
 export default function OddsComparison({
   id,
   response,
+  probabilities,
+  waiting,
+  mixed,
   refreshKey = 0,
   onLoadingChange,
   navigate,
 }: {
   id: string;
   response: AnalysisResponse;
+  /** The chosen model per market; `waiting` while Pro loads, `mixed` when both models show. */
+  probabilities: ModelProbability[];
+  waiting: boolean;
+  mixed: boolean;
   refreshKey?: number;
   onLoadingChange?: (loading: boolean) => void;
   navigate: (path: string) => void;
@@ -63,7 +71,17 @@ export default function OddsComparison({
         title={t('Bookmakerodds')}
         aside={<span className="subtle">{t('90 minuten · decimale odds')}</span>}
       />
-      {report && <BetWorkbench key={id} response={response} odds={report} navigate={navigate} />}
+      {report && (
+        <BetWorkbench
+          key={id}
+          response={response}
+          probabilities={probabilities}
+          waiting={waiting}
+          mixed={mixed}
+          odds={report}
+          navigate={navigate}
+        />
+      )}
       {!report && !loading && (
         <div className="player-invitation">
           <BarChart3 size={24} />

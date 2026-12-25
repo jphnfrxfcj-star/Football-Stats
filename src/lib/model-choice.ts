@@ -55,6 +55,11 @@ export function useProComparison(date: string | null, retry: number) {
 }
 
 const maxAge = 30 * 60_000;
+/**
+ * The server hands out its copy for the same 30 minutes, the CDN and the browser a little
+ * longer. Refusing such a copy made Pro disappear for a moment every half hour.
+ */
+const margin = 5 * 60_000;
 const cache = new Map<string, { value: ModelV2Estimates; expires: number }>();
 const pending = new Map<string, Promise<ModelV2Estimates | null>>();
 /** Share in-flight requests. Reading an older server snapshot never extends its lifetime. */
@@ -70,7 +75,7 @@ export function modelV2Estimates(date: string): Promise<ModelV2Estimates | null>
     .modelV2Estimates(date)
     .then((value) => {
       const expires = Math.min(Date.parse(value.generatedAt), Date.now()) + maxAge;
-      if (!(expires > Date.now())) return null;
+      if (!(expires + margin > Date.now())) return null;
       cache.set(date, { value, expires });
       return value;
     })
