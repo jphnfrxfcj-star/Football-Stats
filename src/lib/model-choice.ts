@@ -54,7 +54,11 @@ export function useProComparison(date: string | null, retry: number) {
   return date && snapshot?.date === date ? snapshot.value : undefined;
 }
 
-const maxAge = 30 * 60_000;
+/**
+ * The server keeps estimates for 30 minutes, the CDN and the browser for at most two more.
+ * Refusing a copy from that margin made Pro disappear for a moment every half hour.
+ */
+const maxAge = 35 * 60_000;
 const cache = new Map<string, { value: ModelV2Estimates; expires: number }>();
 const pending = new Map<string, Promise<ModelV2Estimates | null>>();
 /** Share in-flight requests. Reading an older server snapshot never extends its lifetime. */
