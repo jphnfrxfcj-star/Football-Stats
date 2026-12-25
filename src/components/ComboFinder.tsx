@@ -120,6 +120,8 @@ export default function ComboFinder({
               rankByChance: model === 'v2',
               limit: compact ? 9 : 3,
               diverse,
+              // The homepage has no choice here: three proposals should be three different ones.
+              spread: diverse || !compact,
               minOdd,
               maxOdd,
             },
@@ -224,7 +226,7 @@ export default function ComboFinder({
         {compact && (
           <p className="spotlight-note">
             {t(
-              'Tot 9 voorstellen. Meer variatie geeft voorkeur aan verschillende markten en minder herhaalde selecties tussen voorstellen. De historische drempel blijft gelijk; variatie is geen hogere winstkans.',
+              'Tot 9 voorstellen. Met meer variatie staat een wedstrijd in hoogstens een derde van de voorstellen, zolang er genoeg wedstrijden zijn, en krijgen verschillende markten voorrang. De historische drempel blijft gelijk; variatie is geen hogere winstkans.',
             )}
           </p>
         )}

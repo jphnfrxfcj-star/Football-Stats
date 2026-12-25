@@ -184,6 +184,8 @@ function compareEvidence(a: ComboLeg[], b: ComboLeg[], now: number) {
     y = comboEvidenceOrder(b, now);
   return x.worst - y.worst || x.average - y.average || y.margin - x.margin || 0;
 }
+/** Paths that all proposals of one request may visit together. */
+const searchSteps = 50000;
 // Quotes are indicative: unknown or stale timestamps remain explicitly visible in the UI.
 export function suggestCombinations(
   selections: PerfectSelection[],
@@ -192,7 +194,10 @@ export function suggestCombinations(
   maxLegs = 6,
   options: {
     limit?: number;
+    /** Prefer different markets and fewer repeated matches; includes `spread`. */
     diverse?: boolean;
+    /** Every match in at most a third of the proposals, as long as there are enough matches. */
+    spread?: boolean;
     minOdd?: number;
     maxOdd?: number;
     requirePriceCheck?: boolean;
@@ -231,7 +236,6 @@ export function suggestCombinations(
     legs.sort(
       (a, b) => compareEvidence([a], [b], now) || a.selection.id.localeCompare(b.selection.id),
     );
-  const found: Combination[] = [];
   // A full search can retain 50,000 paths. Compute each path's assessment once.
   const evidenceCache = new WeakMap<ComboLeg[], ReturnType<typeof comboEvidenceOrder>>();
   const evidence = (path: ComboLeg[]) => {
@@ -247,42 +251,46 @@ export function suggestCombinations(
       y = evidence(b);
     return x.worst - y.worst || x.average - y.average || y.margin - x.margin || 0;
   };
-  let visits = 0;
-  function visit(start: number, picked: ComboLeg[], decimal: number) {
-    if (++visits > 50000) return;
-    if (picked.length >= 2 && decimal >= minOdd && decimal <= maxOdd) {
-      found.push({
-        bookmaker,
-        legs: picked,
-        decimal,
-        priceChecked: options.requirePriceCheck ?? false,
-        evaluationMode: options.requirePriceCheck
-          ? 'strict'
-          : options.rankByAssessment
-            ? 'review'
-            : 'history',
-      });
-    }
-    if (picked.length === Math.max(2, Math.min(8, maxLegs))) return;
-    for (let i = start; i < legs.length && visits < 50000; i++) {
-      const leg = legs[i],
-        next = decimal * leg.quote.decimal;
-      const fixture = leg.selection.fixture;
-      if (
-        next > maxOdd ||
-        picked.some(
-          ({ selection: { fixture: other } }) =>
-            other.id === fixture.id ||
-            [other.home.id, other.away.id].some(
-              (id) => id === fixture.home.id || id === fixture.away.id,
-            ),
+  function search(legs: ComboLeg[], steps: number): Combination[] {
+    const found: Combination[] = [];
+    let visits = 0;
+    function visit(start: number, picked: ComboLeg[], decimal: number) {
+      if (++visits > steps) return;
+      if (picked.length >= 2 && decimal >= minOdd && decimal <= maxOdd) {
+        found.push({
+          bookmaker,
+          legs: picked,
+          decimal,
+          priceChecked: options.requirePriceCheck ?? false,
+          evaluationMode: options.requirePriceCheck
+            ? 'strict'
+            : options.rankByAssessment
+              ? 'review'
+              : 'history',
+        });
+      }
+      if (picked.length === Math.max(2, Math.min(8, maxLegs))) return;
+      for (let i = start; i < legs.length && visits < steps; i++) {
+        const leg = legs[i],
+          next = decimal * leg.quote.decimal;
+        const fixture = leg.selection.fixture;
+        if (
+          next > maxOdd ||
+          picked.some(
+            ({ selection: { fixture: other } }) =>
+              other.id === fixture.id ||
+              [other.home.id, other.away.id].some(
+                (id) => id === fixture.home.id || id === fixture.away.id,
+              ),
+          )
         )
-      )
-        continue;
-      visit(i + 1, [...picked, leg], next);
+          continue;
+        visit(i + 1, [...picked, leg], next);
+      }
     }
+    visit(0, [], 1);
+    return found;
   }
-  visit(0, [], 1);
   const edges = new WeakMap<Combination, number>();
   const edge = (c: Combination) => {
     let value = edges.get(c);
@@ -292,57 +300,86 @@ export function suggestCombinations(
     }
     return value;
   };
-  const ranked = found.sort(
-    (a, b) =>
-      (options.rankByChance ? edge(b) - edge(a) || 0 : 0) ||
-      (options.rankByAssessment ? comparePaths(a.legs, b.legs) : 0) ||
-      Math.abs(a.decimal - target) - Math.abs(b.decimal - target) ||
-      a.legs.length - b.legs.length,
-  );
+  const compare = (a: Combination, b: Combination) =>
+    (options.rankByChance ? edge(b) - edge(a) || 0 : 0) ||
+    (options.rankByAssessment ? comparePaths(a.legs, b.legs) : 0) ||
+    Math.abs(a.decimal - target) - Math.abs(b.decimal - target) ||
+    a.legs.length - b.legs.length;
   const limit = Math.max(1, Math.min(12, options.limit ?? 3));
-  if (!options.diverse) return ranked.slice(0, limit);
+  if (!options.diverse && !options.spread)
+    return search(legs, searchSteps).sort(compare).slice(0, limit);
   const selected: Combination[] = [];
-  const used = new Map<string, number>();
+  const usedMatches = new Map<string, number>();
   const usedMarkets = new Map<string, number>();
-  const remaining = new Set(ranked);
-  while (selected.length < limit && remaining.size) {
-    let best: Combination | undefined;
-    let bestScore = -Infinity;
-    const bestTier =
-      options.rankByAssessment && !options.rankByChance
-        ? [...remaining].reduce((best, c) => Math.min(best, evidence(c.legs).worst), Infinity)
-        : null;
-    for (const combo of remaining) {
-      if (bestTier !== null && evidence(combo.legs).worst !== bestTier) continue;
-      const markets = new Set(combo.legs.map((l) => l.selection.market));
-      const repetition =
-        combo.legs.reduce((n, l) => n + (used.get(l.selection.id) ?? 0), 0) / combo.legs.length;
-      const marketRepetition =
-        [...markets].reduce((n, m) => n + (usedMarkets.get(m) ?? 0), 0) / markets.size;
-      // With Pro the model edge leads (in percentage points); variety breaks near-ties.
-      const lead = options.rankByChance
-        ? Number.isFinite(edge(combo))
-          ? edge(combo) * 100
-          : -1000
-        : 0;
-      const score =
-        lead +
-        markets.size / combo.legs.length -
-        repetition * 2 -
-        marketRepetition * 0.5 -
-        Math.abs(combo.decimal - target) * 0.1;
-      if (score > bestScore) {
-        best = combo;
-        bestScore = score;
-      }
-    }
-    if (!best) break;
-    selected.push(best);
-    remaining.delete(best);
-    best.legs.forEach((l) => used.set(l.selection.id, (used.get(l.selection.id) ?? 0) + 1));
-    new Set(best.legs.map((l) => l.selection.market)).forEach((m) =>
-      usedMarkets.set(m, (usedMarkets.get(m) ?? 0) + 1),
+  const used = (counts: Map<string, number>, key: string) => counts.get(key) ?? 0;
+  const matchesOf = (combo: Combination) => combo.legs.map((l) => l.selection.fixture.id);
+  const marketsOf = (combo: Combination) => new Set(combo.legs.map((l) => l.selection.market));
+  const varied = (combo: Combination) => {
+    const markets = marketsOf(combo);
+    const repetition =
+      matchesOf(combo).reduce((n, id) => n + used(usedMatches, id), 0) / combo.legs.length;
+    const marketRepetition =
+      [...markets].reduce((n, m) => n + used(usedMarkets, m), 0) / markets.size;
+    // With Pro the model edge leads (in percentage points); variety breaks near-ties.
+    const lead = options.rankByChance
+      ? Number.isFinite(edge(combo))
+        ? edge(combo) * 100
+        : -1000
+      : 0;
+    return (
+      lead +
+      markets.size / combo.legs.length -
+      repetition * 2 -
+      marketRepetition * 0.5 -
+      Math.abs(combo.decimal - target) * 0.1
     );
+  };
+  const best = (combos: Combination[]) => {
+    if (!options.diverse) return combos.reduce((a, b) => (compare(b, a) < 0 ? b : a));
+    const tier = (combo: Combination) =>
+      options.rankByAssessment && !options.rankByChance ? evidence(combo.legs).worst : 0;
+    const top = combos.reduce((n, combo) => Math.min(n, tier(combo)), Infinity);
+    let winner = combos[0],
+      score = -Infinity;
+    for (const combo of combos) {
+      if (tier(combo) !== top) continue;
+      const value = varied(combo);
+      if (value > score) [winner, score] = [combo, value];
+    }
+    return winner;
+  };
+  const known = new Set<string>();
+  const keyOf = (combo: Combination) =>
+    combo.legs
+      .map((l) => l.selection.id)
+      .sort()
+      .join('|');
+  /**
+   * The strongest selection is part of the best combination of every search, so one search
+   * for all proposals repeats the same match in each of them. Every proposal therefore gets
+   * its own search, without the matches that already had their share and preferably without
+   * those of the previous proposal. Too few matches: the share grows one step at a time.
+   */
+  const next = () => {
+    for (let share = Math.ceil(limit / 3); share <= limit; share++)
+      for (const repeat of [false, true]) {
+        const previous = new Set(repeat || !selected.length ? [] : matchesOf(selected.at(-1)!));
+        const allowed = legs.filter(({ selection: { fixture } }) => {
+          return used(usedMatches, fixture.id) < share && !previous.has(fixture.id);
+        });
+        const combos = search(allowed, Math.floor(searchSteps / limit)).filter(
+          (combo) => !known.has(keyOf(combo)),
+        );
+        if (combos.length) return best(combos);
+      }
+  };
+  while (selected.length < limit) {
+    const combo = next();
+    if (!combo) break;
+    selected.push(combo);
+    known.add(keyOf(combo));
+    for (const id of matchesOf(combo)) usedMatches.set(id, used(usedMatches, id) + 1);
+    for (const market of marketsOf(combo)) usedMarkets.set(market, used(usedMarkets, market) + 1);
   }
   return selected;
 }
