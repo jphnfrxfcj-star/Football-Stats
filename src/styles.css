@@ -5321,6 +5321,19 @@ p[role='status'] {
 .market-item-model {
   font-weight: 800;
   color: var(--color-ink);
+  line-height: 17px;
+}
+.market-item-model small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 12px;
+}
+/* A second line in this cell takes its room from the padding, so all rows stay equal. */
+.market-item > summary:has(.market-item-model small) {
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 .market-item-history {
   font-size: 12px;

@@ -48,7 +48,7 @@ Sinds 24 december 2026 staan N1 en P1 in Wedstrijden, Analyse, Odds, Spotlight e
 
 ## Basis en Pro vergelijken
 
-Odds toont één kans per rij. De kolomkop noemt het model. Bij terugval van Pro op Basis staat Basis onder het percentage. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse toont dezelfde keuze in een tabel voor komende duels met bekende aftrap. De kaarten blijven Basis tonen. Odds haalt alleen bij keuze Pro en een ondersteunde markt de gedeelde dagschattingen op. De vergelijking in Matchanalyse blijft bij beide keuzes beschikbaar. Dit heeft geen invloed op de registraties of de combiregels.
+Odds toont één kans per rij. De kolomkop noemt het model. Bij terugval van Pro op Basis staat Basis onder het percentage. Het gekozen model bepaalt voordeel, modelodd en kansvolgorde. Als Pro geen waarde heeft, geldt Basis. Matchanalyse volgt dezelfde keuze voor komende duels met bekende aftrap: de kaarten onder ‘Kansen in één oogopslag’, de kolom met de modelkans in ‘Odds versus statistiek’, het verschil met de prijs en de uitleg per kaart. Markten zonder Pro-schatting (1/X/2, Over 3,5) houden Basis en noemen dat; heeft het hele duel geen Pro-schatting, dan staat er één regel in plaats van labels. Zolang Pro laadt, tonen alleen de Pro-markten een laadvlak: er verschijnt nooit eerst een Basis-kans die daarna verspringt. Voor afgelopen duels geldt Basis. Odds haalt alleen bij keuze Pro en een ondersteunde markt de gedeelde dagschattingen op. De vergelijking in Matchanalyse blijft bij beide keuzes beschikbaar. Dit heeft geen invloed op de registraties of de combiregels.
 
 ## M3 · Over 1.5
 

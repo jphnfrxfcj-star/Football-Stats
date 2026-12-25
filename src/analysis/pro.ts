@@ -25,6 +25,44 @@ export function proProbability(
     : null;
 }
 
+/** One market in the match analysis, with the model that its chance comes from. */
+export interface ModelProbability extends Probability {
+  source: 'basis' | 'pro';
+}
+/** The chosen model per market: Pro where it has an estimate, otherwise Basis. */
+export function modelProbabilities(
+  probabilities: Probability[],
+  estimates: ModelV2Estimates | null | undefined,
+  fixtureId: string,
+): ModelProbability[] {
+  return probabilities.map((p) => {
+    const value = proProbability(estimates, fixtureId, p.key);
+    if (value === null) return { ...p, source: 'basis' };
+    const variant = estimates?.fixtures[fixtureId]?.[p.key as ProMarket]?.variant;
+    const known = p.confidence !== 'Onvoldoende' && p.value !== null;
+    return {
+      ...p,
+      value,
+      source: 'pro',
+      factors: [
+        proExplanation[variant === 'core' ? 'core' : (p.key as ProMarket)],
+        ...(known ? [`Basis geeft ${p.value!.toFixed(0)}%.`] : []),
+        // The recent counts are facts; the last line describes how Basis weighs them.
+        ...p.factors.slice(0, -1),
+      ],
+    };
+  });
+}
+/** What the fixed models use: docs/model-v2/decision.md and docs/m3/README.md. */
+const proExplanation: Record<ProMarket | 'core', string> = {
+  btts: 'Pro weegt het competitiegemiddelde en het krachtsverschil tussen de ploegen (Elo).',
+  over25:
+    'Pro weegt het competitiegemiddelde en de schoten op doel, voor en tegen, van beide ploegen.',
+  over15:
+    'Pro weegt het competitiegemiddelde, de kans van Basis en de sterkte van de tegenstanders.',
+  core: 'Pro gebruikt hier alleen het competitiegemiddelde; andere gegevens ontbreken.',
+};
+
 /** Replace Basis probabilities by Pro where Pro has an estimate (spotlight cards). */
 export function withProProbabilities<
   T extends { fixture: { id: string }; probabilities: Probability[] },

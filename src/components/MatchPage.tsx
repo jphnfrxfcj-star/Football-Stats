@@ -25,10 +25,10 @@ import {
 } from 'lucide-react';
 import { api, isDemo, type AnalysisResponse } from '../api';
 import { useProComparison, useModelChoice } from '../lib/model-choice';
-import { proProbability } from '../analysis/pro';
+import { isProMarket, modelProbabilities, proProbability } from '../analysis/pro';
+import { extraDivisions, fixtureDivision } from '../domain/competitions';
 import { before, type Metric } from '../domain/models';
 import { marketLabels, metricAverage, type Market } from '../analysis/engine';
-import type { Probability } from '../analysis/probability';
 import {
   Badge,
   Form,
@@ -64,7 +64,7 @@ export default function MatchPage({
     [windowIndex, setWindowIndex] = useState(1),
     [h2hIndex, setH2hIndex] = useState(0),
     [goalsSplit, setGoalsSplit] = useState(false),
-    [detail, setDetail] = useState<Probability | null>(null),
+    [detailKey, setDetailKey] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30000);
@@ -74,7 +74,7 @@ export default function MatchPage({
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    setDetail(null);
+    setDetailKey(null);
     api
       .analysis(id, controller.signal, retry > 0)
       .then((r) => {
@@ -104,6 +104,14 @@ export default function MatchPage({
       <ErrorBox message={error || 'Wedstrijd niet gevonden'} retry={() => setRetry(retry + 1)} />
     );
   const { data, analysis, probabilities: probs } = response;
+  // Cards and odds follow the chosen model; without a Pro estimate a market keeps Basis.
+  const askPro = model === 'v2' && !!compareDate;
+  const chosen = modelProbabilities(probs, askPro ? estimates : null, data.fixture.id);
+  const waiting =
+    askPro && estimates === undefined && !extraDivisions.includes(fixtureDivision(data.fixture));
+  // Name the model per market only when this match shows both.
+  const mixed = waiting || chosen.some((p) => p.source === 'pro');
+  const detail = chosen.find((p) => p.key === detailKey);
   const f = data.fixture,
     h = analysis.home[windowIndex],
     a = analysis.away[windowIndex],
@@ -111,7 +119,7 @@ export default function MatchPage({
     as = analysis.awaySplit[windowIndex];
   const selectedH2h = analysis.h2h[h2hIndex];
   const keyProbs = ['home', 'draw', 'away', 'over25', 'btts'].map((key) =>
-    probs.find((p) => p.key === key)!,
+    chosen.find((p) => p.key === key)!,
   );
   const goalMarkets = Object.keys(marketLabels) as Market[];
   const metrics: [Metric, string][] = [
@@ -276,6 +284,9 @@ export default function MatchPage({
           key={`odds-${id}`}
           id={id}
           response={response}
+          probabilities={chosen}
+          waiting={waiting}
+          mixed={mixed}
           refreshKey={retry}
           onLoadingChange={setOddsLoading}
           navigate={navigate}
@@ -302,38 +313,41 @@ export default function MatchPage({
             </button>
           }
         />
-        {compareDate && (
-          <p className="spotlight-note">
-            {t(
-              'De kaarten tonen Basis. In de vergelijking staat de kans die Odds gebruikt vetgedrukt.',
-            )}
+        {askPro && !mixed && (
+          <p className="spotlight-note" role="status">
+            {t('Pro heeft hier geen schatting; je ziet Basis.')}
           </p>
         )}
         <div className="probability-grid">
-          {keyProbs.map((p, i) => (
-            <button
-              key={p.key}
-              className={`probability-card ${detail?.key === p.key ? 'chosen' : ''} ${i === 3 ? 'featured' : ''}`}
-              onClick={() => setDetail(detail?.key === p.key ? null : p)}
-            >
-              <div className="probability-label">
-                <span>{t(['1', 'X', '2', '2.5', 'BTTS'][i])}</span>
-                {t(p.label)}
-                <Info size={13} />
-              </div>
-              <strong>{t(pct(p.value))}</strong>
-              <div className="probability-track">
-                <i style={{ width: `${p.value ?? 0}%` }} />
-              </div>
-              <div className="confidence">
-                <span
-                  className={`confidence-dot ${p.confidence === 'Gemiddeld' ? 'medium' : ''}`}
-                />
-                {t(p.confidence)}
-                {t(' vertrouwen')}
-              </div>
-            </button>
-          ))}
+          {keyProbs.map((p, i) => {
+            const loadingPro = waiting && isProMarket(p.key);
+            const pro = loadingPro || p.source === 'pro';
+            return (
+              <button
+                key={p.key}
+                className={`probability-card ${detailKey === p.key ? 'chosen' : ''} ${i === 3 ? 'featured' : ''}`}
+                onClick={() => setDetailKey(detailKey === p.key ? null : p.key)}
+              >
+                <div className="probability-label">
+                  <span>{t(['1', 'X', '2', '2.5', 'BTTS'][i])}</span>
+                  {t(p.label)}
+                  <Info size={13} />
+                </div>
+                <strong>{loadingPro ? <Shimmer text="00%" /> : t(pct(p.value))}</strong>
+                <div className="probability-track">
+                  <i style={{ width: `${loadingPro ? 0 : (p.value ?? 0)}%` }} />
+                </div>
+                <div className="confidence">
+                  <span
+                    className={`confidence-dot ${pro || p.confidence === 'Gemiddeld' ? 'medium' : ''}`}
+                  />
+                  {pro
+                    ? t('Pro')
+                    : `${mixed ? `${t('Basis')} · ${t(p.confidence).toLowerCase()}` : t(p.confidence)}${t(' vertrouwen')}`}
+                </div>
+              </button>
+            );
+          })}
         </div>
         {compareDate && (
           <table className="match-comparison">
@@ -380,11 +394,12 @@ export default function MatchPage({
                 {t(detail.label)}
                 {' · '}
                 {t(pct(detail.value))}
+                {detail.source === 'pro' && ` ${t('(Pro)')}`}
               </strong>
               <button
                 className="icon-button"
                 aria-label={t('Uitleg sluiten')}
-                onClick={() => setDetail(null)}
+                onClick={() => setDetailKey(null)}
               >
                 <X size={16} />
               </button>
