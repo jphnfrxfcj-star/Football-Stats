@@ -362,13 +362,19 @@ prijzen bij dezelfde bookmaker:
   eenvoudige competitiebaseline. Geen bewijs van winstgevendheid van de prijsfilter.
 - Ondersteunde markten: over 0.5/1.5/2.5/3.5, under 2.5, BTTS en eerste helft over
   0.5/1.5. Corners, kaarten en spelersmarkten zitten niet in deze combizoeker.
-- ‘Meer variatie’ beloont verschillende markten en minder herhaalde selecties tussen
-  voorstellen. Het verandert de historische eisen niet en belooft geen hogere kans.
+- ‘Meer variatie’ (standaard op de combipagina) zet een wedstrijd in hoogstens een derde van
+  de voorstellen en liefst niet in twee voorstellen na elkaar; verschillende markten krijgen
+  voorrang. Elk voorstel krijgt daarvoor een eigen zoektocht zonder de wedstrijden die hun
+  deel al hadden, want de sterkste selectie zit anders in elk voorstel. Bij te weinig
+  wedstrijden mag een wedstrijd stap voor stap vaker terugkomen; het aantal voorstellen daalt
+  daar niet door. De startpagina toont om dezelfde reden drie voorstellen met verschillende
+  wedstrijden. ‘Dichtst bij het midden’ mag wel herhalen. De historische eisen veranderen
+  niet en variatie belooft geen hogere kans.
 - De nieuwste prijs wordt vóór de modelcontrole gekozen; geen oudere gunstige prijs
   selecteren omdat de nieuwste afvalt. De zoekboom onderzoekt ook uitbreidingen van
   al geldige combinaties binnen de doelodds, tot de bestaande limieten.
-- Het zoeken is begrensd op 50.000 bezochte combinatiestappen. Geen resultaat is
-  geen wiskundig bewijs dat geen enkele combinatie mogelijk is.
+- Het zoeken is begrensd op 50.000 bezochte combinatiestappen, bij variatie verdeeld over de
+  voorstellen. Geen resultaat is geen wiskundig bewijs dat geen enkele combinatie mogelijk is.
 - Bij handmatig verversen met dezelfde combi-instellingen blijft de complete vorige momentopname zichtbaar tot ophalen én berekenen slagen. Bron- of workerfouten behouden kaarten/details en het oorspronkelijke tijdstip. Gewijzigde filters verbergen de vorige set. Analyselinks in combikaarten hebben een icoon, NL/EN-label en minstens 44 px aanraakhoogte op mobiel.
 - Voorstellen en beoordelingen blijven een expliciet gedateerde momentopname tijdens het lezen; geen automatische herberekening elke 30 seconden. ‘Combi zoeken / verversen’ haalt opnieuw data op en vernieuwt het beoordelingsmoment. Opslaan blijft de echte aftraptijd controleren.
 - Data laden start pas na ‘Doe een voorstel’. Doelodds/rangschikking aanpassen

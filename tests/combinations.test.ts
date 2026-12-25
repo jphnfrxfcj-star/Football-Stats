@@ -386,3 +386,100 @@ it('with Pro ranks proposals by the model edge of the whole combination', () => 
   const plain = suggestCombinations(selections, 'A', now, 2, options);
   expect(plain.map((c) => c.decimal)).toEqual(plain.map(() => 2.25));
 });
+
+describe('repeated matches between proposals', () => {
+  const base = buildMarkets(data, odds, 5, now).selections.find((s) => s.market === 'over25')!;
+  /** One match per entry: the odd offered and the chance according to the model. */
+  const matches = (entries: [decimal: number, chance: number][]) =>
+    entries.map(([decimal, chance], i) => ({
+      ...base,
+      id: `m${i}:over25`,
+      fixture: {
+        ...base.fixture,
+        id: `m${i}`,
+        home: { ...base.fixture.home, id: `home-${i}` },
+        away: { ...base.fixture.away, id: `away-${i}` },
+      },
+      model: {
+        ...base.model!,
+        proProbability: null as number | null,
+        weightedProbability: chance,
+        goalsProbability: chance,
+      },
+      quotes: [{ ...base.quotes[0], decimal }],
+    }));
+  // The first match has by far the best edge, like Marítimo – Braga on 25 December 2026.
+  const strong: [number, number][] = [
+    [1.9, 70],
+    ...Array.from({ length: 27 }, (_, i): [number, number] => [1.2 + (i % 5) * 0.04, 78 - i / 2]),
+  ];
+  const ids = (combo: { legs: { selection: { fixture: { id: string } } }[] }) =>
+    combo.legs.map((l) => l.selection.fixture.id);
+  const most = (combos: Parameters<typeof ids>[0][]) => {
+    const counts = new Map<string, number>();
+    for (const id of combos.flatMap(ids)) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return Math.max(...counts.values());
+  };
+
+  // A wide target gives more combinations than one search can visit.
+  it.each([
+    ['Pro', true, 2, 3],
+    ['Pro', true, 4, 6],
+    ['Pro', true, 2, 20],
+    ['Basis', false, 2, 3],
+    ['Basis', false, 4, 6],
+    ['Basis', false, 2, 20],
+  ])('spreads one strong match over the proposals (%s, %s, %s–%s)', (_, pro, minOdd, maxOdd) => {
+    const combos = suggestCombinations(matches(strong), 'A', now, 8, {
+      limit: 9,
+      diverse: true,
+      rankByAssessment: true,
+      rankByChance: pro,
+      minOdd,
+      maxOdd,
+    });
+    expect(combos).toHaveLength(9);
+    expect(most(combos)).toBeLessThanOrEqual(3);
+    combos.forEach((combo, i) => {
+      expect(combo.decimal).toBeGreaterThanOrEqual(minOdd);
+      expect(combo.decimal).toBeLessThanOrEqual(maxOdd);
+      if (i) expect(ids(combo).filter((id) => ids(combos[i - 1]).includes(id))).toEqual([]);
+    });
+    expect(new Set(combos.map((c) => ids(c).sort().join())).size).toBe(9);
+    // The best edge still comes first, and it keeps its share.
+    if (pro) expect(ids(combos[0])).toContain('m0');
+    if (pro) expect(combos.filter((c) => ids(c).includes('m0'))).toHaveLength(3);
+  });
+
+  it('repeats a match more often only when there are too few matches', () => {
+    // Without the first match no combination reaches an odd of 2.
+    const few: [number, number][] = [
+      [1.75, 60],
+      [1.18, 84],
+      [1.17, 85],
+      [1.16, 85],
+      [1.15, 86],
+    ];
+    const combos = suggestCombinations(matches(few), 'A', now, 8, {
+      limit: 9,
+      diverse: true,
+      rankByAssessment: true,
+      rankByChance: true,
+    });
+    // Fourteen combinations exist, so there are still nine proposals.
+    expect(combos).toHaveLength(9);
+    expect(most(combos)).toBe(9);
+    expect(new Set(combos.map((c) => ids(c).sort().join())).size).toBe(9);
+  });
+
+  it('gives the homepage three different proposals and leaves the other ranking alone', () => {
+    const options = { limit: 3, rankByChance: true };
+    const spread = suggestCombinations(matches(strong), 'A', now, 8, { ...options, spread: true });
+    expect(spread).toHaveLength(3);
+    expect(most(spread)).toBe(1);
+    const plain = suggestCombinations(matches(strong), 'A', now, 8, options);
+    expect(plain).toHaveLength(3);
+    expect(plain.every((c) => ids(c).includes('m0'))).toBe(true);
+    expect(spread[0].decimal).toBeCloseTo(plain[0].decimal);
+  });
+});
