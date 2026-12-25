@@ -150,3 +150,60 @@ it('applies ESPN final scores for Waregem and Genk (ESPN: Zulte-Waregem, Racing 
 it('maps the Unibet name Sporting de Charleroi to Charleroi', () => {
   expect(canonicalClubName('Sporting de Charleroi')).toBe('Charleroi');
 });
+
+it.each([
+  ['B1', 'Standard Liege', 'Union St.-Gilloise'],
+  ['P1', 'Braga', 'FC Porto'],
+] as const)(
+  'shows a final score of %s within minutes, although the calendar is kept for hours',
+  async (division, home, away) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const day = Date.parse('2026-12-26T00:00:00Z');
+    const at = (time: string) => vi.setSystemTime(new Date(`2026-12-26T${time}:00Z`));
+    const store = new Map<string, { expires: number; document: { text: string } }>();
+    const asked: string[] = [];
+    // The shared store of the app: a copy is used until it expires.
+    const read: SourceReader = async (url, ttl) => {
+      const known = store.get(url);
+      if (known && known.expires > Date.now()) return known.document as never;
+      let text = 'Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG';
+      if (url.includes('/scoreboard')) {
+        asked.push(url);
+        const final = Date.now() > day + 16.5 * 3600000;
+        const match = event(
+          '2026-12-26T14:30Z',
+          home,
+          away,
+          final ? 'STATUS_FULL_TIME' : 'STATUS_SCHEDULED',
+        );
+        const [competition] = match.competitions;
+        const scored = competition.competitors.map((team, i) => ({
+          ...team,
+          score: final ? String(2 - i) : '0',
+        }));
+        text = JSON.stringify({
+          events: url.includes('dates=20261226')
+            ? [{ id: '1', competitions: [{ ...competition, competitors: scored }] }]
+            : [],
+        });
+      }
+      const document = { text, fetchedAt: new Date().toISOString() };
+      store.set(url, { document, expires: Date.now() + ttl * 1000 });
+      return document;
+    };
+    const status = async () => {
+      const [match] = await new FreeFootballProvider(2026, read, division).fixtures('2026-12-26');
+      return [match.status, match.homeGoals, match.awayGoals];
+    };
+    at('14:00');
+    expect(await status()).toEqual(['scheduled', null, null]);
+    // Before the match has started there is nothing to check besides the calendar.
+    expect(asked).toHaveLength(1);
+    at('16:26');
+    expect(await status()).toEqual(['scheduled', null, null]);
+    at('16:32');
+    expect(await status()).toEqual(['finished', 2, 1]);
+    // The calendar itself was read once; the fresh score has a copy of its own.
+    expect(asked.filter((url) => !url.endsWith('#results'))).toHaveLength(1);
+  },
+);
