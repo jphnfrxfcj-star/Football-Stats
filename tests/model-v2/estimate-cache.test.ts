@@ -45,3 +45,18 @@ it('falls back on failure, stale or invalid dates, retrying on the next read', a
   expect(await modelV2Estimates(day)).toEqual(updated);
   expect(load).toHaveBeenCalledTimes(4);
 });
+
+it('shows a copy that the server and the CDN still hand out, but does not keep it', async () => {
+  vi.useFakeTimers();
+  // 30 minutes on the server, one on the CDN and half a minute in the browser.
+  vi.setSystemTime(new Date('2026-12-16T12:31:30Z'));
+  const day = '2026-12-16';
+  const late = snapshot(day + 'T12:00:00Z');
+  const updated = snapshot(day + 'T12:31:30Z');
+  load.mockResolvedValueOnce(late).mockResolvedValueOnce(updated);
+  expect(await modelV2Estimates(day)).toEqual(late);
+  expect(await modelV2Estimates(day)).toEqual(updated);
+  load.mockResolvedValueOnce(snapshot('2026-12-17T11:55:00Z'));
+  vi.setSystemTime(new Date('2026-12-17T12:30:00Z'));
+  expect(await modelV2Estimates('2026-12-17')).toBeNull();
+});
