@@ -46,7 +46,8 @@ export type Reader = (path: string) => Promise<unknown>;
 export const readKambi: Reader = async (path) => {
   for (let attempt = 0; ; attempt++) {
     try {
-      const r = await fetch(`${root}${path}?lang=en_GB&market=BE`, {
+      const query = (path.includes('?') ? '&' : '?') + 'lang=en_GB&market=BE';
+      const r = await fetch(root + path + query, {
         signal: AbortSignal.timeout(12000),
       });
       if (!r.ok) throw new Error('http-' + r.status);
@@ -81,6 +82,19 @@ export function eventPrices(raw: unknown, id: string): Event['prices'] {
       if (key) prices[key] = o.odds / 1000;
     }
   return prices;
+}
+
+/**
+ * Unibet stops an answer at 2,000 offers without an error; only `range` tells. Ten matches with
+ * all their markets have 7,000, so the last ones silently had no prices. Match result (2) and
+ * goals (6) are about 180 offers per match.
+ */
+const offersPath = (events: Event[]) =>
+  `betoffer/event/${events.map((e) => e.id).join(',')}.json?type=2,6`;
+const rangeSchema = z.object({ range: z.object({ size: z.number(), total: z.number() }) });
+function cutOff(raw: unknown) {
+  const parsed = rangeSchema.safeParse(raw);
+  return parsed.success && parsed.data.range.total > parsed.data.range.size;
 }
 
 /** Every open match between `from` and `to`, with current prices. */
@@ -133,10 +147,17 @@ export async function weekendEvents(
       if (wanted(event)) events.push(event);
     }
   }
-  for (let i = 0; i < events.length; i += 10) {
-    const batch = events.slice(i, i + 10);
+  const batches: Event[][] = [];
+  for (let i = 0; i < events.length; i += 5) batches.push(events.slice(i, i + 5));
+  for (const batch of batches) {
     try {
-      const raw = await read(`betoffer/event/${batch.map((e) => e.id).join(',')}.json`);
+      const raw = await read(offersPath(batch));
+      if (cutOff(raw)) {
+        if (batch.length === 1) throw new Error('cut off');
+        // Never keep half an answer: ask for these matches one by one, after the others.
+        batches.push(...batch.map((e) => [e]));
+        continue;
+      }
       const observedAt = new Date().toISOString();
       for (const e of batch) Object.assign(e, { prices: eventPrices(raw, e.id), observedAt });
     } catch {

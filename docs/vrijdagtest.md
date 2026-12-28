@@ -47,6 +47,7 @@ Sinds 25 december 2026 bewaart de app elke dag de Unibet-odds van alle 18 compet
 ## Beperkingen
 
 - Unibet kan een andere marge hebben dan bet365. Registratie is geen bewijs dat een inzet mogelijk was.
+- De registraties van 25 december zijn onvolledig. Unibet kapt een antwoord af bij 2.000 prijzen en de server vroeg tien duels tegelijk op, waardoor de laatste zonder prijs wegvielen. Naast het weekbestand ontbreken in de Over 1,5-lijst 5 van de 75 duels: Tottenham – Bournemouth, Everton – Sunderland, Ipswich – Brentford, Coventry – Chelsea en Mechelen – Zulte Waregem. Ook de slotprijskeuzes met Unibet-odds en de dagelijkse odds van 25 tot en met 28 december missen duels. Er wordt niets achteraf aangevuld.
 - Vrijdagse duels die vóór de avondregistratie beginnen, tellen niet mee in het slotprijsmodel.
 - De clubnamen van 2. Bundesliga, La Liga 2, Ligue 2, Süper Lig en een deel van Griekenland en Portugal waren door de winterstop niet in de feed te controleren. Onbekende namen worden overgeslagen en gemeld.
 - Op vrijdagmiddag kan de uitslag van een midweekse speelronde nog ontbreken.
