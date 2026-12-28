@@ -116,6 +116,46 @@ it('reads only open reviewed markets and reports unknown clubs', async () => {
   expect(result.unmapped).toEqual(['E0: X - Leeds United']);
   expect(result.failed).toEqual(['I2']);
 });
+it('asks match by match when Unibet cuts an answer off', async () => {
+  const club = (id: number, homeName: string, awayName: string) => ({
+    event: {
+      id,
+      homeName,
+      awayName,
+      start: '2027-01-09T15:00:00Z',
+      state: 'NOT_STARTED',
+      sport: 'FOOTBALL',
+      groupId: 1000094985,
+    },
+  });
+  const asked: string[] = [];
+  const answer = (whole: boolean) =>
+    weekendEvents(Date.parse('2027-01-08'), Date.parse('2027-01-13'), async (path) => {
+      if (!path.startsWith('betoffer'))
+        return {
+          events: path.includes('premier_league')
+            ? [club(7, 'Hull City', 'Leeds United'), club(8, 'Tottenham', 'Bournemouth')]
+            : [],
+        };
+      asked.push(path);
+      const ids = path.match(/event\/([\d,]+)\.json\?type=2,6$/)![1].split(',');
+      // Like Unibet: no error, the last match is missing and only `range` tells.
+      return {
+        betOffers: [{ ...raw.betOffers[0], eventId: Number(ids[0]) }],
+        ...((ids.length > 1 || !whole) && { range: { start: 0, size: 2000, total: 7274 } }),
+      };
+    });
+  const { events, failed } = await answer(true);
+  expect(asked.map((path) => path.split('?')[0])).toEqual([
+    'betoffer/event/7,8.json',
+    'betoffer/event/7.json',
+    'betoffer/event/8.json',
+  ]);
+  expect(events.map((e) => e.prices['>1.5'])).toEqual([1.25, 1.25]);
+  expect(failed).toEqual([]);
+  // Still cut off for one match: reported, so a later run tries again.
+  expect((await answer(false)).failed).toEqual(['7', '8']);
+});
 it('uses fixed slots and Belgian weekend days', () => {
   expect(slotAt(Date.parse('2027-01-08T11:00:00Z'))).toEqual({
     friday: '2027-01-08',
