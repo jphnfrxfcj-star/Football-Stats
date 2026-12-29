@@ -16,6 +16,7 @@ import { useCombinationSearch } from './useCombinationSearch';
 import {
   comboCandidates,
   comboEvidenceOrder,
+  anyForm,
   comboRates,
   type MarketsReport,
   type Combination,
@@ -80,17 +81,26 @@ export default function ComboFinder({
     [attempt, setAttempt] = useState(0);
   // With Pro chosen, the price check uses Pro for BTTS, Over 1.5 and Over 2.5.
   const model = useModelChoice();
-  const dataKey = JSON.stringify([date, window, minimumRate, model]);
+  // Select on the Pro chance instead of the recent form. The demo has no Pro estimates.
+  const [selectOn, setSelectOn] = useState<'form' | 'pro'>('form');
+  const [minimumPro, setMinimumPro] = useState(70);
+  const onPro = compact && !isDemo && selectOn === 'pro';
+  const rate = onPro ? anyForm : minimumRate;
+  const usePro = onPro || model === 'v2';
+  const dataKey = JSON.stringify([date, window, rate, usePro]);
   useEffect(() => {
     if (!started) return;
     const c = new AbortController();
     setFetching(true);
     setError('');
     api
-      .markets(date, window, c.signal, 8, minimumRate)
-      .then(async (report) =>
-        model === 'v2' ? withProSelections(report, await proEstimatesForDays(date, 8)) : report,
-      )
+      .markets(date, window, c.signal, 8, rate)
+      .then(async (report) => {
+        if (!usePro) return report;
+        const estimates = await proEstimatesForDays(date, 8);
+        if (onPro && !estimates) throw new Error('Pro is tijdelijk niet beschikbaar.');
+        return withProSelections(report, estimates);
+      })
       .then((report) => {
         if (!c.signal.aborted) setSource({ report, now: Date.now(), key: dataKey });
       })
@@ -101,15 +111,31 @@ export default function ComboFinder({
         if (!c.signal.aborted) setFetching(false);
       });
     return () => c.abort();
-  }, [date, window, attempt, minimumRate, started, dataKey, model]);
+  }, [date, window, attempt, rate, started, dataKey, usePro, onPro]);
   const incoming = source?.key === dataKey ? source : null;
   const incomingCutoff = isDemo ? Date.parse(`${date}T00:00:00Z`) : (incoming?.now ?? 0);
-  const settingsKey = JSON.stringify([dataKey, book, compact, diverse, minOdd, maxOdd, priceCheck]);
+  const settingsKey = JSON.stringify([
+    dataKey,
+    book,
+    compact,
+    diverse,
+    minOdd,
+    maxOdd,
+    priceCheck,
+    onPro && minimumPro,
+  ]);
+  const qualifying = useMemo(
+    () =>
+      (incoming?.report.selections ?? []).filter(
+        (s) => !onPro || (s.model?.proProbability ?? 0) >= minimumPro,
+      ),
+    [incoming, onPro, minimumPro],
+  );
   const searchRequest = useMemo(
     () =>
       incoming && validTarget
         ? {
-            selections: incoming.report.selections,
+            selections: qualifying,
             bookmaker: book,
             now: incomingCutoff,
             maxLegs: 8,
@@ -117,7 +143,8 @@ export default function ComboFinder({
               requirePriceCheck: priceCheck,
               rankByAssessment: compact,
               // With Pro chosen, proposals with the best Pro edge come first.
-              rankByChance: model === 'v2',
+              rankByChance: usePro && !onPro,
+              rankByProbability: onPro,
               limit: compact ? 9 : 3,
               diverse,
               // The homepage has no choice here: three proposals should be three different ones.
@@ -137,7 +164,9 @@ export default function ComboFinder({
       minOdd,
       maxOdd,
       priceCheck,
-      model,
+      qualifying,
+      usePro,
+      onPro,
     ],
   );
   const search = useCombinationSearch(searchRequest);
@@ -151,12 +180,20 @@ export default function ComboFinder({
     if (incoming && searchRequest && !search.searching && !search.error) {
       setSnapshot({
         key: settingsKey,
-        report: incoming.report,
+        report: { ...incoming.report, selections: qualifying },
         now: incoming.now,
         combos: search.combos,
       });
     }
-  }, [incoming, searchRequest, search.searching, search.error, search.combos, settingsKey]);
+  }, [
+    incoming,
+    qualifying,
+    searchRequest,
+    search.searching,
+    search.error,
+    search.combos,
+    settingsKey,
+  ]);
   // Publish data, assessment time and worker results together; retain only matching settings.
   const visible = snapshot?.key === settingsKey && validTarget ? snapshot : null;
   const report = visible?.report ?? null;
@@ -218,6 +255,13 @@ export default function ComboFinder({
           {t(window)}
           {t(' competitieduels van elk team. Elke selectie heeft een odd van minimaal 1,10.')}
         </p>
+        {compact && !isDemo && (
+          <p className="section-intro">
+            {t(
+              'Kies je bij ‘Selecteer op’ voor Pro-kans, dan telt niet de vorm maar de kans die Pro per wedstrijd geeft. Dat kan voor Over 1,5, Over 2,5 en beide ploegen scoren. De combi’s met de hoogste kans staan dan bovenaan. Meer keuze is geen bewezen voordeel.',
+            )}
+          </p>
+        )}
         <p className="section-intro">
           {t(
             'De kans op de hele combi vermenigvuldigt de modelkansen van de selecties; het zijn verschillende wedstrijden. Met Pro gekozen telt Pro voor BTTS, Over 1,5 en Over 2,5, anders Basis (de laagste van gewogen en goalsmodel). Ligt die kans onder wat de combi-odd nodig heeft, dan verwacht het model op termijn verlies. Een reeks in de laatste duels is zwakker bewijs dan het model.',
@@ -263,9 +307,11 @@ export default function ComboFinder({
         {t(
           !compact
             ? 'Eenvoudige combi x2–3 op basis van je historische eisen en beschikbare odds. Historie is geen voorspelde winstkans; de uitgebreide prijsbeoordeling staat op de combipagina.'
-            : priceCheck
-              ? 'Experimentele margefilter actief. Alleen selecties met voldoende data en ruime marge bij beide modellen doen mee. Geen bewezen voordeel.'
-              : 'Alle passende historische selecties blijven beschikbaar, met de modelbeoordeling erbij. Voorstellen met gunstigere modelsignalen komen eerst; een voorstel is geen bettingadvies.',
+            : onPro
+              ? 'Wedstrijden gekozen op hun Pro-kans. De combi’s met de hoogste kans staan bovenaan; een voorstel is geen bettingadvies.'
+              : priceCheck
+                ? 'Experimentele margefilter actief. Alleen selecties met voldoende data en ruime marge bij beide modellen doen mee. Geen bewezen voordeel.'
+                : 'Alle passende historische selecties blijven beschikbaar, met de modelbeoordeling erbij. Voorstellen met gunstigere modelsignalen komen eerst; een voorstel is geen bettingadvies.',
         )}
       </p>
       <div className="market-controls">
@@ -337,41 +383,73 @@ export default function ComboFinder({
             ))}
           </select>
         </label>
-        <label>
-          {t('Historische reeks')}{' '}
-          <select
-            aria-label={t('Combi historie')}
-            value={window}
-            onChange={(e) => {
-              setWindow(Number(e.target.value));
-            }}
-          >
-            {[5, 10, 20].map((n) => (
-              <option value={n} key={n}>
-                {t('Laatste ')}
-                {t(n)}
-                {t(' duels')}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('Minimale historische frequentie')}{' '}
-          <select
-            aria-label={t('Combi minimumfrequentie')}
-            value={minimumRate}
-            onChange={(e) => {
-              setMinimumRate(Number(e.target.value));
-            }}
-          >
-            {(compact ? [...comboRates].reverse() : [100, 90, 80]).map((n) => (
-              <option key={n} value={n}>
-                {t(n)}
-                {t('% per team')}
-              </option>
-            ))}
-          </select>
-        </label>
+        {compact && !isDemo && (
+          <label>
+            {t('Selecteer op')}{' '}
+            <select
+              aria-label={t('Selecteer op')}
+              value={selectOn}
+              onChange={(e) => setSelectOn(e.target.value as 'form' | 'pro')}
+            >
+              <option value="form">{t('Laatste duels')}</option>
+              <option value="pro">{t('Pro-kans')}</option>
+            </select>
+          </label>
+        )}
+        {onPro ? (
+          <label>
+            {t('Minimale Pro-kans')}{' '}
+            <select
+              aria-label={t('Minimale Pro-kans')}
+              value={minimumPro}
+              onChange={(e) => setMinimumPro(Number(e.target.value))}
+            >
+              {[80, 75, 70, 60, 50].map((n) => (
+                <option key={n} value={n}>
+                  {tr('{0}% per wedstrijd', [n])}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <>
+            <label>
+              {t('Historische reeks')}{' '}
+              <select
+                aria-label={t('Combi historie')}
+                value={window}
+                onChange={(e) => {
+                  setWindow(Number(e.target.value));
+                }}
+              >
+                {[5, 10, 20].map((n) => (
+                  <option value={n} key={n}>
+                    {t('Laatste ')}
+                    {t(n)}
+                    {t(' duels')}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('Minimale historische frequentie')}{' '}
+              <select
+                aria-label={t('Combi minimumfrequentie')}
+                value={minimumRate}
+                onChange={(e) => {
+                  setMinimumRate(Number(e.target.value));
+                }}
+              >
+                {(compact ? [...comboRates].reverse() : [100, 90, 80]).map((n) => (
+                  <option key={n} value={n}>
+                    {t(n)}
+                    {t('% per team')}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <button
           className="secondary-button"
           disabled={!validTarget || busy}
@@ -438,9 +516,15 @@ export default function ComboFinder({
                 {t(report.fixtures.filter((f) => Date.parse(f.fixture.kickoff) > cutoff).length)}
                 {t(' komende wedstrijden onderzocht · ')}
                 {t(eligible.length)}
-                {t(' selecties met minstens ')}
-                {t(minimumRate)}
-                {t('% historie · ')}
+                {onPro ? (
+                  tr(' selecties met minstens {0}% Pro-kans · ', [minimumPro])
+                ) : (
+                  <>
+                    {t(' selecties met minstens ')}
+                    {t(minimumRate)}
+                    {t('% historie · ')}
+                  </>
+                )}
                 {t(priced)}
                 {t(' wedstrijden met passende prijzen bij ')}
                 {t(book)}
@@ -558,7 +642,13 @@ export default function ComboFinder({
                           onRemove(comboIdentity(combo));
                           return;
                         }
-                        const saved = saveProposal(combo, window, minimumRate);
+                        const saved = saveProposal(
+                          combo,
+                          window,
+                          rate,
+                          Date.now(),
+                          onPro ? minimumPro : undefined,
+                        );
                         if (!saved) {
                           setSaveError(
                             'Deze combi kan niet meer worden bewaard. Vraag nieuwe voorstellen op.',
@@ -734,12 +824,18 @@ export default function ComboFinder({
                           [price(minOdd), price(maxOdd)],
                         ),
                   )}{' '}
-                  {t('Probeer een andere bookmaker of startdatum. Met de ingestelde ')}
-                  {t(minimumRate)}
-                  {t('%-eis verzinnen we geen prijzen.')}
+                  {onPro ? (
+                    t('Probeer een lagere Pro-kans, een andere bookmaker of een andere startdatum.')
+                  ) : (
+                    <>
+                      {t('Probeer een andere bookmaker of startdatum. Met de ingestelde ')}
+                      {t(minimumRate)}
+                      {t('%-eis verzinnen we geen prijzen.')}
+                    </>
+                  )}
                 </p>
               )}
-              {!historyBlocked && minimumRate === 100 && (
+              {!historyBlocked && !onPro && minimumRate === 100 && (
                 <button
                   className="secondary-button"
                   onClick={() => {

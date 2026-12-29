@@ -1070,5 +1070,15 @@
   "Zoekt vrijdagavond in jouw acht competities odds die volgens het model nog dalen vóór de aftrap. Hoogstens drie per weekend, vaak geen.": "On Friday evening, looks in your eight competitions for odds the model expects to drop before kickoff. At most three per weekend, often none.",
   "Drie modellen en jouw gevoel naast de odds van Unibet. Voor de grote vijf, België, Nederland en Portugal, zonder inzet.": "Three models and your own hunch next to Unibet odds. For the big five, Belgium, the Netherlands and Portugal, without stakes.",
   "Jouw competities": "Your competitions",
-  "Geen wedstrijden in deze selectie.": "No matches in this selection."
+  "Geen wedstrijden in deze selectie.": "No matches in this selection.",
+  "Selecteer op": "Select on",
+  "Laatste duels": "Recent matches",
+  "Pro-kans": "Pro chance",
+  "Minimale Pro-kans": "Minimum Pro chance",
+  "{0}% per wedstrijd": "{0}% per match",
+  "Pro-kans minstens {0}% per wedstrijd": "Pro chance of at least {0}% per match",
+  " selecties met minstens {0}% Pro-kans · ": " selections with a Pro chance of at least {0}% · ",
+  "Probeer een lagere Pro-kans, een andere bookmaker of een andere startdatum.": "Try a lower Pro chance, another bookmaker or another start date.",
+  "Wedstrijden gekozen op hun Pro-kans. De combi’s met de hoogste kans staan bovenaan; een voorstel is geen bettingadvies.": "Matches chosen on their Pro chance. The combinations with the highest chance come first; a suggestion is not betting advice.",
+  "Kies je bij ‘Selecteer op’ voor Pro-kans, dan telt niet de vorm maar de kans die Pro per wedstrijd geeft. Dat kan voor Over 1,5, Over 2,5 en beide ploegen scoren. De combi’s met de hoogste kans staan dan bovenaan. Meer keuze is geen bewezen voordeel.": "If you choose Pro chance under ‘Select on’, recent form does not count, only the chance that Pro gives each match. This works for Over 1.5, Over 2.5 and both teams to score. The combinations with the highest chance then come first. More choice is not a proven advantage."
 }

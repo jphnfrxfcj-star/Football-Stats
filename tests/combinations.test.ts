@@ -483,3 +483,35 @@ describe('repeated matches between proposals', () => {
     expect(spread[0].decimal).toBeCloseTo(plain[0].decimal);
   });
 });
+
+describe('selection on the Pro chance', () => {
+  const lost = data.map((d) => ({
+    ...d,
+    homeHistory: d.homeHistory.map((f) => ({ ...f, homeGoals: 0, awayGoals: 0 })),
+  }));
+  it('keeps priced Pro markets whatever the recent form', () => {
+    const strict = buildMarkets(lost, odds, 5, now, 100).selections;
+    expect(strict.some((s) => s.market === 'over25')).toBe(false);
+    const found = buildMarkets(lost, odds, 5, now, 0).selections;
+    // Only Over 2.5 has a price here; markets without Pro or without a price are left out.
+    expect(found.map((s) => s.market)).toEqual(fixtures.map(() => 'over25'));
+    expect(found.every((s) => s.homeEvidence.length === 5)).toBe(true);
+  });
+  it('puts the highest chance of the whole combination first', () => {
+    const chances = [70, 55, 80, 60];
+    const selections = buildMarkets(lost, odds, 5, now, 0)
+      .selections.slice(0, 4)
+      .map((s, i) => ({ ...s, model: { ...s.model!, proProbability: chances[i] } }));
+    const combos = suggestCombinations(selections, 'A', now, 8, {
+      limit: 9,
+      minOdd: 2,
+      maxOdd: 3,
+      rankByProbability: true,
+    });
+    const chance = combos.map((c) =>
+      c.legs.reduce((p, l) => p * l.selection.model!.proProbability!, 1),
+    );
+    expect(chance[0]).toBe(80 * 70);
+    expect(chance).toEqual([...chance].sort((a, b) => b - a));
+  });
+});

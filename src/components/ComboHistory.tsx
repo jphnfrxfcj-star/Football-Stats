@@ -161,11 +161,17 @@ export default function ComboHistory({
                         )}
                       </small>
                       <small>
-                        {t('Minstens ')}
-                        {t(combo.minimumRate)}
-                        {t('% in de laatste ')}
-                        {t(combo.window)}
-                        {t(' duels per team')}
+                        {combo.minimumPro ? (
+                          tr('Pro-kans minstens {0}% per wedstrijd', [combo.minimumPro])
+                        ) : (
+                          <>
+                            {t('Minstens ')}
+                            {t(combo.minimumRate)}
+                            {t('% in de laatste ')}
+                            {t(combo.window)}
+                            {t(' duels per team')}
+                          </>
+                        )}
                       </small>
                     </div>
                     <ol>

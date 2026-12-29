@@ -119,7 +119,7 @@ it('serves combo evidence and validates the exact sample window', async () => {
 });
 
 it('bounds multi-day searches and historical thresholds', async () => {
-  for (const query of ['days=30', 'minimumRate=0', 'minimumRate=99'])
+  for (const query of ['days=30', 'minimumRate=40', 'minimumRate=99'])
     expect(
       (await handler(new Request(`http://localhost/api/markets?date=2026-09-14&${query}`), context))
         .status,

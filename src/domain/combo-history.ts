@@ -1,7 +1,7 @@
 import { assessComboPrice } from '../analysis/combo-assessment';
 import { z } from 'zod';
 import { occurrence } from '../analysis/engine';
-import { comboMarkets, comboRates, type Combination } from '../analysis/combinations';
+import { anyForm, comboMarkets, comboRates, type Combination } from '../analysis/combinations';
 import type { Fixture } from './models';
 const legSchema = z.object({
   fixtureId: z.string(),
@@ -45,7 +45,9 @@ export const savedComboSchema = z
     window: z.union([z.literal(5), z.literal(10), z.literal(20)]),
     priceChecked: z.boolean().optional(),
     evaluationMode: z.enum(['history', 'review', 'strict']).optional(),
-    minimumRate: z.number().refine((n) => comboRates.some((rate) => rate === n)),
+    minimumRate: z.number().refine((n) => n === anyForm || comboRates.some((rate) => rate === n)),
+    /** Percent, when the matches were selected on their Pro chance. */
+    minimumPro: z.number().optional(),
     legs: z.array(legSchema).min(2).max(8),
   })
   .refine(
@@ -89,6 +91,7 @@ export function saveProposal(
   window: number,
   minimumRate: number,
   now = Date.now(),
+  minimumPro?: number,
 ): SavedCombo | null {
   const parsed = savedComboSchema.safeParse({
     id: comboIdentity(combo),
@@ -96,6 +99,7 @@ export function saveProposal(
     bookmaker: combo.bookmaker,
     window,
     minimumRate,
+    minimumPro,
     priceChecked: combo.priceChecked,
     evaluationMode: combo.evaluationMode,
     legs: combo.legs.map(({ selection: s, quote: q }) => ({

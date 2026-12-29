@@ -19,7 +19,7 @@ import { withRequestScope, type RequestScope } from '../../server/request-scope'
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
 import { ResilientFootballProvider } from '../../server/providers/resilient-football';
-import { buildMarkets, comboRates } from '../../src/analysis/combinations';
+import { anyForm, buildMarkets, comboRates } from '../../src/analysis/combinations';
 import { buildOddsBoard } from '../../src/analysis/odds-board';
 import { getOdds } from '../../server/providers/odds';
 import { canonicalClubName } from '../../src/domain/club-names';
@@ -277,7 +277,7 @@ async function route(request: Request, context: Context, scope: RequestScope) {
         .parse(url.searchParams.get('days') ?? 1);
       const minimumRate = z.coerce
         .number()
-        .refine((n) => comboRates.some((rate) => rate === n))
+        .refine((n) => n === anyForm || comboRates.some((rate) => rate === n))
         .parse(url.searchParams.get('minimumRate') ?? 100);
       if (!demo) return json(await svc!.markets(date, window, days, minimumRate));
       return json(

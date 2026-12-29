@@ -11,6 +11,10 @@ import { fixtureDivision } from '../domain/competitions';
 import { occurrence, marketLabels, type Market } from './engine';
 
 export const comboRates = [50, 60, 70, 80, 90, 100] as const;
+/** `minimumRate` without a form requirement: the viewer selects on the Pro chance instead. */
+export const anyForm = 0;
+/** The markets with a Pro chance (`PRO_MARKETS`). */
+const proComboMarkets: Market[] = ['over15', 'over25', 'btts'];
 export const comboMarkets: Market[] = [
   'over05',
   'over15',
@@ -77,7 +81,8 @@ export function buildMarkets(
   now = Date.now(),
   minimumRate = 100,
 ): MarketsReport {
-  if (!comboRates.some((rate) => rate === minimumRate))
+  const onPro = minimumRate === anyForm;
+  if (!onPro && !comboRates.some((rate) => rate === minimumRate))
     throw new Error('Ongeldige historische drempel');
   if (![5, 10, 20].includes(window)) throw new Error('Ongeldig analysevenster');
   const fixtures: MarketsReport['fixtures'] = [],
@@ -104,7 +109,7 @@ export function buildMarkets(
     const homeEvidence = history(data.homeHistory, f.home.id),
       awayEvidence = history(data.awayHistory, f.away.id);
     if (homeEvidence.length !== window || awayEvidence.length !== window) continue;
-    for (const market of comboMarkets) {
+    for (const market of onPro ? proComboMarkets : comboMarkets) {
       const qualifies = (rows: Fixture[], team: string) => {
         const values = rows.map((row) => occurrence(row, team, market));
         return (
@@ -113,6 +118,9 @@ export function buildMarkets(
         );
       };
       if (!qualifies(homeEvidence, f.home.id) || !qualifies(awayEvidence, f.away.id)) continue;
+      const marketQuotes = quotes.filter((q) => q.market === market);
+      // Without the form requirement every match qualifies; leave out what cannot be proposed.
+      if (onPro && !marketQuotes.some((q) => q.decimal >= 1.1)) continue;
       selections.push({
         id: `${f.id}:${market}`,
         fixture: f,
@@ -122,7 +130,7 @@ export function buildMarkets(
         awayEvidence,
         model: comboModelEvidence(data, market, now),
         oddsKind: odds.kind,
-        quotes: quotes.filter((q) => q.market === market),
+        quotes: marketQuotes,
       });
     }
   }
@@ -207,6 +215,8 @@ export function suggestCombinations(
      * best first. The historical filter and price check are unchanged.
      */
     rankByChance?: boolean;
+    /** Selected on Pro: the highest chance of the whole combination first. */
+    rankByProbability?: boolean;
   } = {},
 ): Combination[] {
   const minOdd = options.minOdd ?? 2,
@@ -229,7 +239,19 @@ export function suggestCombinations(
     const chance = comboChance(path, decimal);
     return chance ? (chance.probability / 100) * decimal - 1 : -Infinity;
   };
-  if (options.rankByChance)
+  const probabilityOf = (path: ComboLeg[]) =>
+    comboChance(
+      path,
+      path.reduce((d, l) => d * l.quote.decimal, 1),
+    )?.probability ?? -Infinity;
+  if (options.rankByProbability) {
+    // The least chance given up per step in odds comes first.
+    const cost = (l: ComboLeg) => -Math.log(probabilityOf([l]) / 100) / Math.log(l.quote.decimal);
+    const costs = new Map(legs.map((l) => [l, probabilityOf([l]) > 0 ? cost(l) : Infinity]));
+    legs.sort(
+      (a, b) => costs.get(a)! - costs.get(b)! || a.selection.id.localeCompare(b.selection.id),
+    );
+  } else if (options.rankByChance)
     // Explore the legs with the best model edge first; the search has a visit cap.
     legs.sort((a, b) => edgeOf([b]) - edgeOf([a]) || a.selection.id.localeCompare(b.selection.id));
   else if (options.rankByAssessment)
@@ -251,7 +273,9 @@ export function suggestCombinations(
       y = evidence(b);
     return x.worst - y.worst || x.average - y.average || y.margin - x.margin || 0;
   };
-  function search(legs: ComboLeg[], steps: number): Combination[] {
+  function search(all: ComboLeg[], steps: number): Combination[] {
+    // Few enough to try them all together, instead of only combinations with the first match.
+    const legs = options.rankByProbability ? all.slice(0, 14) : all;
     const found: Combination[] = [];
     let visits = 0;
     function visit(start: number, picked: ComboLeg[], decimal: number) {
@@ -295,13 +319,14 @@ export function suggestCombinations(
   const edge = (c: Combination) => {
     let value = edges.get(c);
     if (value === undefined) {
-      value = edgeOf(c.legs);
+      value = options.rankByProbability ? probabilityOf(c.legs) / 100 : edgeOf(c.legs);
       edges.set(c, value);
     }
     return value;
   };
+  const ranked = options.rankByChance || options.rankByProbability;
   const compare = (a: Combination, b: Combination) =>
-    (options.rankByChance ? edge(b) - edge(a) || 0 : 0) ||
+    (ranked ? edge(b) - edge(a) || 0 : 0) ||
     (options.rankByAssessment ? comparePaths(a.legs, b.legs) : 0) ||
     Math.abs(a.decimal - target) - Math.abs(b.decimal - target) ||
     a.legs.length - b.legs.length;
@@ -321,11 +346,7 @@ export function suggestCombinations(
     const marketRepetition =
       [...markets].reduce((n, m) => n + used(usedMarkets, m), 0) / markets.size;
     // With Pro the model edge leads (in percentage points); variety breaks near-ties.
-    const lead = options.rankByChance
-      ? Number.isFinite(edge(combo))
-        ? edge(combo) * 100
-        : -1000
-      : 0;
+    const lead = ranked ? (Number.isFinite(edge(combo)) ? edge(combo) * 100 : -1000) : 0;
     return (
       lead +
       markets.size / combo.legs.length -
@@ -337,7 +358,7 @@ export function suggestCombinations(
   const best = (combos: Combination[]) => {
     if (!options.diverse) return combos.reduce((a, b) => (compare(b, a) < 0 ? b : a));
     const tier = (combo: Combination) =>
-      options.rankByAssessment && !options.rankByChance ? evidence(combo.legs).worst : 0;
+      options.rankByAssessment && !ranked ? evidence(combo.legs).worst : 0;
     const top = combos.reduce((n, combo) => Math.min(n, tier(combo)), Infinity);
     let winner = combos[0],
       score = -Infinity;
