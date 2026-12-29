@@ -25,8 +25,8 @@ import {
 } from 'lucide-react';
 import { api, isDemo, type AnalysisResponse } from '../api';
 import { useProComparison, useModelChoice } from '../lib/model-choice';
-import { isProMarket, modelProbabilities, proProbability } from '../analysis/pro';
-import { extraDivisions, fixtureDivision } from '../domain/competitions';
+import { modelProbabilities, proMarkets, proProbability } from '../analysis/pro';
+import { fixtureDivision } from '../domain/competitions';
 import { before, type Metric } from '../domain/models';
 import { marketLabels, metricAverage, type Market } from '../analysis/engine';
 import {
@@ -107,10 +107,11 @@ export default function MatchPage({
   // Cards and odds follow the chosen model; without a Pro estimate a market keeps Basis.
   const askPro = model === 'v2' && !!compareDate;
   const chosen = modelProbabilities(probs, askPro ? estimates : null, data.fixture.id);
-  const waiting =
-    askPro && estimates === undefined && !extraDivisions.includes(fixtureDivision(data.fixture));
+  // The markets that still wait for their Pro estimate.
+  const waiting: readonly string[] =
+    askPro && estimates === undefined ? proMarkets(fixtureDivision(data.fixture)) : [];
   // Name the model per market only when this match shows both.
-  const mixed = waiting || chosen.some((p) => p.source === 'pro');
+  const mixed = waiting.length > 0 || chosen.some((p) => p.source === 'pro');
   const detail = chosen.find((p) => p.key === detailKey);
   const f = data.fixture,
     h = analysis.home[windowIndex],
@@ -320,7 +321,7 @@ export default function MatchPage({
         )}
         <div className="probability-grid">
           {keyProbs.map((p, i) => {
-            const loadingPro = waiting && isProMarket(p.key);
+            const loadingPro = waiting.includes(p.key);
             const pro = loadingPro || p.source === 'pro';
             return (
               <button

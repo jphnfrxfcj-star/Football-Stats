@@ -63,10 +63,10 @@ const json = (data: unknown, status = 200) =>
   });
 let service: FootballService | undefined;
 let modelHistory: ((division: Division) => Promise<Fixture[]>) | undefined;
-/** Pro estimates for one day (M2 for btts/over25, M3 for over15), cached for 30 minutes. */
+/** Pro estimates for one day (M2 for btts/over25, M3 for over15; only over15 in B1, N1 and P1), cached for 30 minutes. */
 function proEstimates(date: string) {
   const history = modelHistory!;
-  return getService().cached(`model-v2:estimates:v2:${date}`, 1800, async () =>
+  return getService().cached(`model-v2:estimates:v3:${date}`, 1800, async () =>
     modelV2Estimates(await getService().fixtures(date), history),
   );
 }

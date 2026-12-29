@@ -45,7 +45,6 @@ export async function modelV2Estimates(
   const targets = fixtures.filter(
     (f) =>
       f.id.startsWith('free-fixture-') &&
-      !extraDivisions.includes(fixtureDivision(f)) &&
       f.status === 'scheduled' &&
       f.kickoffKnown !== false &&
       Date.parse(f.kickoff) > now,
@@ -67,7 +66,11 @@ export async function modelV2Estimates(
       const group = groups[index];
       try {
         const rows = await history(group.division);
-        predictions[index] = shadowPredictions(rows, group.fixtures, asOf);
+        // Belgium, the Netherlands and Portugal were only tested for Over 1.5
+        // (docs/m3/extra-leagues.md): the other two markets keep Basis there.
+        predictions[index] = extraDivisions.includes(group.division)
+          ? []
+          : shadowPredictions(rows, group.fixtures, asOf);
         // Over 1.5 comes from the M3 blend, with the same history and moment.
         over15[index] = group.fixtures.map((f) => {
           let pair: Record<string, number | string | null>;

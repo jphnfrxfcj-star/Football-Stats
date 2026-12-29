@@ -7,7 +7,7 @@ import InfoSheet from './InfoSheet';
 import { tr, t, locale } from '../i18n';
 import { useEffect, useState } from 'react';
 import type { AnalysisResponse } from '../api';
-import { isProMarket, type ModelProbability } from '../analysis/pro';
+import { type ModelProbability } from '../analysis/pro';
 import { Shimmer } from './ui';
 import type { OddsSnapshot } from '../domain/spotlight';
 import {
@@ -37,7 +37,7 @@ export default function BetWorkbench({
 }: {
   response: AnalysisResponse;
   probabilities: ModelProbability[];
-  waiting: boolean;
+  waiting: readonly string[];
   mixed: boolean;
   odds: OddsSnapshot | null;
   navigate: (path: string) => void;
@@ -81,7 +81,7 @@ export default function BetWorkbench({
       ? odds?.quotes.find((q) => q.bookmaker === book && q.market === key)
       : undefined;
     const decimal = quote?.decimal ?? NaN;
-    const loading = waiting && isProMarket(key);
+    const loading = waiting.includes(key);
     const probability = loading ? undefined : probabilities.find((p) => p.key === key);
     const reliable = probability?.source === 'pro' || probability?.confidence !== 'Onvoldoende';
     const assessment = active

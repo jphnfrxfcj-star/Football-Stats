@@ -253,23 +253,48 @@ for (const width of [360, 1280])
     await expect(page.locator('.market-item-model small')).toHaveCount(0);
   });
 
-test('A league without Pro never waits for it', async ({ page }) => {
+test('Belgium only waits for the Over 1.5 estimate', async ({ page }) => {
   const generatedAt = '2026-12-20T08:00:00Z';
   await page.clock.setFixedTime(new Date(generatedAt));
   await page.addInitScript(() => localStorage.setItem('matchday:model', 'v2'));
   const data = demoMatch('demo-2026-12-20-0')!;
   data.fixture.league = competitionLeague('B1');
-  await page.route('**/api/**', (route) => {
+  let answer!: () => void;
+  const gate = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/analysis'))
       return route.fulfill({
         json: { data, analysis: analyze(data), probabilities: probabilities(data) },
       });
-    // The estimates never answer in this test.
-    if (path.endsWith('/estimates')) return;
+    if (path.endsWith('/estimates')) {
+      await gate;
+      return route.fulfill({
+        json: {
+          modelHash: 'x',
+          generatedAt,
+          markets: ['btts', 'over25', 'over15'],
+          fixtures: {
+            [data.fixture.id]: {
+              over15: {
+                probability: 0.61,
+                current: 0.7,
+                league: 0.76,
+                variant: 'over15-blend-v1',
+                missing: [],
+                abstainReason: null,
+              },
+            },
+          },
+        },
+      });
+    }
     return route.fulfill({ status: 404, json: {} });
   });
   await page.goto('/match/' + data.fixture.id);
   await expect(page.locator('.probability-card strong').nth(3)).toHaveText(/^\d+%$/);
-  await expect(page.getByText('Pro heeft hier geen schatting; je ziet Basis.')).toBeVisible();
+  // Over 2.5 has no Pro in this league, so it shows Basis at once.
+  answer();
+  await expect(page.getByText('61%').first()).toBeVisible();
+  await expect(page.getByText('Pro heeft hier geen schatting; je ziet Basis.')).toHaveCount(0);
 });

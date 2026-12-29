@@ -1,4 +1,5 @@
 import type { Probability } from './probability';
+import { extraDivisions, type Division } from '../domain/competitions';
 import type { MarketsReport } from './combinations';
 import type { ModelV2Estimates } from '../../server/model-v2/estimates';
 
@@ -8,6 +9,9 @@ import type { ModelV2Estimates } from '../../server/model-v2/estimates';
  * market keeps the Basis model.
  */
 export const PRO_MARKETS = ['btts', 'over25', 'over15'] as const;
+/** Belgium, the Netherlands and Portugal only have Pro for Over 1.5. */
+export const proMarkets = (division: Division): readonly ProMarket[] =>
+  extraDivisions.includes(division) ? ['over15'] : PRO_MARKETS;
 export type ProMarket = (typeof PRO_MARKETS)[number];
 export const isProMarket = (market: string): market is ProMarket =>
   (PRO_MARKETS as readonly string[]).includes(market);
