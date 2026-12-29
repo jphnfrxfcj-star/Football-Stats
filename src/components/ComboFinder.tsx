@@ -406,7 +406,7 @@ export default function ComboFinder({
             >
               {[80, 75, 70, 60, 50].map((n) => (
                 <option key={n} value={n}>
-                  {tr('{0}% per wedstrijd', [n])}
+                  {tr('Minstens {0}%', [n])}
                 </option>
               ))}
             </select>

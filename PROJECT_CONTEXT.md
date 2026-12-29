@@ -273,6 +273,7 @@ wijzigt de selectie- en kwalificatieregels van de combizoeker niet.
 - Matchanalyse-lijst: de vijf kans/odd-vakjes staan er meteen (met laadanimatie) en vullen aan zodra het odds-overzicht binnen is; een vaste statusbalk zoals op Wedstrijden meldt laden, ontbrekende odds of een storing en biedt ‘Odds opnieuw laden’. De lijst wacht niet op de odds.
 - Wedstrijden, Matchanalyse en Odds & kansen delen tijdens een bezoek één gekozen dag (`src/lib/shared-date.ts`, niet bewaard: herladen begint bij vandaag). Odds toont bij een voorbije dag vandaag, zonder de dag op de andere pagina's te wijzigen.
 - Odds & kansen gebruikt dezelfde dagstrook als Wedstrijden en Matchanalyse (gekozen dag met buren plus kalender), zonder dagen vóór vandaag en tot 13 dagen vooruit.
+- `/combis` kan selecteren op ‘Laatste duels’ (historische eis) of ‘Pro-kans’ (`minimumRate=0`, `anyForm`): dan tellen alleen Over 1,5, Over 2,5 en beide ploegen scoren met een prijs en minstens de gekozen Pro-kans, en komt de hoogste kans van de hele combi eerst (`rankByProbability`). Zonder Pro-schattingen volgt een melding. De homepage en de historische eis blijven gelijk.
 - In combivoorstellen staan historie en onderbouwing per selectie achter een ⓘ-knop (sheet op mobiel, dialoog op desktop).
 - Gebruik één bookmaker per wedstrijdregel; geen mix van prijzen tussen bookmakers.
   Een volledige reeks heeft voorrang op een onvolledige; bij gelijke dekking heeft
