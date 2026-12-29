@@ -106,11 +106,15 @@ it('overlaps at most two league histories and preserves division order despite a
   release();
   const result = await task;
   expect(peak).toBe(2);
-  expect(called).toEqual(divisions.filter((division) => !extraDivisions.includes(division)));
+  expect(called).toEqual(divisions);
   expect(Object.keys(result.fixtures)).toEqual(
-    fixtures
-      .filter((f, i) => i !== 1 && !extraDivisions.includes(fixtureDivision(f)))
-      .map((f) => f.id),
+    expect.arrayContaining(fixtures.filter((_, i) => i !== 1).map((f) => f.id)),
   );
+  expect(Object.keys(result.fixtures)).toHaveLength(divisions.length - 1);
+  // Belgium, the Netherlands and Portugal: Over 1.5 only, the rest stays with Basis.
+  for (const f of fixtures.filter((_, i) => i !== 1))
+    expect(Object.keys(result.fixtures[f.id]).sort()).toEqual(
+      extraDivisions.includes(fixtureDivision(f)) ? ['over15'] : ['btts', 'over15', 'over25'],
+    );
   expect(result.generatedAt).toBe(new Date(before).toISOString());
 });

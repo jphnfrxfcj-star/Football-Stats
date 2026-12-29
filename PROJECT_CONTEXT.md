@@ -15,7 +15,7 @@ Sinds 24 december 2026 staan N1 en P1 in Wedstrijden, Analyse, Odds, Spotlight e
 
 - Uitslagen en statistieken: Football-Data.co.uk, vijf seizoenen. Kalender: OpenFootball `nl.1` voor Nederland; ESPN `por.1` voor Portugal (`espnCalendars`), omdat OpenFootball daar één plaatshouderdatum per speelronde geeft.
 - Een bronstoring in België, Nederland of Portugal laat alleen die competitie weg en activeert de terugvalbron niet. De terugvalbron gebruikt voor deze drie geen quotum van Football-data.org.
-- Model 2.0 (Pro) is niet op deze competities gemeten: Basis geldt. De bookmakerprijzen uit `fixtures.csv` tellen er niet mee; odds komen van Unibet.
+- Pro geldt in België, Nederland en Portugal alleen voor Over 1,5 ([toets](docs/m3/extra-leagues.md)); Over 2,5 en beide ploegen scoren blijven op Basis. De registraties en het meetplan van Model 2.0 omvatten deze competities niet. De bookmakerprijzen uit `fixtures.csv` tellen er niet mee; odds komen van Unibet.
 - Clubnamen koppelen alleen via `dutchClubs` en `portugueseClubs`. `tests/ned-por.test.ts` controleert alle clubs van de laatste vijf seizoenen en dat geen naam bij twee clubs hoort.
 - Bij een nieuwe competitie gaat de versie in `multiNamespace` omhoog, anders blijven bewaarde speeldagen zonder die competitie staan. De nachtelijke taak wist dezelfde sleutels.
 

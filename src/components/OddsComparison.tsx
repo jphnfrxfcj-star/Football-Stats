@@ -29,7 +29,7 @@ export default function OddsComparison({
   response: AnalysisResponse;
   /** The chosen model per market; `waiting` while Pro loads, `mixed` when both models show. */
   probabilities: ModelProbability[];
-  waiting: boolean;
+  waiting: readonly string[];
   mixed: boolean;
   refreshKey?: number;
   onLoadingChange?: (loading: boolean) => void;
