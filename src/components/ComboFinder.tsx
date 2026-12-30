@@ -242,6 +242,17 @@ export default function ComboFinder({
         }
       />
       <InfoSheet className="combo-explainer" label={t('Hoe worden voorstellen gekozen?')}>
+        {compact && (
+          <p className="section-intro">
+            {t(
+              onPro
+                ? 'Wedstrijden gekozen op hun Pro-kans. De combi’s met de hoogste kans staan bovenaan; een voorstel is geen bettingadvies.'
+                : priceCheck
+                  ? 'Experimentele margefilter actief. Alleen selecties met voldoende data en ruime marge bij beide modellen doen mee. Geen bewezen voordeel.'
+                  : 'Alle passende historische selecties blijven beschikbaar, met de modelbeoordeling erbij. Voorstellen met gunstigere modelsignalen komen eerst; een voorstel is geen bettingadvies.',
+            )}
+          </p>
+        )}
         <p className="section-intro">
           {t('Van ')}
           {t(date)}
@@ -303,17 +314,13 @@ export default function ComboFinder({
           )}
         </p>
       )}
-      <p className={`spotlight-note${compact ? ' combo-intro' : ''}`}>
-        {t(
-          !compact
-            ? 'Eenvoudige combi x2–3 op basis van je historische eisen en beschikbare odds. Historie is geen voorspelde winstkans; de uitgebreide prijsbeoordeling staat op de combipagina.'
-            : onPro
-              ? 'Wedstrijden gekozen op hun Pro-kans. De combi’s met de hoogste kans staan bovenaan; een voorstel is geen bettingadvies.'
-              : priceCheck
-                ? 'Experimentele margefilter actief. Alleen selecties met voldoende data en ruime marge bij beide modellen doen mee. Geen bewezen voordeel.'
-                : 'Alle passende historische selecties blijven beschikbaar, met de modelbeoordeling erbij. Voorstellen met gunstigere modelsignalen komen eerst; een voorstel is geen bettingadvies.',
-        )}
-      </p>
+      {!compact && (
+        <p className="spotlight-note">
+          {t(
+            'Eenvoudige combi x2–3 op basis van je historische eisen en beschikbare odds. Historie is geen voorspelde winstkans; de uitgebreide prijsbeoordeling staat op de combipagina.',
+          )}
+        </p>
+      )}
       <div className="market-controls">
         {compact && !isDemo && (
           <Segments
