@@ -315,18 +315,60 @@ export default function ComboFinder({
         )}
       </p>
       <div className="market-controls">
-        {compact && (
-          <label className="combo-assessment-control">
-            {t('Beoordeling')}
-            <select
-              aria-label={t('Beoordeling combi')}
-              value={assessmentMode}
-              onChange={(e) => setAssessmentMode(e.target.value as 'review' | 'strict')}
-            >
-              <option value="review">{t('Toon voorstellen met beoordeling')}</option>
-              <option value="strict">{t('Alleen ruime modelmarge (experimenteel)')}</option>
-            </select>
-          </label>
+        {compact && !isDemo && (
+          <Segments
+            label="Selecteer op"
+            value={selectOn}
+            options={[
+              { value: 'form', label: 'Laatste duels' },
+              { value: 'pro', label: 'Pro-kans' },
+            ]}
+            onChange={setSelectOn}
+          />
+        )}
+        {onPro ? (
+          <Segments
+            label="Minimale Pro-kans"
+            value={minimumPro}
+            options={[50, 60, 70, 75, 80].map((n) => ({ value: n, label: `${n}%` }))}
+            onChange={setMinimumPro}
+          />
+        ) : (
+          <>
+            <label>
+              {t('Historische reeks')}{' '}
+              <select
+                aria-label={t('Combi historie')}
+                value={window}
+                onChange={(e) => {
+                  setWindow(Number(e.target.value));
+                }}
+              >
+                {[5, 10, 20].map((n) => (
+                  <option value={n} key={n}>
+                    {t('Laatste ')}
+                    {t(n)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('Minimaal per team')}{' '}
+              <select
+                aria-label={t('Combi minimumfrequentie')}
+                value={minimumRate}
+                onChange={(e) => {
+                  setMinimumRate(Number(e.target.value));
+                }}
+              >
+                {(compact ? [...comboRates].reverse() : [100, 90, 80]).map((n) => (
+                  <option key={n} value={n}>
+                    {t(`${n}%`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
         )}
         {compact && (
           <>
@@ -383,72 +425,18 @@ export default function ComboFinder({
             ))}
           </select>
         </label>
-        {compact && !isDemo && (
-          <label>
-            {t('Selecteer op')}{' '}
+        {compact && (
+          <label className="combo-assessment-control">
+            {t('Beoordeling')}
             <select
-              aria-label={t('Selecteer op')}
-              value={selectOn}
-              onChange={(e) => setSelectOn(e.target.value as 'form' | 'pro')}
+              aria-label={t('Beoordeling combi')}
+              value={assessmentMode}
+              onChange={(e) => setAssessmentMode(e.target.value as 'review' | 'strict')}
             >
-              <option value="form">{t('Laatste duels')}</option>
-              <option value="pro">{t('Pro-kans')}</option>
+              <option value="review">{t('Toon voorstellen met beoordeling')}</option>
+              <option value="strict">{t('Alleen ruime modelmarge (experimenteel)')}</option>
             </select>
           </label>
-        )}
-        {onPro ? (
-          <label>
-            {t('Minimale Pro-kans')}{' '}
-            <select
-              aria-label={t('Minimale Pro-kans')}
-              value={minimumPro}
-              onChange={(e) => setMinimumPro(Number(e.target.value))}
-            >
-              {[80, 75, 70, 60, 50].map((n) => (
-                <option key={n} value={n}>
-                  {tr('Minstens {0}%', [n])}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <>
-            <label>
-              {t('Historische reeks')}{' '}
-              <select
-                aria-label={t('Combi historie')}
-                value={window}
-                onChange={(e) => {
-                  setWindow(Number(e.target.value));
-                }}
-              >
-                {[5, 10, 20].map((n) => (
-                  <option value={n} key={n}>
-                    {t('Laatste ')}
-                    {t(n)}
-                    {t(' duels')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t('Minimale historische frequentie')}{' '}
-              <select
-                aria-label={t('Combi minimumfrequentie')}
-                value={minimumRate}
-                onChange={(e) => {
-                  setMinimumRate(Number(e.target.value));
-                }}
-              >
-                {(compact ? [...comboRates].reverse() : [100, 90, 80]).map((n) => (
-                  <option key={n} value={n}>
-                    {t(n)}
-                    {t('% per team')}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </>
         )}
         <button
           className="secondary-button"
@@ -905,6 +893,38 @@ function Evidence({
     >
       {children}
     </InfoSheet>
+  );
+}
+
+/** A choice with a few short options, all visible, as in the match analysis. */
+function Segments<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="combo-segments" role="group" aria-label={t(label)}>
+      <span aria-hidden="true">{t(label)}</span>
+      <div className="segmented">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            className={o.value === value ? 'active' : undefined}
+            aria-pressed={o.value === value}
+            onClick={() => onChange(o.value)}
+          >
+            {t(o.label)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

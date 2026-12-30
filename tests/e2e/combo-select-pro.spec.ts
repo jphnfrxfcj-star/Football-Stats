@@ -68,7 +68,10 @@ test('The combi page can select on the Pro chance', async ({ page }) => {
   });
   await page.goto('/combis');
   const finder = page.locator('.combo-finder');
-  await finder.getByLabel('Selecteer op').selectOption('pro');
+  await finder
+    .getByRole('group', { name: 'Selecteer op' })
+    .getByRole('button', { name: 'Pro-kans' })
+    .click();
   await expect(finder.getByLabel('Combi minimumfrequentie')).toHaveCount(0);
   await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
   // 90%, 82% and 74% reach 70%; the best pair comes first.
@@ -77,15 +80,24 @@ test('The combi page can select on the Pro chance', async ({ page }) => {
   await expect(finder.locator('.combo-chance').first()).toContainText('(Pro)');
   await expect(finder).not.toContainText(fixtures[3].home.name);
   expect(asked.at(-1)).toBe('0');
-  await finder.getByLabel('Minimale Pro-kans').selectOption('80');
+  await finder
+    .getByRole('group', { name: 'Minimale Pro-kans' })
+    .getByRole('button', { name: '80%' })
+    .click();
   await expect(finder.locator('.combo-card')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await finder.getByLabel('Selecteer op').selectOption('form');
+  await finder
+    .getByRole('group', { name: 'Selecteer op' })
+    .getByRole('button', { name: 'Laatste duels' })
+    .click();
   await expect(finder.getByLabel('Combi minimumfrequentie')).toHaveValue('100');
   // Without Pro there is a message, never a silent switch to another model.
   offline = true;
   await page.reload();
-  await finder.getByLabel('Selecteer op').selectOption('pro');
+  await finder
+    .getByRole('group', { name: 'Selecteer op' })
+    .getByRole('button', { name: 'Pro-kans' })
+    .click();
   await finder.getByRole('button', { name: 'Doe een voorstel' }).click();
   await expect(finder.getByRole('alert')).toContainText('Pro is tijdelijk niet beschikbaar.');
 });
