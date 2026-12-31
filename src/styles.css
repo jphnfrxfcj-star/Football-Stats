@@ -5710,11 +5710,6 @@ p[role='status'] {
     padding-right: 18px !important;
     background-position: right 0 center !important;
   }
-  /* Two-line labels would push fields out of line: give history fields their own rows. */
-  .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
-  .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
-    grid-column: 1 / -1;
-  }
 }
 
 /* ── Disclosures: chevron on the right instead of the browser triangle ── */
@@ -6346,10 +6341,40 @@ details[open] > summary::after {
     padding: 0 12px;
   }
 }
+/* Combi filters: a choice with few options shows them all, as wide and high as the fields. */
+.combo-segments {
+  display: grid;
+  gap: 4px;
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.combo-segments .segmented {
+  height: 44px;
+  box-sizing: border-box;
+  border-color: var(--color-line);
+  border-radius: 12px;
+}
+.combo-segments .segmented button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.combo-segments .segmented button.active {
+  color: var(--color-ink);
+  font-weight: 700;
+}
 @media (min-width: 721px) {
-  .combo-finder .market-controls label:has(select[aria-label='Combi historie']),
-  .combo-finder .market-controls label:has(select[aria-label='Combi minimumfrequentie']) {
-    grid-column: auto;
+  .combo-segments {
+    grid-column: span 2;
+    gap: 6px;
+    font-weight: 700;
+  }
+  .combo-finder-compact .market-controls > button {
+    grid-column: 3 / -1;
   }
 }
 
@@ -6468,9 +6493,6 @@ details[open] > summary::after {
   border-radius: 10px;
   background: #fbf3e3;
   color: #6b4f19;
-  font-size: 13px;
-}
-.combo-finder-compact .combo-intro {
   font-size: 13px;
 }
 .combo-calc {
