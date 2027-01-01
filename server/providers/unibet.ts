@@ -260,6 +260,11 @@ function leagueEvents(service: FootballService, division: Division, knownMiss = 
   );
 }
 
+const refused = (event: Event & { prices?: OddsQuote[] }) =>
+  (event.prices ?? []).some(
+    (q) => Date.now() - (Date.parse(q.observedAt ?? '') || Date.now()) > 600000,
+  );
+
 /** A league list covers multiple dates. Reuse each list for optional detail warming. */
 export async function prepareListOdds(
   service: FootballService,
@@ -289,6 +294,8 @@ export async function prepareListOdds(
     );
     results.forEach((result, index) => {
       if (result.status === 'rejected') failed++;
+      // A list from the last good copy: the feed refuses, so its matches have nothing new.
+      else if (result.value.some((e) => refused(e))) failed++;
       else if (details) events.set(requested[i + index], result.value);
     });
   }

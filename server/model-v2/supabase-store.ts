@@ -8,6 +8,16 @@ function check(error: { message: string } | null, what: string) {
 /** Server-only storage. Inserts ignore duplicates, so a repeated run changes nothing. */
 export function supabaseShadowStore(db: SupabaseClient): ShadowStore {
   return {
+    async startsBetween(from, to) {
+      const { data, error } = await db
+        .from('mv2_fixtures')
+        .select('fixture_id')
+        .gte('kickoff', new Date(from).toISOString())
+        .lte('kickoff', new Date(to).toISOString())
+        .limit(1);
+      check(error, 'kickoffs');
+      return !!data?.length;
+    },
     async upsertRegister(rows) {
       for (let i = 0; i < rows.length; i += 200) {
         const { error } = await db

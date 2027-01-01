@@ -15,7 +15,8 @@ import { sourceReader } from '../../server/providers/source-reader';
 import type { Division } from '../../src/domain/competitions';
 import type { Fixture } from '../../src/domain/models';
 import { orgSeasonReader } from '../../server/providers/football-data-org';
-import { withRequestScope, type RequestScope } from '../../server/request-scope';
+import { markVisit } from '../../server/activity';
+import { afterResponse, withRequestScope, type RequestScope } from '../../server/request-scope';
 import { measurePhase, withServerTiming } from '../../server/timing';
 import { MultiLeagueProvider } from '../../server/providers/multi-league';
 import { ResilientFootballProvider } from '../../server/providers/resilient-football';
@@ -158,6 +159,11 @@ async function route(request: Request, context: Context, scope: RequestScope) {
       });
       // The handler checks the outcome; until then a refusal is not an unhandled error.
       scope.admitted.catch(() => undefined);
+      // Keeps the background task at full speed while someone uses the app.
+      if (!isSync)
+        void scope.admitted
+          .then(() => afterResponse('visit', () => markVisit(svc.repo)))
+          .catch(() => undefined);
       if (!storedFirst.some((name) => name === path[0] || name === path.slice(0, 2).join('/')))
         await scope.admitted;
     }

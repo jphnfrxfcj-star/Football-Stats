@@ -63,6 +63,8 @@ export interface ResultRow {
 
 /** Storage boundary. Every insert must ignore rows that already exist. */
 export interface ShadowStore {
+  /** Whether the register has a match that starts between these two moments. */
+  startsBetween?(from: number, to: number): Promise<boolean>;
   upsertRegister(rows: RegisterRow[]): Promise<void>;
   registeredPredictions(fixtureIds: string[]): Promise<Set<string>>;
   insertPredictions(rows: PredictionRow[]): Promise<void>;
@@ -111,7 +113,17 @@ export async function runShadow(
   try {
     verifiedArtifact();
     // Local source dates from three days back (results) to two days ahead (registration).
-    const dates = Array.from({ length: 6 }, (_, i) => utcDay(now + (i - 3) * 86400_000));
+    // The register already knows tomorrow's kickoffs. Three of four runs only have to look
+    // when a match reaches its registration moment; every hour all days are read again.
+    const quarter = Math.floor((now % 86400_000) / (15 * 60_000));
+    const whole = quarter % 4 === 0;
+    const starting =
+      whole ||
+      !store.startsBetween ||
+      (await store.startsBetween(now + LEAD_MS - 45 * 60_000, now + LEAD_MS + 45 * 60_000));
+    const offsets =
+      whole || !store.startsBetween ? [-3, -2, -1, 0, 1, 2] : starting ? [0, 1, 2] : [];
+    const dates = offsets.map((i) => utcDay(now + i * 86400_000));
     const seen = new Map<string, Fixture>();
     for (const date of dates)
       for (const f of await sources.fixtures(date))
@@ -119,19 +131,20 @@ export async function runShadow(
           seen.set(f.id, f);
     const fixtures = [...seen.values()];
     report.seen = fixtures.length;
-    await store.upsertRegister(
-      fixtures.map((f) => ({
-        fixture_id: f.id,
-        division: fixtureDivision(f),
-        season: seasonOf(f),
-        home: f.home.name,
-        away: f.away.name,
-        kickoff: f.kickoff,
-        kickoff_known: f.kickoffKnown !== false,
-        status: f.status,
-        last_seen: startedAt,
-      })),
-    );
+    if (fixtures.length)
+      await store.upsertRegister(
+        fixtures.map((f) => ({
+          fixture_id: f.id,
+          division: fixtureDivision(f),
+          season: seasonOf(f),
+          home: f.home.name,
+          away: f.away.name,
+          kickoff: f.kickoff,
+          kickoff_known: f.kickoffKnown !== false,
+          status: f.status,
+          last_seen: startedAt,
+        })),
+      );
 
     const due = fixtures.filter((f) => dueForRegistration(f, now));
     report.due = due.length;
