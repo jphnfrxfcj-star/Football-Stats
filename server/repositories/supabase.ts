@@ -21,6 +21,8 @@ type SharedRead = { keys: string[]; copies: Promise<Map<string, StoredCopy>> };
 export class Repository {
   readonly db: SupabaseClient;
   private memory = new MemoryCache();
+  /** What a background task asked from the database, for its log line. */
+  readonly traffic = { requests: 0, bytes: 0 };
   constructor(
     url: string,
     key: string,
@@ -29,9 +31,16 @@ export class Repository {
     this.db = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { retry: false },
-      global: { fetch: databaseFetch() },
+      global: { fetch: databaseFetch(preparing ? this.measured : undefined) },
     });
   }
+  private measured: typeof fetch = async (input, init) => {
+    const response = await fetch(input, init);
+    const body = await response.arrayBuffer();
+    this.traffic.requests++;
+    this.traffic.bytes += body.byteLength;
+    return new Response([204, 205, 304].includes(response.status) ? null : body, response);
+  };
   private assert(error: { message: string; code?: string } | null) {
     if (!error) return;
     const code = error.code ?? '';

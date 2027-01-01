@@ -1,3 +1,4 @@
+import { previewSeconds, programTtl } from './activity';
 import { divisions, fixtureDivision } from '../src/domain/competitions';
 import { afterResponse } from './request-scope';
 import { measurePhase, countTiming } from './timing';
@@ -142,7 +143,7 @@ export class FootballService {
     });
   }
   /** Keep preparation separate from visitor locks so a slow background run cannot block a visit. */
-  async prepareProgram(date: string) {
+  async prepareProgram(date: string, active = true) {
     const key = this.fixturesKey(date);
     const preparationKey = `program-prewarm:${key}`;
     if (!(await this.repo.lock(preparationKey))) return { skipped: true };
@@ -151,13 +152,17 @@ export class FootballService {
       // A long/crashed run then blocks only another preparation, never visitors.
       await this.repo.extendLock(preparationKey, 16 * 60);
       const rows = await this.repo.saveFixtures(await this.provider.fixtures(date));
-      await this.repo.cache(key, rows, 300);
+      await this.repo.cache(key, rows, programTtl(rows, active));
       return { skipped: false, fixtures: rows.length };
     } finally {
       await this.maintenance('unlock', () => this.repo.unlock(preparationKey));
     }
   }
-  async prepareFuturePrograms(dates: string[], load: (dates: string[]) => Promise<Fixture[]>) {
+  async prepareFuturePrograms(
+    dates: string[],
+    load: (dates: string[]) => Promise<Fixture[]>,
+    active = true,
+  ) {
     const lock = 'program-prewarm:week:' + this.scope();
     if (!(await this.repo.lock(lock))) return null;
     try {
@@ -168,7 +173,7 @@ export class FootballService {
           key: this.fixturesKey(date),
           fixtures: fixtures.filter((f) => f.sourceDate === date),
         })),
-        300,
+        programTtl(fixtures, active),
       );
       return fixtures;
     } finally {
@@ -374,7 +379,7 @@ export class FootballService {
   }
 
   /** Prepare only the stable inputs. Prices and kickoff eligibility stay request-time decisions. */
-  async preparePreviews(date: string, upcoming: Fixture[]) {
+  async preparePreviews(date: string, upcoming: Fixture[], active = true) {
     if (!upcoming.length || !this.provider.previewData) return { skipped: true };
     const market = this.marketKey(date, 1),
       spotlight = this.spotlightKey(date);
@@ -386,14 +391,14 @@ export class FootballService {
       if (await this.repo.cacheReadyThrough([market, spotlight], Date.now() + 330000))
         return { skipped: true };
       const rows = await this.provider.previewData(date);
-      return await this.savePreviews(date, upcoming, rows);
+      return await this.savePreviews(date, upcoming, rows, previewSeconds(active));
     } finally {
       await this.maintenance('unlock', () => this.repo.unlock(lock));
     }
   }
 
   /** Reuse one range read for the seven consecutive program dates, skipping empty days. */
-  async prepareWeekPreviews(dates: string[], fixtures: Fixture[]) {
+  async prepareWeekPreviews(dates: string[], fixtures: Fixture[], visited = true) {
     if (!this.provider.previewRange) return { skipped: true };
     const active = dates
       .map((date) => ({
@@ -415,6 +420,7 @@ export class FootballService {
           date,
           upcoming,
           rows.filter((r) => r.fixture.sourceDate === date),
+          previewSeconds(visited),
         );
         if (saved.incomplete) report.incomplete++;
         else {
@@ -428,7 +434,7 @@ export class FootballService {
     }
   }
 
-  private async savePreviews(date: string, upcoming: Fixture[], rows: MatchData[]) {
+  private async savePreviews(date: string, upcoming: Fixture[], rows: MatchData[], ttl: number) {
     // Saved fixtures can have a canonical id different from the source id.
     const identity = (f: Fixture) =>
       f.refs.find((r) => r.provider === this.provider.name)?.externalId ?? f.id;
@@ -446,8 +452,8 @@ export class FootballService {
       return { incomplete: true as const };
     const models = spotlightModels(rows);
     const history = packMarketHistory(rows);
-    await this.repo.cache(this.marketKey(date, 1), history, previewTTL);
-    await this.repo.cache(this.spotlightKey(date), models, previewTTL);
+    await this.repo.cache(this.marketKey(date, 1), history, ttl);
+    await this.repo.cache(this.spotlightKey(date), models, ttl);
     return { fixtures: ids.size };
   }
 

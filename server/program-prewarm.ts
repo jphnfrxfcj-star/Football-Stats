@@ -1,6 +1,7 @@
 import { orgSeasonReader } from './providers/football-data-org';
 import { isUpcoming } from '../src/analysis/recap';
 import { prepareListOdds, unibetOdds } from './providers/unibet';
+import { prewarmPace } from './activity';
 import { serverConfig } from './config';
 import { Repository } from './repositories/supabase';
 import { MultiLeagueProvider } from './providers/multi-league';
@@ -29,6 +30,8 @@ export async function runProgramPrewarm() {
   if (!programPrewarmEnabled()) return { skipped: true };
   const config = serverConfig();
   const repo = new Repository(config.supabaseUrl, config.supabaseKey, true);
+  const pace = await prewarmPace(repo);
+  if (!pace.run) return { skipped: true, quiet: true };
   let service: FootballService;
   const read = sourceReader((key, ttl, load) => service.cached(key, ttl, load));
   const org = orgSeasonReader(
@@ -48,18 +51,20 @@ export async function runProgramPrewarm() {
   );
   service = new FootballService(provider, repo);
   const date = programDate();
-  const program = await service.prepareProgram(date);
+  const program = await service.prepareProgram(date, pace.active);
   if (program.skipped) return { date, ...program };
   const [odds, previews] = program.fixtures
     ? await Promise.all([
-        process.env.ODDS_PREWARM_ENABLED === 'false' ? undefined : prepareDayOdds(service, date),
+        process.env.ODDS_PREWARM_ENABLED === 'false' || !pace.details
+          ? undefined
+          : prepareDayOdds(service, date),
         process.env.PREVIEW_PREWARM_ENABLED === 'false'
           ? undefined
-          : prepareDayPreviews(service, date),
+          : prepareDayPreviews(service, date, pace.active),
       ])
     : [];
-  const week = await prepareWeek(service, primary, date);
-  return { date, ...program, odds, previews, week };
+  const week = await prepareWeek(service, primary, date, pace);
+  return { date, pace, ...program, odds, previews, week, database: repo.traffic };
 }
 
 // Advance the Brussels calendar label, independently of 23/25-hour local days.
@@ -73,11 +78,16 @@ export async function prepareWeek(
   service: FootballService,
   primary: Pick<MultiLeagueProvider, 'fixtures'>,
   date: string,
+  pace = { active: true, details: true },
 ) {
   if (process.env.WEEK_PREWARM_ENABLED === 'false') return { skipped: true };
   try {
     const dates = futureProgramDates(date);
-    const fixtures = await service.prepareFuturePrograms(dates, (days) => primary.fixtures(days));
+    const fixtures = await service.prepareFuturePrograms(
+      dates,
+      (days) => primary.fixtures(days),
+      pace.active,
+    );
     if (!fixtures) return { skipped: true };
     const [odds, previews] = await Promise.all([
       process.env.ODDS_PREWARM_ENABLED === 'false'
@@ -85,14 +95,14 @@ export async function prepareWeek(
         : prepareListOdds(
             service,
             fixtures,
-            process.env.WEEK_DETAIL_ODDS_ENABLED !== 'false',
+            process.env.WEEK_DETAIL_ODDS_ENABLED !== 'false' && pace.details,
           ).catch(() => {
             console.warn('Week odds preparation unavailable');
             return { unavailable: true };
           }),
       process.env.PREVIEW_PREWARM_ENABLED === 'false'
         ? undefined
-        : service.prepareWeekPreviews(dates, fixtures).catch(() => {
+        : service.prepareWeekPreviews(dates, fixtures, pace.active).catch(() => {
             console.warn('Week preview preparation unavailable');
             return { unavailable: true };
           }),
@@ -104,10 +114,10 @@ export async function prepareWeek(
   }
 }
 
-export async function prepareDayPreviews(service: FootballService, date: string) {
+export async function prepareDayPreviews(service: FootballService, date: string, active = true) {
   try {
     const upcoming = (await service.fixtures(date)).filter((f) => isUpcoming(f));
-    return await service.preparePreviews(date, upcoming);
+    return await service.preparePreviews(date, upcoming, active);
   } catch {
     console.warn('Day preview preparation unavailable');
     return { unavailable: true };

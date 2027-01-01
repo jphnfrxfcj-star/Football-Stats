@@ -1,7 +1,8 @@
 import { registerM3 } from '../../server/m3/register';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   dueForRegistration,
+  LEAD_MS,
   runShadow,
   type PredictionRow,
   type PriceRow,
@@ -230,4 +231,27 @@ it('appends a frozen Over 1.5 pair exactly once without affecting Model 2.0', as
   });
   expect(registerM3(history, scheduled, () => now + 16 * 60000)).toEqual({});
   expect(registerM3(history, scheduled, () => kickoff)).toEqual({});
+});
+
+describe('runs between the whole hours', () => {
+  it('reads nothing when no match reaches its registration moment', async () => {
+    const m = memoryStore();
+    const fixtures = vi.fn(async () => [scheduled]);
+    const startsBetween = vi.fn(async () => false);
+    const store = { ...m.store, startsBetween };
+    const quarter = kickoff - LEAD_MS - 6 * 3600_000 + 15 * 60_000;
+    await runShadow({ ...sources(scheduled), fixtures }, store, quarter);
+    expect(fixtures).not.toHaveBeenCalled();
+    expect(m.runs).toHaveLength(1);
+    await runShadow({ ...sources(scheduled), fixtures }, store, quarter + 45 * 60_000);
+    expect(fixtures).toHaveBeenCalledTimes(6);
+    expect(startsBetween).toHaveBeenCalledOnce();
+  });
+  it('still registers a match at any quarter of the hour', async () => {
+    const m = memoryStore();
+    const store = { ...m.store, startsBetween: vi.fn(async () => true) };
+    await runShadow(sources(scheduled), store, kickoff - LEAD_MS - 14 * 60_000);
+    expect(m.predictions.size).toBe(2);
+    expect(store.startsBetween).toHaveBeenCalledOnce();
+  });
 });
